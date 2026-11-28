@@ -534,5 +534,13 @@
  "601": "Sin cuenta ni inicio de sesión — el enlace rellena la cesta para que la revises antes de pedir. Añade aparte una tarjeta microSD (cualquier tarjeta A1 de 32 GB o 64 GB de Amazon sirve, unos £8) y unos £4 de envío.",
  "602": "El Zero 2 W se conecta solo por Wi-Fi, no tiene puerto Ethernet. Tiene 512 MB de RAM, suficiente para el quiosco pero no para el panel, por lo que debe apuntar a una unidad principal Pi 5. Para texto, imágenes y listas de partidos funciona bien; las listas muy animadas se adaptan mejor a un Pi 5.",
  "603": "No es el Zero W original.",
- "604": "El Zero 2 W (lanzado en 2021, quad-core ARM de 64 bits) es compatible. El Zero W original (2017, monocore ARM de 32 bits) no lo es — no ejecutará el instalador."
+ "604": "El Zero 2 W (lanzado en 2021, quad-core ARM de 64 bits) es compatible. El Zero W original (2017, monocore ARM de 32 bits) no lo es — no ejecutará el instalador.",
+ "605": "Producto",
+ "606": "Comprar",
+ "607": "Ver todo lo que hace →",
+ "608": "Vista previa de la pantalla en vivo",
+ "609": "cuesta alrededor de £17 y es suficiente para la pantalla de quiosco, llevando el total por pantalla adicional a aproximadamente",
+ "610": "(más el televisor) — incluida la tarjeta SD.",
+ "611": "Obligatorio — el Zero 2 W necesita una tarjeta con Raspberry Pi OS Lite instalado. ·",
+ "612": "Sin cuenta ni registro — el enlace llena el carrito para que lo revises antes de pagar. Añade aproximadamente £4 por envío."
 }
