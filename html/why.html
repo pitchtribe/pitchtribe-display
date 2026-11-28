@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Why PitchTribe — Product &amp; Sales Overview</title>
+  <meta name="description" content="Everything your sports or social club needs on screen: noticeboards, fixtures, bar menus, live widgets, guest Wi-Fi portal and more. No monthly fees. Runs on a Raspberry Pi 5. Manage from any phone.">
+  <link rel="canonical" href="https://pitchtribe.media/why">
+  <meta name="theme-color" content="#060c16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f0f4f8" media="(prefers-color-scheme: light)">
+  <meta name="color-scheme" content="dark light">
+
+  <!-- Open Graph / social -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PitchTribe">
+  <meta property="og:title" content="Why PitchTribe — Product &amp; Sales Overview">
+  <meta property="og:description" content="Everything your sports or social club needs on screen. No subscriptions. Runs on a Raspberry Pi 5. Manage from any phone.">
+  <meta property="og:url" content="https://pitchtribe.media/why">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:image" content="https://pitchtribe.media/assets/share-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PitchTribe digital signage preview with a clubhouse welcome screen">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pitchtribe.media/assets/share-card.png">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/assets/app.css">
+
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="/assets/main.js" defer></script>
+</head>
+<body class="min-h-dvh overflow-x-hidden font-sans text-base leading-relaxed">
+
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-ink">Skip to main content</a>
+
+<!-- ===================== HEADER ===================== -->
+<header class="sticky top-0 z-[200] border-b border-line bg-header pt-[env(safe-area-inset-top)] backdrop-blur-lg">
+  <div class="relative mx-auto flex w-full max-w-6xl items-center gap-8 px-4 py-3.5 sm:px-6">
+    <a href="/" class="flex shrink-0 items-center gap-2.5 font-head text-xl font-extrabold tracking-[0.05em]" aria-label="PitchTribe home">
+      <svg class="size-[30px] text-accent" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+        <path d="M15 2.5 27 9v12L15 27.5 3 21V9z" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M15 10 21 13.5v7L15 24l-6-3.5v-7z" fill="currentColor" opacity=".9"/>
+        <circle cx="15" cy="17" r="2" class="fill-bg"/>
+      </svg>
+      <span>PITCH<span class="text-accent">TRIBE</span></span>
+    </a>
+
+    <button id="nav-toggle" type="button" class="ml-auto inline-flex rounded p-1 text-fg md:hidden" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+      <svg width="24" height="24" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+        <rect x="2" y="5" width="18" height="2" rx="1" fill="currentColor"/>
+        <rect x="2" y="10" width="18" height="2" rx="1" fill="currentColor"/>
+        <rect x="2" y="15" width="18" height="2" rx="1" fill="currentColor"/>
+      </svg>
+    </button>
+
+    <nav id="primary-nav" aria-label="Primary"
+         class="absolute inset-x-0 top-full hidden flex-col gap-1 border-b border-line bg-surface px-4 py-4 sm:px-6
+                md:static md:ml-auto md:flex md:flex-row md:items-center md:gap-7 md:border-0 md:bg-transparent md:p-0">
+      <a href="/why" aria-current="page" class="border-b border-line py-2.5 text-[0.9rem] font-semibold text-accent transition md:border-0 md:py-0">Product</a>
+      <a href="/docs/" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">Docs</a>
+      <a href="/buy" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">Buy</a>
+      <a href="/#install" class="btn btn-primary mt-2 md:mt-0 md:px-5 md:py-2.5">Get started</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===================== HERO ===================== -->
+<section class="py-14 md:pt-20 md:pb-16">
+  <div class="mx-auto w-full max-w-3xl px-4 text-center sm:px-6">
+    <span class="mb-5 inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-[0.72rem] font-bold uppercase tracking-[0.09em] text-accent">
+      Open source · Raspberry Pi 5 · Zero monthly fees
+    </span>
+    <h1 class="mb-5 text-[clamp(2.3rem,5.5vw,3.6rem)] font-extrabold leading-[1.02] tracking-[-0.025em] text-balance">
+      Why clubs choose <span class="text-accent">PitchTribe</span>
+    </h1>
+    <p class="mx-auto mb-9 max-w-[52ch] text-[1.0625rem] leading-relaxed text-muted">
+      A Raspberry Pi 5, an HDMI screen and a one-time install. That is all it takes to put a live digital noticeboard, fixtures display, bar menu, quiz screen and guest Wi-Fi portal in your clubhouse — managed from any phone, with no subscription, ever.
+    </p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="/#install" class="btn btn-primary">
+        <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true"><path d="M8.5 2v9M5 7.5l3.5 3.5L12 7.5M3 13.5h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Get started free
+      </a>
+      <a href="/buy" class="btn btn-ghost">See hardware options</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== STATS BAND ===================== -->
+<div class="border-y border-line bg-surface py-8">
+  <dl class="mx-auto grid w-full max-w-6xl grid-cols-2 px-4 sm:px-6 md:grid-cols-4">
+    <div class="flex flex-col-reverse items-center gap-1 border-r border-line px-4 py-2 text-center">
+      <dt class="text-[0.78rem] font-medium text-muted">Hardware per screen, excl. TV</dt>
+      <dd class="font-head text-4xl font-extrabold leading-none tabular-nums text-accent"><span class="text-[0.5em] font-bold text-dim">from </span>£175</dd>
+    </div>
+    <div class="flex flex-col-reverse items-center gap-1 px-4 py-2 text-center md:border-r md:border-line">
+      <dt class="text-[0.78rem] font-medium text-muted">Monthly fees</dt>
+      <dd class="font-head text-4xl font-extrabold leading-none tabular-nums text-accent">£0</dd>
+    </div>
+    <div class="flex flex-col-reverse items-center gap-1 border-r border-t border-line px-4 py-2 text-center md:border-t-0">
+      <dt class="text-[0.78rem] font-medium text-muted">Setup time</dt>
+      <dd class="font-head text-4xl font-extrabold leading-none tabular-nums"><span class="text-accent">5</span> min</dd>
+    </div>
+    <div class="flex flex-col-reverse items-center gap-1 border-t border-line px-4 py-2 text-center md:border-t-0">
+      <dt class="text-[0.78rem] font-medium text-muted">Screens per club</dt>
+      <dd class="font-head text-4xl font-extrabold leading-none tabular-nums text-accent">∞</dd>
+    </div>
+  </dl>
+</div>
+
+<!-- ===================== FEATURES ===================== -->
+<section id="features" class="bg-surface py-20">
+  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <div class="reveal mb-13 text-center">
+      <p class="eyebrow">Full features list</p>
+      <h2 class="section-title mb-3">Everything your club needs on screen</h2>
+      <p class="mx-auto max-w-[52ch] text-[1.0625rem] text-muted">Noticeboards, fixtures, menus, guest Wi-Fi and 30 live widgets — all managed from a single web dashboard on any device on your club network.</p>
+    </div>
+
+    <div class="grid gap-0.5 overflow-hidden rounded-[18px] border border-line bg-line sm:grid-cols-2">
+      <article class="reveal flex flex-col gap-3 bg-surface px-6 py-9 transition hover:bg-surface-2 sm:px-8">
+        <div class="flex size-[46px] items-center justify-center rounded-[11px] border border-accent/30 bg-accent/10 text-accent">
+          <svg class="size-[22px]" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="2"/><path d="M6 8h10M6 12h6"/></svg>
+        </div>
+        <h3 class="text-[1.15rem] font-bold">Dynamic digital noticeboard</h3>
+        <p class="max-w-[40ch] text-[0.9375rem] text-muted">Publish announcements and news from your phone. Updates appear on screen within seconds — no print runs, no laminating.</p>
+        <ul class="check-list mt-1 flex flex-col gap-1.5">
+          <li>Unlimited notice categories</li>
+          <li>Scheduled publish &amp; expiry times</li>
+          <li>Rich text, images and pinned items</li>
+          <li>Live scrolling ticker strip</li>
+        </ul>
+      </article>
+
+      <article class="reveal flex flex-col gap-3 bg-surface px-6 py-9 transition hover:bg-surface-2 sm:px-8">
+        <div class="flex size-[46px] items-center justify-center rounded-[11px] border border-amber/30 bg-amber/10 text-amber">
+          <svg class="size-[22px]" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="2" width="18" height="18" rx="2"/><path d="M15 2v4M7 2v4M2 10h18M7 14h2M13 14h2M7 18h2"/></svg>
+        </div>
+        <h3 class="text-[1.15rem] font-bold">Scheduled fixtures &amp; events</h3>
+        <p class="max-w-[40ch] text-[0.9375rem] text-muted">Pull in match schedules and club events. The display rotates through upcoming fixtures and updates when results come in.</p>
+        <ul class="check-list mt-1 flex flex-col gap-1.5">
+          <li>Import from CSV or your league site</li>
+          <li>Matchday countdown timers</li>
+          <li>Multi-team and multi-sport support</li>
+          <li>Auto-archive past fixtures</li>
+        </ul>
+      </article>
+
+      <article class="reveal flex flex-col gap-3 bg-surface px-6 py-9 transition hover:bg-surface-2 sm:px-8">
+        <div class="flex size-[46px] items-center justify-center rounded-[11px] border border-sky/30 bg-sky/10 text-sky">
+          <svg class="size-[22px]" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h10M9 11h10M9 16h6M3 6h2M3 11h2M3 16h2"/></svg>
+        </div>
+        <h3 class="text-[1.15rem] font-bold">Instant bar &amp; kitchen menus</h3>
+        <p class="max-w-[40ch] text-[0.9375rem] text-muted">Change prices, mark items sold out, or switch to a matchday special in seconds from a simple dashboard.</p>
+        <ul class="check-list mt-1 flex flex-col gap-1.5">
+          <li>Real-time price and availability updates</li>
+          <li>Multiple menu boards per screen</li>
+          <li>Scheduled menus (lunch, evening, matchday)</li>
+          <li>Allergen information display</li>
+        </ul>
+      </article>
+
+      <article class="reveal flex flex-col gap-3 bg-surface px-6 py-9 transition hover:bg-surface-2 sm:px-8">
+        <div class="flex size-[46px] items-center justify-center rounded-[11px] border border-violet/30 bg-violet/10 text-violet">
+          <svg class="size-[22px]" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 11.5a9 9 0 0 1 12 0M1.5 8a14.5 14.5 0 0 1 19 0M9 15a4 4 0 0 1 4 0M11 19h.01"/></svg>
+        </div>
+        <h3 class="text-[1.15rem] font-bold">Guest Wi-Fi captive portal</h3>
+        <p class="max-w-[40ch] text-[0.9375rem] text-muted">Turn your Pi into a Wi-Fi gateway. Visitors see a branded splash page before getting online — your logo, your message.</p>
+        <ul class="check-list mt-1 flex flex-col gap-1.5">
+          <li>Custom splash page with club logo</li>
+          <li>Terms &amp; acceptable-use acceptance</li>
+          <li>Per-session bandwidth controls</li>
+          <li>No third-party portal service needed</li>
+        </ul>
+      </article>
+
+      <article class="reveal flex flex-col gap-4 bg-surface px-6 py-9 transition hover:bg-surface-2 sm:col-span-2 sm:px-8">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex size-[46px] items-center justify-center rounded-[11px] border border-accent/30 bg-accent/10 text-accent">
+            <svg class="size-[22px]" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="2" width="7.5" height="7.5" rx="1.5"/><rect x="12.5" y="2" width="7.5" height="7.5" rx="1.5"/><rect x="2" y="12.5" width="7.5" height="7.5" rx="1.5"/><path d="M16.25 12.5v7.5M12.5 16.25H20"/></svg>
+          </div>
+          <div>
+            <h3 class="text-[1.15rem] font-bold">Live widgets &amp; quizzes</h3>
+            <p class="max-w-[64ch] text-[0.9375rem] text-muted">Drop them into any playlist between your notices. Open data sources that allow club use, plus built-in packs that work without the internet.</p>
+          </div>
+        </div>
+        <ul class="flex flex-wrap gap-2 text-[0.8125rem] font-semibold" aria-label="Widgets">
+          <li class="rounded-full border border-line-hi px-3 py-1">⚽ Live scores</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">⛅ Weather at the ground</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">❓ Quizzes: sport, film &amp; TV, music, geography, culture</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">🎬 Emoji quiz</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">🏳️ Flags &amp; capitals</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">📜 On this day</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">🎯 Spot the ball</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">🚆 Transport hub: trains, live buses, tube, planes</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">🕒 Clocks, countdowns &amp; world clocks</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">🌅 Sunrise, sunset &amp; moon</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">🌊 Flood warnings</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">📅 Bank holidays</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">📰 News &amp; calendar feeds</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">💱 Exchange rates</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">😄 Jokes &amp; phrases</li>
+          <li class="rounded-full border border-line-hi px-3 py-1">🌍 10 screen languages (dashboard in English)</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== HOW IT WORKS ===================== -->
+<section id="how-it-works" class="py-20">
+  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <div class="reveal mb-13 text-center">
+      <p class="eyebrow">Getting started</p>
+      <h2 class="section-title mb-3">Set up in an afternoon</h2>
+      <p class="mx-auto max-w-[52ch] text-[1.0625rem] text-muted">Three steps from unboxing to a live display. You need a Raspberry Pi 5 (4&nbsp;GB+), a microSD card and an HDMI screen.</p>
+    </div>
+    <ol class="grid gap-8 md:grid-cols-3 md:gap-10">
+      <li class="reveal flex min-w-0 flex-col gap-3.5">
+        <span class="flex size-[46px] items-center justify-center rounded-full border-2 border-accent/30 bg-accent/10 font-head text-lg font-extrabold text-accent" aria-hidden="true">1</span>
+        <h3 class="text-lg font-bold">Flash the SD card</h3>
+        <p class="text-[0.9375rem] text-muted">Download the PitchTribe image — Raspberry Pi OS Lite with PitchTribe already installed — and write it to the card with Raspberry Pi Imager (choose "Use custom"). If the Pi won't be on a network cable, add your Wi-Fi in Imager's settings before you write.</p>
+        <a href="https://github.com/pitchtribe/pitchtribe-display/releases/latest" class="block overflow-x-auto whitespace-nowrap rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 font-mono text-[0.76rem] text-accent transition hover:border-accent" target="_blank" rel="noopener noreferrer">Download the PitchTribe image →</a>
+      </li>
+      <li class="reveal flex min-w-0 flex-col gap-3.5">
+        <span class="flex size-[46px] items-center justify-center rounded-full border-2 border-accent/30 bg-accent/10 font-head text-lg font-extrabold text-accent" aria-hidden="true">2</span>
+        <h3 class="text-lg font-bold">Plug in and switch on</h3>
+        <p class="text-[0.9375rem] text-muted">Connect the HDMI screen and power. The Pi boots straight to your display, and does on every boot, with no keyboard or mouse. Already have Raspberry Pi OS (Trixie or Bookworm) on the Pi? Skip the image and run this on it instead:</p>
+        <code class="block overflow-x-auto whitespace-nowrap rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 font-mono text-[0.76rem] text-accent">curl -sSL https://pitchtribe.media/install.sh | sudo bash</code>
+      </li>
+      <li class="reveal flex min-w-0 flex-col gap-3.5">
+        <span class="flex size-[46px] items-center justify-center rounded-full border-2 border-accent/30 bg-accent/10 font-head text-lg font-extrabold text-accent" aria-hidden="true">3</span>
+        <h3 class="text-lg font-bold">Manage from anywhere on site</h3>
+        <p class="text-[0.9375rem] text-muted">Open the dashboard on any phone, tablet or laptop on your club network. Update notices, menus and fixtures live — from the bar, the car park, wherever. No app to install, no cloud account needed.</p>
+        <code class="block overflow-x-auto whitespace-nowrap rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 font-mono text-[0.76rem] text-accent">http://pitchtribe.local</code>
+      </li>
+    </ol>
+    <p class="reveal mt-12 text-center text-[1.0625rem] text-muted">Never used a Raspberry Pi? <a class="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent" href="/docs/setup">Follow the step-by-step beginner's guide</a> — every click explained, no commands to type.</p>
+  </div>
+</section>
+
+<!-- ===================== PHONE APP / PWA ===================== -->
+<section id="phone-app" class="bg-surface py-20">
+  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <div class="reveal grid items-center gap-10 md:grid-cols-2 md:gap-16">
+      <div class="min-w-0">
+        <p class="eyebrow">Manage from your phone</p>
+        <h2 class="section-title mb-3.5">Works on iPhone, Android and Windows.<br>No App Store needed.</h2>
+        <p class="mb-5 text-[1.0625rem] text-muted">The PitchTribe dashboard is a Progressive Web App (PWA). Open it in any browser on your club network, tap "Add to Home Screen", and it looks and behaves exactly like a native app — but there is nothing to download, no account to create, and no approval from Apple or Google.</p>
+        <ul class="check-list flex flex-col gap-3 text-[0.9375rem]">
+          <li><strong class="font-semibold">iPhone &amp; iPad</strong> — add from Safari; works in full-screen, with an icon on your home screen.</li>
+          <li><strong class="font-semibold">Android</strong> — Chrome or Firefox; full-screen PWA, home-screen shortcut.</li>
+          <li><strong class="font-semibold">Windows &amp; Mac</strong> — install from Chrome or Edge for a standalone app window.</li>
+          <li><strong class="font-semibold">No App Store, no Play Store</strong> — installed directly from your Pi, entirely on your own network.</li>
+          <li><strong class="font-semibold">No internet required</strong> — the dashboard talks only to the Pi on your LAN. Nothing leaves site.</li>
+        </ul>
+      </div>
+
+      <div class="reveal min-w-0">
+        <div class="rounded-[22px] border border-line bg-surface-2 p-6 sm:p-8">
+          <div class="mb-5 flex items-start gap-4">
+            <div class="flex size-[52px] shrink-0 items-center justify-center rounded-[13px] border border-accent/30 bg-accent/10 text-accent">
+              <svg class="size-[26px]" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="8" y="2" width="10" height="22" rx="2.5"/><path d="M11 20h4"/></svg>
+            </div>
+            <div>
+              <p class="text-[0.78rem] font-bold uppercase tracking-[0.08em] text-muted">What is a PWA?</p>
+              <p class="mt-1 text-[0.9375rem] text-muted">A Progressive Web App is a website that installs like an app, without going through any store. The browser does the installation, and the result looks and works like a native app.</p>
+            </div>
+          </div>
+          <dl class="divide-y divide-line text-[0.9rem]">
+            <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">iPhone / iPad</dt><dd class="font-semibold text-accent">Safari → Share → Add to Home Screen</dd></div>
+            <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Android</dt><dd class="font-semibold text-accent">Chrome → Menu → Add to Home Screen</dd></div>
+            <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Windows</dt><dd class="font-semibold text-accent">Edge / Chrome → Install app</dd></div>
+            <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">App Store approval</dt><dd class="font-semibold">Not required</dd></div>
+            <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Internet connection</dt><dd class="font-semibold">Not required</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== COMPARISON TABLE ===================== -->
+<section id="compare" class="py-20">
+  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <div class="reveal mb-13 text-center">
+      <p class="eyebrow">How it stacks up</p>
+      <h2 class="section-title mb-3">PitchTribe vs subscription signage services</h2>
+      <p class="mx-auto max-w-[52ch] text-[1.0625rem] text-muted">Subscription platforms charge per screen per month, forever. PitchTribe is a one-time hardware cost — the software runs on your Pi indefinitely at no extra charge.</p>
+    </div>
+
+    <div class="reveal overflow-x-auto rounded-[18px] border border-line bg-surface">
+      <table class="w-full min-w-[600px] text-[0.9rem]" aria-label="Feature comparison">
+        <thead>
+          <tr class="border-b border-line bg-surface-2 text-left">
+            <th class="px-5 py-3.5 text-[0.78rem] font-bold uppercase tracking-[0.07em] text-muted" scope="col">Feature</th>
+            <th class="px-5 py-3.5 text-[0.78rem] font-bold uppercase tracking-[0.07em] text-accent" scope="col">PitchTribe</th>
+            <th class="px-5 py-3.5 text-[0.78rem] font-bold uppercase tracking-[0.07em] text-muted" scope="col">ScreenCloud</th>
+            <th class="px-5 py-3.5 text-[0.78rem] font-bold uppercase tracking-[0.07em] text-muted" scope="col">Yodeck</th>
+            <th class="px-5 py-3.5 text-[0.78rem] font-bold uppercase tracking-[0.07em] text-muted" scope="col">Raydiant</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          <tr class="transition hover:bg-surface-2">
+            <td class="px-5 py-3.5 font-medium">Monthly cost (1 screen)</td>
+            <td class="px-5 py-3.5 font-bold text-accent">£0</td>
+            <td class="px-5 py-3.5 text-muted">~£18 / screen</td>
+            <td class="px-5 py-3.5 text-muted">~£8 / screen</td>
+            <td class="px-5 py-3.5 text-muted">~£50 / screen</td>
+          </tr>
+          <tr class="transition hover:bg-surface-2">
+            <td class="px-5 py-3.5 font-medium">Monthly cost (5 screens)</td>
+            <td class="px-5 py-3.5 font-bold text-accent">£0</td>
+            <td class="px-5 py-3.5 text-muted">~£90 / month</td>
+            <td class="px-5 py-3.5 text-muted">~£32 / month</td>
+            <td class="px-5 py-3.5 text-muted">~£250 / month</td>
+          </tr>
+          <tr class="transition hover:bg-surface-2">
+            <td class="px-5 py-3.5 font-medium">Open source</td>
+            <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 text-accent"><svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>MIT licence</span></td>
+            <td class="px-5 py-3.5 text-dim">Closed</td>
+            <td class="px-5 py-3.5 text-dim">Closed</td>
+            <td class="px-5 py-3.5 text-dim">Closed</td>
+          </tr>
+          <tr class="transition hover:bg-surface-2">
+            <td class="px-5 py-3.5 font-medium">Self-hosted / data stays on site</td>
+            <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 text-accent"><svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Yes</span></td>
+            <td class="px-5 py-3.5 text-dim">Cloud (US)</td>
+            <td class="px-5 py-3.5 text-dim">Cloud</td>
+            <td class="px-5 py-3.5 text-dim">Cloud (US)</td>
+          </tr>
+          <tr class="transition hover:bg-surface-2">
+            <td class="px-5 py-3.5 font-medium">Works offline (no internet needed)</td>
+            <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 text-accent"><svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Yes</span></td>
+            <td class="px-5 py-3.5 text-dim">Requires internet</td>
+            <td class="px-5 py-3.5 text-dim">Requires internet</td>
+            <td class="px-5 py-3.5 text-dim">Requires internet</td>
+          </tr>
+          <tr class="transition hover:bg-surface-2">
+            <td class="px-5 py-3.5 font-medium">Built-in guest Wi-Fi portal</td>
+            <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 text-accent"><svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Yes</span></td>
+            <td class="px-5 py-3.5 text-dim">No</td>
+            <td class="px-5 py-3.5 text-dim">No</td>
+            <td class="px-5 py-3.5 text-dim">No</td>
+          </tr>
+          <tr class="transition hover:bg-surface-2">
+            <td class="px-5 py-3.5 font-medium">Sports-specific widgets (scores, fixtures)</td>
+            <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 text-accent"><svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Built-in</span></td>
+            <td class="px-5 py-3.5 text-dim">Add-on</td>
+            <td class="px-5 py-3.5 text-dim">Limited</td>
+            <td class="px-5 py-3.5 text-dim">Add-on</td>
+          </tr>
+          <tr class="transition hover:bg-surface-2">
+            <td class="px-5 py-3.5 font-medium">Manage from phone (no app install)</td>
+            <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 text-accent"><svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>PWA — no install</span></td>
+            <td class="px-5 py-3.5 text-dim">App required</td>
+            <td class="px-5 py-3.5 text-dim">App required</td>
+            <td class="px-5 py-3.5 text-dim">App required</td>
+          </tr>
+          <tr class="transition hover:bg-surface-2">
+            <td class="px-5 py-3.5 font-medium">4K HDMI output</td>
+            <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 text-accent"><svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Yes (60 Hz)</span></td>
+            <td class="px-5 py-3.5 text-muted">Depends on hardware</td>
+            <td class="px-5 py-3.5 text-muted">Depends on hardware</td>
+            <td class="px-5 py-3.5 text-muted">Depends on hardware</td>
+          </tr>
+          <tr class="transition hover:bg-surface-2">
+            <td class="px-5 py-3.5 font-medium">Unlimited screens</td>
+            <td class="px-5 py-3.5"><span class="inline-flex items-center gap-1.5 text-accent"><svg class="size-4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8l3.5 3.5L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Yes — no extra cost</span></td>
+            <td class="px-5 py-3.5 text-dim">Charged per screen</td>
+            <td class="px-5 py-3.5 text-dim">Charged per screen</td>
+            <td class="px-5 py-3.5 text-dim">Charged per screen</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="reveal mt-5 text-center text-[0.825rem] text-dim">Competitor prices are approximate, checked November 2026, and exclude VAT. Plans vary; check each provider's current pricing.</p>
+  </div>
+</section>
+
+<!-- ===================== TECH SPECS ===================== -->
+<section id="tech-specs" class="bg-surface py-20">
+  <div class="mx-auto grid w-full max-w-6xl items-start gap-10 px-4 sm:px-6 md:grid-cols-2 md:gap-16">
+    <div class="reveal min-w-0">
+      <p class="eyebrow">Technical specifications</p>
+      <h2 class="section-title mb-3.5">Raspberry Pi 5.<br>Open source. Self-hosted.</h2>
+      <p class="mb-3 text-[1.0625rem] text-muted">PitchTribe runs entirely on hardware you own. No cloud subscription, no third-party dependency and no data leaving your site. The software is MIT-licensed and on GitHub.</p>
+      <p class="mb-6 text-[0.875rem] text-dim">Remote support is the one exception, and it is off on every card: only your club can switch it on, it pairs to your own Raspberry Pi account rather than ours, it is a terminal session with no access to your screen, and it switches itself off again after a time you choose — six hours by default — or the moment you end it.</p>
+
+      <h3 class="mb-3 text-[1rem] font-bold text-muted uppercase tracking-[0.06em] text-[0.78rem]">Software stack</h3>
+      <dl class="divide-y divide-line text-[0.9rem]">
+        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">OS</dt><dd class="text-right font-mono text-[0.78rem]">Raspberry Pi OS Lite (Trixie)</dd></div>
+        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Display renderer</dt><dd class="text-right font-mono text-[0.78rem]">Chromium (hardware-accelerated)</dd></div>
+        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Dashboard server</dt><dd class="text-right font-mono text-[0.78rem]">Node.js web app (LAN access)</dd></div>
+        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Captive portal stack</dt><dd class="text-right font-mono text-[0.78rem]">hostapd + dnsmasq + nftables</dd></div>
+        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Display output</dt><dd class="text-right font-mono text-[0.78rem]">HDMI 4K @ 60 Hz · dual display</dd></div>
+        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Licence</dt><dd class="text-right font-mono text-[0.78rem]">MIT — free to fork and modify</dd></div>
+        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Source code</dt><dd class="text-right font-mono text-[0.78rem]">github.com/pitchtribe/pitchtribe-display</dd></div>
+      </dl>
+    </div>
+
+    <div class="reveal min-w-0">
+      <h3 class="mb-4 text-[0.78rem] font-bold uppercase tracking-[0.06em] text-muted">Hardware — Raspberry Pi 5</h3>
+      <div class="rounded-xl border-[1.5px] border-led/20 bg-board p-5 text-led shadow-[0_0_60px_-15px_rgb(44_230_168/0.18)] sm:p-6" aria-hidden="true">
+        <div class="mb-4.5 flex items-center justify-between">
+          <span class="font-head text-[0.95rem] font-extrabold tracking-[0.07em]">Raspberry Pi 5</span>
+          <span class="rounded border border-led/20 px-2 py-0.5 font-mono text-[0.65rem] text-led/60">BCM2712 · 4× A76</span>
+        </div>
+        <div class="mb-3.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div class="rounded-md border border-led/15 bg-led/5 p-2.5"><span class="block text-[0.56rem] font-bold uppercase tracking-[0.11em] text-led/55">CPU</span><span class="font-mono text-[0.72rem] font-semibold">2.4 GHz</span></div>
+          <div class="rounded-md border border-led/15 bg-led/5 p-2.5"><span class="block text-[0.56rem] font-bold uppercase tracking-[0.11em] text-led/55">RAM</span><span class="font-mono text-[0.72rem] font-semibold">4 / 8 GB</span></div>
+          <div class="rounded-md border border-led/15 bg-led/5 p-2.5"><span class="block text-[0.56rem] font-bold uppercase tracking-[0.11em] text-led/55">GPU</span><span class="font-mono text-[0.72rem] font-semibold">VideoCore VII</span></div>
+          <div class="rounded-md border border-led/15 bg-led/5 p-2.5"><span class="block text-[0.56rem] font-bold uppercase tracking-[0.11em] text-led/55">Storage</span><span class="font-mono text-[0.72rem] font-semibold">microSD / NVMe</span></div>
+          <div class="rounded-md border border-led/15 bg-led/5 p-2.5"><span class="block text-[0.56rem] font-bold uppercase tracking-[0.11em] text-led/55">Network</span><span class="font-mono text-[0.72rem] font-semibold">GbE + Wi-Fi</span></div>
+          <div class="rounded-md border border-led/15 bg-led/5 p-2.5"><span class="block text-[0.56rem] font-bold uppercase tracking-[0.11em] text-led/55">USB</span><span class="font-mono text-[0.72rem] font-semibold">USB 3.0 ×2</span></div>
+        </div>
+        <div class="flex flex-wrap gap-2 text-[0.6rem] font-semibold uppercase tracking-[0.08em] text-led/55">
+          <span class="rounded border border-led/15 px-2 py-0.5">Micro-HDMI ×2</span>
+          <span class="rounded border border-led/15 px-2 py-0.5">USB-C power</span>
+          <span class="rounded border border-led/15 px-2 py-0.5">GPIO 40-pin</span>
+          <span class="rounded border border-led/15 px-2 py-0.5">PCIe 2.0</span>
+          <span class="rounded border border-led/15 px-2 py-0.5">Camera / DSI</span>
+        </div>
+      </div>
+
+      <div class="mt-6 rounded-[14px] border border-line bg-surface-2 p-5 text-[0.9rem]">
+        <p class="font-semibold text-fg">Recommended build (one screen)</p>
+        <dl class="mt-3 divide-y divide-line">
+          <div class="flex items-baseline justify-between gap-3 py-2"><dt class="text-muted">Raspberry Pi 5, 4 GB</dt><dd class="shrink-0 font-mono tabular-nums">£105.60</dd></div>
+          <div class="flex items-baseline justify-between gap-3 py-2"><dt class="text-muted">Official Pi 5 case + fan</dt><dd class="shrink-0 font-mono tabular-nums">£9.60</dd></div>
+          <div class="flex items-baseline justify-between gap-3 py-2"><dt class="text-muted">27 W USB-C power supply</dt><dd class="shrink-0 font-mono tabular-nums">£11.50</dd></div>
+          <div class="flex items-baseline justify-between gap-3 py-2"><dt class="text-muted">64 GB A2 microSD</dt><dd class="shrink-0 font-mono tabular-nums">£30.60</dd></div>
+          <div class="flex items-baseline justify-between gap-3 py-2"><dt class="text-muted">Micro-HDMI to HDMI, 1 m</dt><dd class="shrink-0 font-mono tabular-nums">£4.80</dd></div>
+          <div class="flex items-baseline justify-between gap-3 py-2 font-semibold text-fg"><dt>Total (excl. TV)</dt><dd class="shrink-0 font-mono tabular-nums text-accent">~£173.70</dd></div>
+        </dl>
+        <a class="mt-3 inline-block text-[0.875rem] font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent" href="/buy">Full parts list and where to buy →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CTA ===================== -->
+<section class="pb-20 pt-4 text-center">
+  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <div class="reveal mx-auto max-w-[700px] rounded-3xl border border-line bg-surface px-6 py-10 sm:px-10 sm:py-14">
+      <h2 class="section-title mb-3 text-[clamp(1.7rem,4vw,2.4rem)]">Ready to get started?</h2>
+      <p class="mx-auto mb-8 max-w-[46ch] text-[1.0625rem] text-muted">Flash the PitchTribe image and your first display is live in minutes — or run this on a Pi that already has Raspberry Pi OS. Free forever.</p>
+      <div class="mb-6 flex items-center gap-2.5 rounded-[10px] border border-line bg-bg px-4 py-3.5 text-left">
+        <code id="install-cmd" class="min-w-0 flex-1 truncate font-mono text-sm text-accent">curl -sSL https://pitchtribe.media/install.sh | sudo bash</code>
+        <button id="copy-btn" type="button" class="shrink-0 rounded-md border border-line bg-surface-2 px-3 py-1.5 text-[0.78rem] font-semibold text-muted transition hover:border-accent hover:text-accent" aria-describedby="install-cmd">Copy</button>
+      </div>
+      <p class="sr-only" role="status" aria-live="polite" id="copy-status"></p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="https://github.com/pitchtribe/pitchtribe-display/releases/latest" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Download the image</a>
+        <a href="/docs/" class="btn btn-ghost">Read the docs</a>
+        <a href="/buy" class="btn btn-ghost">Buy hardware</a>
+      </div>
+      <p class="mt-7 border-t border-line pt-6 text-[0.9375rem] text-muted">
+        Would rather not build it yourself? We sell units ready to plug in, and we fit them on site —
+        <a class="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent" href="/buy">see the three ways to get it</a>.
+      </p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="border-t border-line py-9 pb-[max(2.25rem,env(safe-area-inset-bottom))]">
+  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-6">
+      <span class="font-head text-lg font-extrabold text-muted">PITCH<span class="text-accent">TRIBE</span></span>
+      <nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-dim">
+        <a class="transition hover:text-fg" href="https://github.com/pitchtribe/pitchtribe-display" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="transition hover:text-fg" href="/docs/">Docs</a>
+        <a class="transition hover:text-fg" href="/buy">Buy &amp; install</a>
+        <a class="transition hover:text-fg" href="/why">Product</a>
+        <a class="transition hover:text-fg" href="/#features">Features</a>
+        <a class="transition hover:text-fg" href="/#how-it-works">How it works</a>
+        <a class="transition hover:text-fg" href="/#tech">Technical</a>
+        <a class="transition hover:text-fg" href="/privacy">Privacy</a>
+        <a class="transition hover:text-fg" href="/terms">Terms</a>
+      </nav>
+    </div>
+    <div class="flex flex-wrap justify-between gap-4 border-t border-line pt-5 text-[0.78rem] text-dim">
+      <span>© <span data-year>2026</span> PitchTribe · MIT licence · Made for sports and social clubs</span>
+      <span>Raspberry Pi is a trademark of Raspberry Pi Ltd. Not affiliated.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
