@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Integrations — PitchTribe</title>
+  <meta name="description" content="PitchTribe works with the tools your club already uses. Import Canva designs, sync bar menus from Toast or Square, and connect custom data via the local REST API.">
+  <link rel="canonical" href="https://pitchtribe.media/integrations">
+  <meta name="theme-color" content="#060c16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f0f4f8" media="(prefers-color-scheme: light)">
+  <meta name="color-scheme" content="dark light">
+
+  <!-- Open Graph / social -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PitchTribe">
+  <meta property="og:title" content="Integrations — PitchTribe">
+  <meta property="og:description" content="PitchTribe works with the tools your club already uses. Import Canva designs, sync bar menus from Toast or Square, and connect custom data via the local REST API.">
+  <meta property="og:url" content="https://pitchtribe.media/integrations">
+  <meta property="og:locale" content="en_GB">
+  <meta name="robots" content="index, follow">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/assets/app.css">
+
+  <!-- Enables progressive scroll-reveal; hash is allow-listed in _headers CSP. -->
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="/assets/main.js" defer></script>
+</head>
+<body class="min-h-dvh overflow-x-hidden font-sans text-base leading-relaxed">
+
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-ink">Skip to main content</a>
+
+<!-- ===================== HEADER ===================== -->
+<header class="sticky top-0 z-[200] border-b border-line bg-header pt-[env(safe-area-inset-top)] backdrop-blur-lg">
+  <div class="relative mx-auto flex w-full max-w-6xl items-center gap-8 px-4 py-3.5 sm:px-6">
+    <a href="/" class="flex shrink-0 items-center gap-2.5 font-head text-xl font-extrabold tracking-[0.05em]" aria-label="PitchTribe home">
+      <svg class="size-[30px] text-accent" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+        <path d="M15 2.5 27 9v12L15 27.5 3 21V9z" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M15 10 21 13.5v7L15 24l-6-3.5v-7z" fill="currentColor" opacity=".9"/>
+        <circle cx="15" cy="17" r="2" class="fill-bg"/>
+      </svg>
+      <span>PITCH<span class="text-accent">TRIBE</span></span>
+    </a>
+
+    <button id="nav-toggle" type="button" class="ml-auto inline-flex rounded p-1 text-fg md:hidden" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+      <svg width="24" height="24" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+        <rect x="2" y="5" width="18" height="2" rx="1" fill="currentColor"/>
+        <rect x="2" y="10" width="18" height="2" rx="1" fill="currentColor"/>
+        <rect x="2" y="15" width="18" height="2" rx="1" fill="currentColor"/>
+      </svg>
+    </button>
+
+    <nav id="primary-nav" aria-label="Primary"
+         class="absolute inset-x-0 top-full hidden flex-col gap-1 border-b border-line bg-surface px-4 py-4 sm:px-6
+                md:static md:ml-auto md:flex md:flex-row md:items-center md:gap-7 md:border-0 md:bg-transparent md:p-0">
+      <a href="/#features" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">Features</a>
+      <a href="/#how-it-works" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">How it works</a>
+      <a href="/#tech" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">Technical</a>
+      <a href="/buy" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">Buy &amp; install</a>
+      <a href="/#faq" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">FAQ</a>
+      <a href="/#install" class="btn btn-primary mt-2 md:mt-0 md:px-5 md:py-2.5">Get started</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===================== INTEGRATIONS ===================== -->
+<section class="py-14 md:pt-16 md:pb-20">
+  <div class="mx-auto w-full max-w-3xl px-4 sm:px-6">
+    <h1 class="mb-4 text-[clamp(2.1rem,5vw,3.25rem)] font-extrabold leading-[1.04] tracking-[-0.025em]">
+      Integrations
+    </h1>
+    <p class="mb-10 text-lg text-muted">PitchTribe works with the tools your club already uses — design software, point-of-sale systems, and custom data sources.</p>
+
+    <div class="prose prose-invert max-w-none space-y-10">
+
+      <!-- Canva -->
+      <section class="rounded-xl border border-line bg-surface-2 p-6 md:p-8">
+        <div class="mb-5 flex items-center gap-4">
+          <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-[#8B3DFF]/15">
+            <svg class="size-7 text-[#8B3DFF]" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="4" y="4" width="40" height="40" rx="10" fill="currentColor" opacity=".2"/>
+              <text x="24" y="31" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor" font-family="sans-serif">C</text>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold">Canva</h2>
+            <p class="text-sm text-accent font-medium">Available now</p>
+          </div>
+        </div>
+
+        <p class="mb-4 text-muted">Canva is the design tool most clubs already use for social media posts, event posters, and member communications. PitchTribe displays those designs on your clubhouse screens — no extra software needed.</p>
+
+        <h3 class="mb-3 text-base font-semibold">How to use Canva with PitchTribe</h3>
+        <ol class="ml-6 list-decimal space-y-3 text-muted">
+          <li><strong class="text-fg">Design in Canva.</strong> Create your announcement, match poster, bar promotion, or club event graphic at any size. Canva's presentation (1920&thinsp;×&thinsp;1080) or custom size works best for landscape TVs.</li>
+          <li><strong class="text-fg">Download as PNG or JPEG.</strong> From Canva's Share menu, choose <em>Download → PNG</em> (or JPEG for photos). PDF is also supported by PitchTribe.</li>
+          <li><strong class="text-fg">Upload to PitchTribe.</strong> In the PitchTribe dashboard, go to <em>Noticeboard → New item → Image</em> and upload your file. It appears on-screen immediately.</li>
+          <li><strong class="text-fg">Set a schedule (optional).</strong> Give the item a publish time and expiry date — for example, show a matchday graphic only on the day of the fixture, then retire it automatically.</li>
+        </ol>
+
+        <div class="mt-6 rounded-lg border border-accent/20 bg-accent/5 px-4 py-3">
+          <p class="text-sm text-muted"><strong class="text-fg">Works with any Canva plan.</strong> Free, Pro, and Teams accounts all support PNG/JPEG export. No Canva API key or special account is required.</p>
+        </div>
+
+        <h3 class="mb-3 mt-6 text-base font-semibold">Coming: direct publish from Canva</h3>
+        <p class="text-muted">We are building a <strong class="text-fg">Canva App</strong> that lets you click <em>Publish to PitchTribe</em> directly from the Canva editor — no manual export and upload step. When ready, it will appear in the Canva Apps marketplace. <a href="https://github.com/pitchtribe/pitchtribe-display/discussions" class="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Follow the GitHub discussions</a> for progress updates.</p>
+      </section>
+
+      <!-- Toast -->
+      <section class="rounded-xl border border-line bg-surface-2 p-6 md:p-8">
+        <div class="mb-5 flex items-center gap-4">
+          <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-[#FF4F00]/15">
+            <svg class="size-7 text-[#FF4F00]" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="4" y="4" width="40" height="40" rx="10" fill="currentColor" opacity=".2"/>
+              <text x="24" y="31" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor" font-family="sans-serif">T</text>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold">Toast POS</h2>
+            <p class="text-sm text-muted font-medium">In development</p>
+          </div>
+        </div>
+
+        <p class="mb-4 text-muted">Toast is the restaurant and bar POS system used by thousands of hospitality venues. The planned PitchTribe integration will keep your digital bar menu display in sync with your Toast menu automatically — no more updating two systems when prices change.</p>
+
+        <h3 class="mb-3 text-base font-semibold">Planned capabilities</h3>
+        <ul class="ml-6 list-disc space-y-2 text-muted">
+          <li>Pull live menu items and prices from Toast into the PitchTribe bar menu display</li>
+          <li>Automatically show or hide items based on Toast's 86'd (out-of-stock) flag</li>
+          <li>Sync scheduled menus — lunch, evening, matchday — with Toast's daypart configuration</li>
+          <li>Display promotional items and specials as full-screen slides between regular menu pages</li>
+        </ul>
+
+        <div class="mt-6 rounded-lg border border-line bg-surface px-4 py-3">
+          <p class="text-sm text-muted">Toast integration is in development. <a href="https://github.com/pitchtribe/pitchtribe-display/discussions" class="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Join the GitHub discussion</a> to share your use case or follow progress.</p>
+        </div>
+      </section>
+
+      <!-- Square -->
+      <section class="rounded-xl border border-line bg-surface-2 p-6 md:p-8">
+        <div class="mb-5 flex items-center gap-4">
+          <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-fg/10">
+            <svg class="size-7 text-fg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <rect x="4" y="4" width="40" height="40" rx="10" fill="currentColor" opacity=".15"/>
+              <rect x="14" y="14" width="20" height="20" rx="4" fill="currentColor" opacity=".8"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold">Square</h2>
+            <p class="text-sm text-muted font-medium">In development</p>
+          </div>
+        </div>
+
+        <p class="mb-4 text-muted">Square is a popular payment and inventory management system used by clubs, bars, and cafés worldwide. The planned PitchTribe integration will read your Square item catalog and display it as a live bar menu on your screens.</p>
+
+        <h3 class="mb-3 text-base font-semibold">Planned capabilities</h3>
+        <ul class="ml-6 list-disc space-y-2 text-muted">
+          <li>Sync item names, descriptions, and prices from your Square Catalog to the PitchTribe bar menu</li>
+          <li>Reflect item availability in real time — sold-out items drop off the display automatically</li>
+          <li>Support multiple Square locations on separate PitchTribe displays in a multi-venue setup</li>
+          <li>Use Square category groups to separate food, drinks, and snacks into distinct screen zones</li>
+        </ul>
+
+        <div class="mt-6 rounded-lg border border-line bg-surface px-4 py-3">
+          <p class="text-sm text-muted">Square integration is in development. <a href="https://github.com/pitchtribe/pitchtribe-display/discussions" class="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Follow progress on GitHub</a> or open a discussion to share your requirements.</p>
+        </div>
+      </section>
+
+      <!-- Custom / API -->
+      <section class="rounded-xl border border-line bg-surface-2 p-6 md:p-8">
+        <div class="mb-5 flex items-center gap-4">
+          <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-accent/10">
+            <svg class="size-7 text-accent" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M8 6L3 12l5 6M16 6l5 6-5 6M14 4l-4 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold">Custom integrations &amp; REST API</h2>
+            <p class="text-sm text-accent font-medium">Available now</p>
+          </div>
+        </div>
+
+        <p class="mb-4 text-muted">PitchTribe exposes a local REST API on your Pi, accessible from any device on the same network. Push content to any screen, trigger playlist changes, or pull display status from your own tooling — no cloud dependency required.</p>
+
+        <h3 class="mb-3 text-base font-semibold">What you can do with the API</h3>
+        <ul class="ml-6 list-disc space-y-2 text-muted">
+          <li>Create, update, and expire noticeboard items programmatically</li>
+          <li>Trigger playlist changes or force a specific slide to the front</li>
+          <li>Sync fixture results from your league management system the moment they are confirmed</li>
+          <li>Build a Home Assistant automation that changes the display when a match kicks off</li>
+          <li>Write a cron job that updates bar prices at a scheduled time</li>
+        </ul>
+
+        <div class="mt-6">
+          <a href="/docs/" class="text-accent hover:underline font-medium">Read the API docs →</a>
+        </div>
+      </section>
+
+      <!-- Request an integration -->
+      <section>
+        <h2 class="mb-3 text-xl font-bold">Request an integration</h2>
+        <p class="text-muted">Use a tool not listed here? Open a <a href="https://github.com/pitchtribe/pitchtribe-display/discussions" class="text-accent hover:underline" target="_blank" rel="noopener noreferrer">GitHub discussion</a> describing your workflow and we will assess it for a future release. PitchTribe is open-source — contributions are welcome.</p>
+      </section>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="border-t border-line py-9 pb-[max(2.25rem,env(safe-area-inset-bottom))]">
+  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-6">
+      <span class="font-head text-lg font-extrabold text-muted">PITCH<span class="text-accent">TRIBE</span></span>
+      <nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-dim">
+        <a class="transition hover:text-fg" href="https://github.com/pitchtribe/pitchtribe-display" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="transition hover:text-fg" href="/docs/">Docs</a>
+        <a class="transition hover:text-fg" href="/buy">Buy &amp; install</a>
+        <a class="transition hover:text-fg" href="/">Home</a>
+        <a class="transition hover:text-fg" href="/privacy">Privacy</a>
+        <a class="transition hover:text-fg" href="/terms">Terms</a>
+        <a class="transition hover:text-fg" href="/security">Security</a>
+        <a class="transition hover:text-fg" aria-current="page" href="/integrations">Integrations</a>
+      </nav>
+    </div>
+    <div class="flex flex-wrap justify-between gap-4 border-t border-line pt-5 text-[0.78rem] text-dim">
+      <span>© <span data-year>2026</span> PitchTribe · MIT licence · Made for sports and social clubs</span>
+      <span>Raspberry Pi is a trademark of Raspberry Pi Ltd. Not affiliated.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
