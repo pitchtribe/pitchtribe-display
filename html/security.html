@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Security — PitchTribe</title>
+  <meta name="description" content="How PitchTribe keeps your club's data safe. On-device architecture, TLS in transit, responsible disclosure, and no cloud dependency by default.">
+  <link rel="canonical" href="https://pitchtribe.media/security">
+  <meta name="theme-color" content="#060c16" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f0f4f8" media="(prefers-color-scheme: light)">
+  <meta name="color-scheme" content="dark light">
+
+  <!-- Open Graph / social -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PitchTribe">
+  <meta property="og:title" content="Security — PitchTribe">
+  <meta property="og:description" content="How PitchTribe keeps your club's data safe. On-device architecture, TLS in transit, responsible disclosure, and no cloud dependency by default.">
+  <meta property="og:url" content="https://pitchtribe.media/security">
+  <meta property="og:locale" content="en_GB">
+  <meta name="robots" content="index, follow">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/assets/app.css">
+
+  <!-- Enables progressive scroll-reveal; hash is allow-listed in _headers CSP. -->
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="/assets/main.js" defer></script>
+</head>
+<body class="min-h-dvh overflow-x-hidden font-sans text-base leading-relaxed">
+
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-ink">Skip to main content</a>
+
+<!-- ===================== HEADER ===================== -->
+<header class="sticky top-0 z-[200] border-b border-line bg-header pt-[env(safe-area-inset-top)] backdrop-blur-lg">
+  <div class="relative mx-auto flex w-full max-w-6xl items-center gap-8 px-4 py-3.5 sm:px-6">
+    <a href="/" class="flex shrink-0 items-center gap-2.5 font-head text-xl font-extrabold tracking-[0.05em]" aria-label="PitchTribe home">
+      <svg class="size-[30px] text-accent" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+        <path d="M15 2.5 27 9v12L15 27.5 3 21V9z" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M15 10 21 13.5v7L15 24l-6-3.5v-7z" fill="currentColor" opacity=".9"/>
+        <circle cx="15" cy="17" r="2" class="fill-bg"/>
+      </svg>
+      <span>PITCH<span class="text-accent">TRIBE</span></span>
+    </a>
+
+    <button id="nav-toggle" type="button" class="ml-auto inline-flex rounded p-1 text-fg md:hidden" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+      <svg width="24" height="24" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+        <rect x="2" y="5" width="18" height="2" rx="1" fill="currentColor"/>
+        <rect x="2" y="10" width="18" height="2" rx="1" fill="currentColor"/>
+        <rect x="2" y="15" width="18" height="2" rx="1" fill="currentColor"/>
+      </svg>
+    </button>
+
+    <nav id="primary-nav" aria-label="Primary"
+         class="absolute inset-x-0 top-full hidden flex-col gap-1 border-b border-line bg-surface px-4 py-4 sm:px-6
+                md:static md:ml-auto md:flex md:flex-row md:items-center md:gap-7 md:border-0 md:bg-transparent md:p-0">
+      <a href="/#features" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">Features</a>
+      <a href="/#how-it-works" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">How it works</a>
+      <a href="/#tech" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">Technical</a>
+      <a href="/buy" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">Buy &amp; install</a>
+      <a href="/#faq" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">FAQ</a>
+      <a href="/#install" class="btn btn-primary mt-2 md:mt-0 md:px-5 md:py-2.5">Get started</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===================== SECURITY ===================== -->
+<section class="py-14 md:pt-16 md:pb-20">
+  <div class="mx-auto w-full max-w-3xl px-4 sm:px-6">
+    <h1 class="mb-6 text-[clamp(2.1rem,5vw,3.25rem)] font-extrabold leading-[1.04] tracking-[-0.025em]">
+      Security
+    </h1>
+    <p class="mb-8 text-lg text-muted">Last updated: 28 November 2026</p>
+
+    <div class="prose prose-invert max-w-none space-y-6">
+
+      <section>
+        <h2 class="mb-4 text-2xl font-bold">On-device architecture</h2>
+        <p>PitchTribe runs entirely on a Raspberry Pi device that you own and control. All club content — fixtures, notices, bar menus, member data — is stored locally on that device. By default, nothing is transmitted to any external server.</p>
+        <p class="mt-4">There is no PitchTribe cloud account, no telemetry, and no analytics agent embedded in the software. What stays on your Pi, stays on your Pi.</p>
+      </section>
+
+      <section>
+        <h2 class="mb-4 text-2xl font-bold">Network access</h2>
+        <ul class="ml-6 list-disc space-y-2">
+          <li><strong>Admin interface:</strong> The web dashboard is served over your local network only. It is not exposed to the public internet unless you explicitly configure port-forwarding.</li>
+          <li><strong>Display player:</strong> Fetches content from the same local Pi. No external CDN or content delivery network is involved in runtime playback.</li>
+          <li><strong>Software updates:</strong> Version checks and package downloads use HTTPS. No credentials or club data are sent during an update.</li>
+          <li><strong>Guest Wi-Fi portal:</strong> The captive portal runs locally. Any branding assets you upload remain on-device.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="mb-4 text-2xl font-bold">Transport security</h2>
+        <p>All connections between the PitchTribe admin interface and your browser use TLS (HTTPS) when accessed over a network. The local-only default avoids certificate complexity for most clubs; if you expose the admin port remotely, we recommend placing it behind a reverse proxy with a valid certificate (e.g. Caddy or Nginx with Let's Encrypt).</p>
+        <p class="mt-4">The marketing website (pitchtribe.media) is served exclusively over HTTPS with HSTS enforced. All assets are delivered via Cloudflare's global edge with TLS 1.2 or higher.</p>
+      </section>
+
+      <section>
+        <h2 class="mb-4 text-2xl font-bold">Storage</h2>
+        <p>Content is stored on the Pi's microSD card or NVMe drive as plain files. The operating system (Raspberry Pi OS Lite) supports full-disk encryption via LUKS if your club requires it; PitchTribe does not interfere with or disable this.</p>
+        <p class="mt-4">Admin credentials are hashed with bcrypt before storage. Plain-text passwords are never written to disk or logged.</p>
+      </section>
+
+      <section>
+        <h2 class="mb-4 text-2xl font-bold">Personal data</h2>
+        <p>PitchTribe does not collect personal data about club members, visitors, or guests. The only personal information processed is what you explicitly enter into the system (e.g. a contact name for a notice). That data never leaves your device unless you choose to export it.</p>
+        <p class="mt-4">See our <a href="/privacy" class="text-accent hover:underline">Privacy Policy</a> for how we handle data you provide to us (e.g. via GitHub issues or email).</p>
+      </section>
+
+      <section>
+        <h2 class="mb-4 text-2xl font-bold">Open source</h2>
+        <p>PitchTribe is MIT-licensed open-source software. The full source is publicly auditable on GitHub. We encourage security researchers to review the code and report any findings responsibly.</p>
+        <div class="mt-4">
+          <a href="https://github.com/pitchtribe/pitchtribe-display" class="text-accent hover:underline" target="_blank" rel="noopener noreferrer">github.com/pitchtribe/pitchtribe-display</a>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="mb-4 text-2xl font-bold">Responsible disclosure</h2>
+        <p>If you discover a security vulnerability in PitchTribe, please report it privately before disclosing it publicly. We will acknowledge your report within 72 hours and aim to release a fix within 14 days for critical issues.</p>
+        <p class="mt-4">To report a vulnerability:</p>
+        <ul class="ml-6 list-disc space-y-2 mt-3">
+          <li>Open a <strong>private security advisory</strong> on GitHub: <a href="https://github.com/pitchtribe/pitchtribe-display/security/advisories/new" class="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Report a vulnerability</a></li>
+          <li>Or email: <a href="mailto:security@pitchtribe.media" class="text-accent hover:underline">security@pitchtribe.media</a></li>
+        </ul>
+        <p class="mt-4">We do not currently offer a bug bounty programme, but we will credit researchers in release notes when they consent.</p>
+      </section>
+
+      <section>
+        <h2 class="mb-4 text-2xl font-bold">Hardening recommendations</h2>
+        <p>For clubs that need extra assurance, we recommend:</p>
+        <ul class="ml-6 list-disc space-y-2 mt-3">
+          <li>Keep the Pi on a dedicated VLAN, isolated from club member Wi-Fi</li>
+          <li>Enable automatic OS security updates (<code class="rounded bg-surface-2 px-1.5 py-0.5 text-sm font-mono">unattended-upgrades</code>)</li>
+          <li>Use a strong, unique admin password — the setup wizard enforces a minimum length</li>
+          <li>Disable SSH password authentication and use key-based login if remote shell access is needed</li>
+          <li>Review the <a href="/docs/" class="text-accent hover:underline">documentation</a> for network hardening guidance</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="mb-4 text-2xl font-bold">Future certifications</h2>
+        <p>We are evaluating SOC 2 Type I certification as PitchTribe expands into multi-site venue chains and council-run leisure centres where procurement teams require formal audit evidence. This page will be updated when certification work begins.</p>
+        <p class="mt-4">In the meantime, the architecture — all data on-device, no PII in the cloud, TLS everywhere — provides a strong foundation that aligns with SOC 2 Trust Services Criteria for security and availability.</p>
+      </section>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="border-t border-line py-9 pb-[max(2.25rem,env(safe-area-inset-bottom))]">
+  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-6">
+      <span class="font-head text-lg font-extrabold text-muted">PITCH<span class="text-accent">TRIBE</span></span>
+      <nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-dim">
+        <a class="transition hover:text-fg" href="https://github.com/pitchtribe/pitchtribe-display" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="transition hover:text-fg" href="/docs/">Docs</a>
+        <a class="transition hover:text-fg" href="/buy">Buy &amp; install</a>
+        <a class="transition hover:text-fg" href="/">Home</a>
+        <a class="transition hover:text-fg" href="/privacy">Privacy</a>
+        <a class="transition hover:text-fg" href="/terms">Terms</a>
+        <a class="transition hover:text-fg" aria-current="page" href="/security">Security</a>
+      </nav>
+    </div>
+    <div class="flex flex-wrap justify-between gap-4 border-t border-line pt-5 text-[0.78rem] text-dim">
+      <span>© <span data-year>2026</span> PitchTribe · MIT licence · Made for sports and social clubs</span>
+      <span>Raspberry Pi is a trademark of Raspberry Pi Ltd. Not affiliated.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
