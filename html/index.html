@@ -75,11 +75,7 @@
     <nav id="primary-nav" aria-label="Primary"
          class="absolute inset-x-0 top-full hidden flex-col gap-1 border-b border-line bg-surface px-4 py-4 sm:px-6
                 md:static md:ml-auto md:flex md:flex-row md:items-center md:gap-7 md:border-0 md:bg-transparent md:p-0">
-      <a href="#features" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">Features</a>
-      <a href="#how-it-works" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">How it works</a>
-      <a href="#tech" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">Technical</a>
-      <a href="/buy" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">Buy &amp; install</a>
-      <a href="#faq" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">FAQ</a>
+      <a href="/why" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">Product</a>
       <a href="/docs/" class="border-b border-line py-2.5 text-[0.9rem] font-medium text-muted transition hover:text-fg md:border-0 md:py-0">Docs</a>
       <details class="lang-menu relative border-b border-line py-2.5 md:border-0 md:py-0">
         <summary class="flex cursor-pointer list-none items-center gap-1.5 text-[0.9rem] font-medium text-muted transition hover:text-fg" aria-label="Website language">
@@ -100,7 +96,7 @@
           <li><a class="block rounded px-2 py-1.5 text-[0.88rem] text-muted transition hover:bg-surface-2 hover:text-fg aria-[current]:font-semibold aria-[current]:text-accent" href="/ja/" hreflang="ja" lang="ja">日本語</a></li>
         </ul>
       </details>
-      <a href="#install" class="btn btn-primary mt-2 md:mt-0 md:px-5 md:py-2.5">Get started</a>
+      <a href="/buy" class="btn btn-primary mt-2 md:mt-0 md:px-5 md:py-2.5">Buy</a>
     </nav>
   </div>
 </header>
@@ -131,292 +127,49 @@
 <main id="main">
 
 <!-- ===================== HERO ===================== -->
-<section class="py-14 md:pt-20 md:pb-16">
-  <div class="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 sm:px-6 md:grid-cols-2 md:gap-16">
-
-    <div class="min-w-0">
-      <span class="mb-5 inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-[0.72rem] font-bold uppercase tracking-[0.09em] text-accent">
-        Open source · Raspberry Pi 5
-      </span>
-      <h1 class="mb-5 text-[clamp(2.4rem,5.5vw,3.75rem)] font-extrabold leading-[1.02] tracking-[-0.025em] text-balance">
-        Your club's screens,<br><span class="text-accent">working for you</span>
-      </h1>
-      <p class="mb-9 max-w-[48ch] text-[1.0625rem] leading-relaxed text-muted">
-        PitchTribe turns a Raspberry Pi 5 into a dynamic digital noticeboard, fixtures display, bar menu board, live scores and quiz screen, and guest Wi-Fi portal — all managed from your phone, with no subscription to pay.
-      </p>
-      <div class="mb-11 flex flex-wrap gap-3">
-        <a href="#install" class="btn btn-primary">
-          <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true"><path d="M8.5 2v9M5 7.5l3.5 3.5L12 7.5M3 13.5h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Get started free
-        </a>
-        <a href="https://github.com/pitchtribe/pitchtribe-display" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">
-          <svg width="17" height="17" viewBox="0 0 17 17" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8.5 1C4.358 1 1 4.358 1 8.5c0 3.314 2.15 6.127 5.134 7.123.375.069.513-.163.513-.36 0-.18-.007-.654-.01-1.283-2.088.454-2.529-.99-2.529-.99-.34-.866-.831-1.097-.831-1.097-.68-.464.052-.455.052-.455.752.053 1.148.772 1.148.772.668 1.145 1.753.815 2.18.623.068-.484.261-.815.475-1.003-1.666-.19-3.417-.833-3.417-3.708 0-.819.292-1.489.772-2.013-.077-.19-.334-.953.073-1.987 0 0 .63-.202 2.063.77A7.2 7.2 0 0 1 8.5 5.53c.638.003 1.28.086 1.88.254 1.43-.972 2.058-.77 2.058-.77.41 1.034.152 1.797.075 1.987.481.524.773 1.194.773 2.013 0 2.882-1.755 3.516-3.427 3.702.27.232.51.69.51 1.39 0 1.003-.009 1.812-.009 2.058 0 .2.135.432.515.36C14.353 14.625 16.5 11.814 16.5 8.5 16.5 4.358 13.142 1 8.5 1z"/></svg>
-          View on GitHub
-        </a>
+<section class="py-16 text-center md:py-24">
+  <div class="mx-auto w-full max-w-3xl px-4 sm:px-6">
+    <span class="mb-5 inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-[0.72rem] font-bold uppercase tracking-[0.09em] text-accent">
+      Open source · Raspberry Pi 5
+    </span>
+    <h1 class="mb-5 text-[clamp(2.4rem,5.5vw,3.75rem)] font-extrabold leading-[1.02] tracking-[-0.025em] text-balance">
+      Your club's screens,<br><span class="text-accent">working for you</span>
+    </h1>
+    <p class="mx-auto mb-9 max-w-[48ch] text-[1.0625rem] leading-relaxed text-muted">
+      PitchTribe turns a Raspberry Pi 5 into a dynamic digital noticeboard, fixtures display, bar menu board, live scores and quiz screen, and guest Wi-Fi portal — all managed from your phone, with no subscription to pay.
+    </p>
+    <a href="/buy" class="btn btn-primary">
+      <svg width="17" height="17" viewBox="0 0 17 17" fill="none" aria-hidden="true"><path d="M8.5 2v9M5 7.5l3.5 3.5L12 7.5M3 13.5h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Get started free
+    </a>
+    <dl class="mt-11 flex flex-wrap justify-center gap-7">
+      <div class="flex flex-col-reverse">
+        <dt class="mt-1 text-[0.72rem] font-semibold uppercase tracking-[0.06em] text-dim">Hardware per screen, excl. TV</dt>
+        <dd class="font-head text-3xl font-extrabold leading-none tabular-nums text-accent"><span class="text-[0.5em] font-bold text-dim">from </span>£175</dd>
       </div>
-      <dl class="flex flex-wrap gap-7">
-        <div class="flex flex-col-reverse">
-          <dt class="mt-1 text-[0.72rem] font-semibold uppercase tracking-[0.06em] text-dim">Hardware per screen, excl. TV</dt>
-          <dd class="font-head text-3xl font-extrabold leading-none tabular-nums text-accent"><span class="text-[0.5em] font-bold text-dim">from </span>£175</dd>
-        </div>
-        <div class="flex flex-col-reverse">
-          <dt class="mt-1 text-[0.72rem] font-semibold uppercase tracking-[0.06em] text-dim">Setup time</dt>
-          <dd class="font-head text-3xl font-extrabold leading-none tabular-nums"><span class="text-accent">5</span> min</dd>
-        </div>
-        <div class="flex flex-col-reverse">
-          <dt class="mt-1 text-[0.72rem] font-semibold uppercase tracking-[0.06em] text-dim">Monthly fees</dt>
-          <dd class="font-head text-3xl font-extrabold leading-none tabular-nums text-accent">£0</dd>
-        </div>
-      </dl>
-    </div>
-
-    <!-- Display mockup (always dark: it's a TV) -->
-    <div class="min-w-0">
-      <div class="overflow-hidden rounded-[14px] border-2 border-[#64a0c8]/20 bg-screen shadow-[0_0_0_1px_rgb(0_0_0/0.5),0_40px_90px_-20px_rgb(0_0_0/0.6),0_0_70px_-15px_rgb(44_230_168/0.12)]">
-        <div class="flex items-center gap-[7px] border-b border-[#64a0c8]/10 bg-[#060d19] px-3.5 py-2.5">
-          <span class="size-[9px] rounded-full bg-[#f85149]"></span>
-          <span class="size-[9px] rounded-full bg-gold"></span>
-          <span class="size-[9px] rounded-full bg-led"></span>
-          <span class="ml-auto font-mono text-[0.65rem] tracking-[0.1em] text-[#64a0c8]/60">PITCHTRIBE · HDMI OUT</span>
-        </div>
-
-        <div class="relative aspect-[16/10] overflow-hidden text-[#e4f0f8]">
-
-          <!-- Noticeboard -->
-          <div class="scr is-active bg-linear-160 from-[#020a18] to-[#091525] p-[18px]" id="scr-noticeboard" role="tabpanel" aria-labelledby="tab-noticeboard">
-            <div class="mb-3.5 flex items-center justify-between border-b-[1.5px] border-led/25 pb-2.5">
-              <span class="text-[clamp(0.85rem,2.2vw,1.25rem)] font-extrabold uppercase tracking-[0.07em]">Riverside FC</span>
-              <span class="font-mono text-[clamp(0.65rem,1.4vw,0.8rem)] tabular-nums text-led" data-clock>14:32</span>
-            </div>
-            <div class="flex items-start gap-2.5 border-b border-[#64a0c8]/10 py-2">
-              <span class="mt-1 size-[7px] shrink-0 rounded-full bg-led"></span>
-              <div>
-                <div class="text-[clamp(0.7rem,1.7vw,0.9rem)] font-bold">AGM — Friday 7th November, 7pm</div>
-                <div class="mt-0.5 font-sans text-[clamp(0.6rem,1.3vw,0.74rem)] text-[#7da0b8]">All members welcome · Club bar opens 6:30pm · Proxy votes accepted</div>
-              </div>
-            </div>
-            <div class="flex items-start gap-2.5 border-b border-[#64a0c8]/10 py-2">
-              <span class="mt-1 size-[7px] shrink-0 rounded-full bg-gold"></span>
-              <div>
-                <div class="text-[clamp(0.7rem,1.7vw,0.9rem)] font-bold">Junior Training — Updated Timings</div>
-                <div class="mt-0.5 font-sans text-[clamp(0.6rem,1.3vw,0.74rem)] text-[#7da0b8]">U12s now 9:00am · U14s 10:30am · Pitch 3 · Bring shin pads</div>
-              </div>
-            </div>
-            <div class="flex items-start gap-2.5 py-2">
-              <span class="mt-1 size-[7px] shrink-0 rounded-full bg-[#58a6ff]"></span>
-              <div>
-                <div class="text-[clamp(0.7rem,1.7vw,0.9rem)] font-bold">New Kit Available in the Clubhouse Shop</div>
-                <div class="mt-0.5 font-sans text-[clamp(0.6rem,1.3vw,0.74rem)] text-[#7da0b8]">Home &amp; away shirts in stock · All sizes · Cash or card accepted</div>
-              </div>
-            </div>
-            <div class="-mx-[18px] mt-auto overflow-hidden whitespace-nowrap bg-led px-[18px] py-1.5 text-[clamp(0.58rem,1.1vw,0.7rem)] font-extrabold uppercase tracking-[0.1em] text-ink">
-              ⚽ Next home: Sat 9 Nov · Riverside FC vs Rovers United · KO 14:00 · Bar open from 12:00 · Members' draw Friday
-            </div>
-          </div>
-
-          <!-- Fixtures -->
-          <div class="scr bg-linear-160 from-[#020b1c] to-[#09162a]" id="scr-fixtures" role="tabpanel" aria-labelledby="tab-fixtures">
-            <div class="shrink-0 bg-led px-[18px] py-2 text-center text-[clamp(0.8rem,1.9vw,1rem)] font-extrabold uppercase tracking-[0.1em] text-ink">Upcoming Fixtures — Riverside FC</div>
-            <div class="flex flex-col px-[18px] py-3 text-[clamp(0.62rem,1.4vw,0.78rem)]">
-              <div class="grid grid-cols-[5.5em_1fr_auto] items-center gap-2 border-b border-[#64a0c8]/10 py-[7px]"><span class="font-bold tabular-nums text-gold">Sat 9 Nov</span><span class="truncate font-semibold">Riverside FC vs Rovers United</span><span class="rounded bg-[#64a0c8]/10 px-1.5 py-0.5 text-[0.85em] text-[#7da0b8]">League</span></div>
-              <div class="grid grid-cols-[5.5em_1fr_auto] items-center gap-2 border-b border-[#64a0c8]/10 py-[7px]"><span class="font-bold tabular-nums text-gold">Tue 12 Nov</span><span class="truncate font-semibold">Training · Astroturf Pitch A</span><span class="rounded bg-[#64a0c8]/10 px-1.5 py-0.5 text-[0.85em] text-[#7da0b8]">19:30</span></div>
-              <div class="grid grid-cols-[5.5em_1fr_auto] items-center gap-2 border-b border-[#64a0c8]/10 py-[7px]"><span class="font-bold tabular-nums text-gold">Sat 16 Nov</span><span class="truncate font-semibold">City Athletic vs Riverside FC</span><span class="rounded bg-[#64a0c8]/10 px-1.5 py-0.5 text-[0.85em] text-[#7da0b8]">Away</span></div>
-              <div class="grid grid-cols-[5.5em_1fr_auto] items-center gap-2 border-b border-[#64a0c8]/10 py-[7px]"><span class="font-bold tabular-nums text-gold">Sat 23 Nov</span><span class="truncate font-semibold">Riverside FC vs Northdale Ath</span><span class="rounded bg-[#64a0c8]/10 px-1.5 py-0.5 text-[0.85em] text-[#7da0b8]">Cup</span></div>
-              <div class="grid grid-cols-[5.5em_1fr_auto] items-center gap-2 py-[7px]"><span class="font-bold tabular-nums text-gold">Tue 26 Nov</span><span class="truncate font-semibold">Training · Astroturf Pitch A</span><span class="rounded bg-[#64a0c8]/10 px-1.5 py-0.5 text-[0.85em] text-[#7da0b8]">19:30</span></div>
-            </div>
-          </div>
-
-          <!-- Bar menu -->
-          <div class="scr bg-linear-160 from-[#0b0600] to-[#1a0e00] px-[18px] py-3 text-[clamp(0.62rem,1.4vw,0.76rem)]" id="scr-menu" role="tabpanel" aria-labelledby="tab-menu">
-            <div class="mb-2 border-b border-gold/20 pb-2 text-center text-[clamp(0.9rem,2.2vw,1.2rem)] font-extrabold tracking-[0.09em] text-gold">🍺 Draught Beer &amp; Cider</div>
-            <div class="mb-1.5 grid grid-cols-[1fr_auto_auto] gap-x-2 text-[0.8em] font-bold uppercase tracking-[0.1em]">
-              <span class="text-gold/50">Drink</span><span class="text-right text-gold/50">Price</span><span class="text-right text-gold/50">Member</span>
-            </div>
-            <div class="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 border-b border-dotted border-gold/15 py-1">
-              <span class="flex items-center gap-1.5 font-semibold text-[#e8d4b0]"><span class="inline-flex size-[1.6em] shrink-0 items-center justify-center rounded-full bg-[#003087] text-[0.68em] font-extrabold text-[#ffc72c]">F</span>Fosters</span>
-              <span class="font-mono font-semibold tabular-nums text-gold">£4.00</span>
-              <span class="font-mono tabular-nums text-gold/60">£3.60</span>
-            </div>
-            <div class="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 border-b border-dotted border-gold/15 py-1">
-              <span class="flex items-center gap-1.5 font-semibold text-[#e8d4b0]"><span class="inline-flex size-[1.6em] shrink-0 items-center justify-center rounded-full bg-[#7b2d35] text-[0.68em] font-extrabold text-[#f5d78e]">GK</span>Greene King IPA</span>
-              <span class="font-mono font-semibold tabular-nums text-gold">£3.90</span>
-              <span class="font-mono tabular-nums text-gold/60">£3.50</span>
-            </div>
-            <div class="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 border-b border-dotted border-gold/15 py-1">
-              <span class="flex items-center gap-1.5 font-semibold text-[#e8d4b0]"><span class="inline-flex size-[1.6em] shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[0.68em] font-extrabold text-[#f0ede0]">G</span>Guinness</span>
-              <span class="font-mono font-semibold tabular-nums text-gold">£4.90</span>
-              <span class="font-mono tabular-nums text-gold/60">£4.50</span>
-            </div>
-            <div class="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 border-b border-dotted border-gold/15 py-1">
-              <span class="flex items-center gap-1.5 font-semibold text-[#e8d4b0]"><span class="inline-flex size-[1.6em] shrink-0 items-center justify-center rounded-full bg-[#2d6e2a] text-[0.68em] font-extrabold text-[#f5d78e]">I</span>Inches</span>
-              <span class="font-mono font-semibold tabular-nums text-gold">£4.00</span>
-              <span class="font-mono tabular-nums text-gold/60">£3.60</span>
-            </div>
-            <div class="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 border-b border-dotted border-gold/15 py-1">
-              <span class="flex items-center gap-1.5 font-semibold text-[#e8d4b0]"><span class="inline-flex size-[1.6em] shrink-0 items-center justify-center rounded-full bg-[#7b2d35] text-[0.68em] font-extrabold text-[#f5d78e]">GK</span>GK IPA Smooth</span>
-              <span class="font-mono font-semibold tabular-nums text-gold">£4.00</span>
-              <span class="font-mono tabular-nums text-gold/60">£3.60</span>
-            </div>
-            <div class="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 py-1">
-              <span class="flex items-center gap-1.5 font-semibold text-[#e8d4b0]"><span class="inline-flex size-[1.6em] shrink-0 items-center justify-center rounded-full bg-[#1e5c1a] text-[0.68em] font-extrabold text-[#c8e6c4]">A</span>Aspalls</span>
-              <span class="font-mono font-semibold tabular-nums text-gold">£4.30</span>
-              <span class="font-mono tabular-nums text-gold/60">£3.90</span>
-            </div>
-            <div class="mt-1.5 border-t border-gold/10 pt-1 text-center text-[0.75em] text-gold/40">Member prices shown in grey · Must show membership card</div>
-          </div>
-
-          <!-- Live scores -->
-          <div class="scr bg-linear-160 from-[#020b1c] to-[#09162a]" id="scr-scores" role="tabpanel" aria-labelledby="tab-scores">
-            <div class="shrink-0 bg-led px-[18px] py-2 text-center text-[clamp(0.8rem,1.9vw,1rem)] font-extrabold uppercase tracking-[0.1em] text-ink">Live scores — County League</div>
-            <div class="flex flex-col gap-1.5 px-[18px] py-3 text-[clamp(0.62rem,1.4vw,0.8rem)]">
-              <div class="grid grid-cols-[3.6em_1fr_auto_1fr] items-center gap-2 rounded-md border border-[#ff5d5d]/50 bg-[#ff5d5d]/10 px-2 py-1.5"><span class="rounded bg-[#ff5d5d] px-1 py-0.5 text-center text-[0.75em] font-extrabold text-white">67'</span><span class="truncate text-right font-bold">Riverside FC</span><span class="font-mono font-extrabold tabular-nums">2 – 1</span><span class="truncate font-bold">Rovers United</span></div>
-              <div class="grid grid-cols-[3.6em_1fr_auto_1fr] items-center gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 px-2 py-1.5"><span class="rounded bg-led/15 px-1 py-0.5 text-center text-[0.75em] font-extrabold text-led">FT</span><span class="truncate text-right font-bold">Northdale Ath</span><span class="font-mono font-extrabold tabular-nums">0 – 0</span><span class="truncate font-bold">City Athletic</span></div>
-              <div class="grid grid-cols-[3.6em_1fr_auto_1fr] items-center gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 px-2 py-1.5"><span class="rounded bg-[#64a0c8]/15 px-1 py-0.5 text-center text-[0.75em] font-extrabold text-[#7da0b8]">FT</span><span class="truncate text-right font-bold">Hilltop Town</span><span class="font-mono font-extrabold tabular-nums">1 – 3</span><span class="truncate font-bold">Valley Wanderers</span></div>
-              <div class="grid grid-cols-[3.6em_1fr_auto_1fr] items-center gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 px-2 py-1.5"><span class="rounded bg-[#64a0c8]/15 px-1 py-0.5 text-center text-[0.75em] font-bold text-[#7da0b8]">SAT</span><span class="truncate text-right font-bold">Parkside</span><span class="font-mono text-[#7da0b8] tabular-nums">15:00</span><span class="truncate font-bold">Old Boys XI</span></div>
-            </div>
-          </div>
-
-          <!-- Quiz -->
-          <div class="scr items-center justify-center gap-3 bg-linear-160 from-[#020a18] to-[#091525] px-[18px] text-center" id="scr-quiz" role="tabpanel" aria-labelledby="tab-quiz">
-            <div class="text-[clamp(0.55rem,1.1vw,0.68rem)] font-bold uppercase tracking-[0.18em] text-led">— Music quiz</div>
-            <div class="max-w-[30ch] text-[clamp(0.9rem,2.3vw,1.3rem)] font-extrabold leading-tight text-balance">Which festival is held at Worthy Farm in Somerset?</div>
-            <div class="grid w-full grid-cols-2 gap-1.5 text-left text-[clamp(0.6rem,1.35vw,0.78rem)] font-bold">
-              <div class="flex items-center gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/80 px-2 py-1.5 opacity-40"><span class="grid size-[1.6em] place-items-center rounded-full bg-[#162943] text-led">A</span>Reading</div>
-              <div class="flex items-center gap-2 rounded-md border-2 border-led bg-led/15 px-2 py-1.5"><span class="grid size-[1.6em] place-items-center rounded-full bg-led text-ink">B</span>Glastonbury</div>
-              <div class="flex items-center gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/80 px-2 py-1.5 opacity-40"><span class="grid size-[1.6em] place-items-center rounded-full bg-[#162943] text-led">C</span>Isle of Wight</div>
-              <div class="flex items-center gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/80 px-2 py-1.5 opacity-40"><span class="grid size-[1.6em] place-items-center rounded-full bg-[#162943] text-led">D</span>Download</div>
-            </div>
-            <div class="font-sans text-[clamp(0.52rem,1vw,0.64rem)] text-[#7da0b8]">Sport · Film &amp; TV · Music · Geography · Culture · Emoji quiz · Flags &amp; capitals</div>
-          </div>
-
-          <!-- Weather -->
-          <div class="scr bg-linear-160 from-[#020a18] to-[#091525] p-[18px]" id="scr-weather" role="tabpanel" aria-labelledby="tab-weather">
-            <div class="text-[clamp(0.55rem,1.1vw,0.68rem)] font-bold uppercase tracking-[0.18em] text-led">— Riverside FC</div>
-            <div class="mb-2 text-[clamp(0.95rem,2.4vw,1.35rem)] font-extrabold">Weather at the ground</div>
-            <div class="flex items-center gap-3">
-              <span class="text-[clamp(2.2rem,6vw,3.4rem)] leading-none" aria-hidden="true">⛅</span>
-              <div><div class="text-[clamp(1.6rem,4.4vw,2.6rem)] font-extrabold leading-none">12°C</div><div class="text-[clamp(0.65rem,1.5vw,0.85rem)] font-semibold">Partly cloudy</div><div class="font-sans text-[clamp(0.55rem,1.1vw,0.68rem)] text-[#7da0b8]">Wind 9 mph</div></div>
-            </div>
-            <div class="mt-auto grid grid-cols-4 gap-1.5 text-center text-[clamp(0.55rem,1.15vw,0.7rem)]">
-              <div class="rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 py-1.5"><div class="font-bold uppercase text-[#7da0b8]">Today</div><div aria-hidden="true">⛅</div><div class="font-bold">13° / 6°</div></div>
-              <div class="rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 py-1.5"><div class="font-bold uppercase text-[#7da0b8]">Sat</div><div aria-hidden="true">🌦️</div><div class="font-bold">11° / 5°</div></div>
-              <div class="rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 py-1.5"><div class="font-bold uppercase text-[#7da0b8]">Sun</div><div aria-hidden="true">☀️</div><div class="font-bold">12° / 3°</div></div>
-              <div class="rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 py-1.5"><div class="font-bold uppercase text-[#7da0b8]">Mon</div><div aria-hidden="true">☁️</div><div class="font-bold">10° / 6°</div></div>
-            </div>
-          </div>
-
-          <!-- Transport hub -->
-          <div class="scr bg-linear-160 from-[#020a18] to-[#091525] p-[14px]" id="scr-transport" role="tabpanel" aria-labelledby="tab-transport">
-            <div class="mb-2 text-[clamp(0.85rem,2.1vw,1.15rem)] font-extrabold">Getting home</div>
-            <div class="grid flex-1 grid-cols-2 gap-1.5 text-[clamp(0.5rem,1.1vw,0.66rem)]">
-              <div class="rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/80 p-2">
-                <div class="mb-1 text-[0.9em] font-bold uppercase tracking-[0.08em] text-gold">🚆 Departures</div>
-                <div class="grid grid-cols-[auto_1fr_auto] gap-x-1.5 gap-y-0.5"><span class="font-bold tabular-nums">14:05</span><span class="truncate">London Kings Cross</span><span class="text-led">On time</span><span class="font-bold tabular-nums">14:19</span><span class="truncate">Peterborough</span><span class="text-gold">14:23</span><span class="font-bold tabular-nums">14:35</span><span class="truncate line-through opacity-70">Brighton</span><span class="font-bold text-[#ff6b6b]">Cancelled</span></div>
-              </div>
-              <div class="rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/80 p-2">
-                <div class="mb-1 text-[0.9em] font-bold uppercase tracking-[0.08em] text-gold">🚌 Live buses — 73, 74</div>
-                <div class="grid grid-cols-[auto_1fr_auto] gap-x-1.5 gap-y-0.5"><span class="rounded bg-[#162943] px-1 font-bold">73</span><span class="truncate">to Town Centre</span><span class="text-[#7da0b8]">0.4 km N</span><span class="rounded bg-[#162943] px-1 font-bold">74</span><span class="truncate">to Station</span><span class="text-[#7da0b8]">2.1 km SE</span><span class="rounded bg-[#162943] px-1 font-bold">73</span><span class="truncate">to Riverside</span><span class="text-[#7da0b8]">4.3 km W</span></div>
-              </div>
-              <div class="rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/80 p-2">
-                <div class="mb-1 text-[0.9em] font-bold uppercase tracking-[0.08em] text-gold">🚇 Line status</div>
-                <div class="grid grid-cols-[1fr_auto] gap-y-0.5"><span>Victoria</span><span class="text-led">Good service</span><span>Central</span><span class="text-gold">Minor delays</span><span>Elizabeth line</span><span class="text-led">Good service</span></div>
-              </div>
-              <div class="rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/80 p-2">
-                <div class="mb-1 text-[0.9em] font-bold uppercase tracking-[0.08em] text-gold">✈️ Planes overhead</div>
-                <div class="grid grid-cols-[auto_1fr_auto] gap-x-1.5 gap-y-0.5"><span class="font-bold">EZY45TK</span><span>A320 · 18,300 ft</span><span class="text-[#7da0b8]">7 km</span><span class="font-bold">RYR92QF</span><span>B38M · 31,000 ft</span><span class="text-[#7da0b8]">13 km</span></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- On this day -->
-          <div class="scr bg-linear-160 from-[#020a18] to-[#091525] p-[18px]" id="scr-history" role="tabpanel" aria-labelledby="tab-history">
-            <div class="text-[clamp(0.55rem,1.1vw,0.68rem)] font-bold uppercase tracking-[0.18em] text-led">— Riverside FC</div>
-            <div class="mb-2.5 text-[clamp(0.95rem,2.4vw,1.35rem)] font-extrabold">This week in history</div>
-            <div class="flex flex-col gap-1.5 text-[clamp(0.6rem,1.35vw,0.78rem)]">
-              <div class="grid grid-cols-[3.2em_1fr] gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 px-2 py-1.5"><span class="font-extrabold text-gold">1966</span><span>England win the World Cup, beating West Germany 4–2 after extra time at Wembley.</span></div>
-              <div class="grid grid-cols-[3.2em_1fr] gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 px-2 py-1.5"><span class="font-extrabold text-gold">2012</span><span>The London 2012 Olympic Games open.</span></div>
-              <div class="grid grid-cols-[3.2em_1fr] gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 px-2 py-1.5"><span class="font-extrabold text-gold">2022</span><span>The Lionesses win Euro 2022, beating Germany 2–1 after extra time at Wembley.</span></div>
-            </div>
-            <div class="mt-auto font-sans text-[clamp(0.52rem,1vw,0.64rem)] text-[#7da0b8]">Also: did you know? · born on this day · country of the day · spot the ball · picture of the day</div>
-          </div>
-
-          <!-- Guest Wi-Fi -->
-          <div class="scr items-center justify-center gap-3 bg-linear-160 from-[#040b1a] to-[#09152a] p-6 text-center" id="scr-wifi" role="tabpanel" aria-labelledby="tab-wifi">
-            <svg class="text-led" width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true">
-              <path d="M23 36a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="currentColor"/>
-              <path d="M15 28.5a11.3 11.3 0 0 1 16 0" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
-              <path d="M8.5 22a20.5 20.5 0 0 1 29 0" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
-              <path d="M2.5 15.5a29.5 29.5 0 0 1 41 0" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" opacity=".3"/>
-            </svg>
-            <div class="text-[clamp(0.95rem,2.3vw,1.2rem)] font-extrabold tracking-[0.05em]">PITCH<span class="text-led">TRIBE</span> GUEST WI-FI</div>
-            <div class="rounded-md border border-led/20 bg-led/10 px-3 py-1 font-mono text-[clamp(0.62rem,1.3vw,0.75rem)] text-[#7da0b8]">RiversideFC-Guest</div>
-            <div class="rounded-lg bg-led px-5 py-2 text-[clamp(0.68rem,1.5vw,0.82rem)] font-extrabold text-ink">Connect &amp; browse free</div>
-            <div class="font-sans text-[clamp(0.55rem,1vw,0.65rem)] text-[#7da0b8]">By connecting you agree to our acceptable use policy.<br>Bandwidth courtesy of Riverside FC.</div>
-          </div>
-
-        </div>
+      <div class="flex flex-col-reverse">
+        <dt class="mt-1 text-[0.72rem] font-semibold uppercase tracking-[0.06em] text-dim">Setup time</dt>
+        <dd class="font-head text-3xl font-extrabold leading-none tabular-nums"><span class="text-accent">5</span> min</dd>
       </div>
-
-      <div class="mt-3.5 flex flex-wrap gap-2" role="tablist" aria-label="Example display screens">
-        <button id="tab-noticeboard" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="true" aria-controls="scr-noticeboard" data-scr="noticeboard">Noticeboard</button>
-        <button id="tab-fixtures" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-fixtures" data-scr="fixtures" tabindex="-1">Fixtures</button>
-        <button id="tab-menu" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-menu" data-scr="menu" tabindex="-1">Bar menu</button>
-        <button id="tab-scores" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-scores" data-scr="scores" tabindex="-1">Live scores</button>
-        <button id="tab-quiz" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-quiz" data-scr="quiz" tabindex="-1">Quizzes</button>
-        <button id="tab-weather" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-weather" data-scr="weather" tabindex="-1">Weather</button>
-        <button id="tab-transport" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-transport" data-scr="transport" tabindex="-1">Transport</button>
-        <button id="tab-history" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-history" data-scr="history" tabindex="-1">On this day</button>
-        <button id="tab-wifi" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-wifi" data-scr="wifi" tabindex="-1">Guest Wi-Fi</button>
+      <div class="flex flex-col-reverse">
+        <dt class="mt-1 text-[0.72rem] font-semibold uppercase tracking-[0.06em] text-dim">Monthly fees</dt>
+        <dd class="font-head text-3xl font-extrabold leading-none tabular-nums text-accent">£0</dd>
       </div>
-    </div>
-
+    </dl>
   </div>
 </section>
 
-<!-- ===================== STATS BAND ===================== -->
-<div class="border-y border-line bg-surface py-8">
-  <dl class="mx-auto grid w-full max-w-6xl grid-cols-2 px-4 sm:px-6 md:grid-cols-4">
-    <div class="flex flex-col-reverse items-center gap-1 border-r border-line px-4 py-2 text-center">
-      <dt class="text-[0.78rem] font-medium text-muted">Hardware per screen, excl. TV</dt>
-      <dd class="font-head text-4xl font-extrabold leading-none tabular-nums text-accent"><span class="text-[0.5em] font-bold text-dim">from </span>£175</dd>
-    </div>
-    <div class="flex flex-col-reverse items-center gap-1 px-4 py-2 text-center md:border-r md:border-line">
-      <dt class="text-[0.78rem] font-medium text-muted">HDMI output</dt>
-      <dd class="font-head text-4xl font-extrabold leading-none tabular-nums text-accent">4K</dd>
-    </div>
-    <div class="flex flex-col-reverse items-center gap-1 border-r border-t border-line px-4 py-2 text-center md:border-t-0">
-      <dt class="text-[0.78rem] font-medium text-muted">Monthly fees</dt>
-      <dd class="font-head text-4xl font-extrabold leading-none tabular-nums text-accent">£0</dd>
-    </div>
-    <div class="flex flex-col-reverse items-center gap-1 border-t border-line px-4 py-2 text-center md:border-t-0">
-      <dt class="text-[0.78rem] font-medium text-muted">Screens per club network</dt>
-      <dd class="font-head text-4xl font-extrabold leading-none tabular-nums text-accent">∞</dd>
-    </div>
-  </dl>
-</div>
-
-<!-- ===================== FEATURES ===================== -->
-<section id="features" class="bg-surface py-20">
+<!-- ===================== FEATURES (3 headline cards) ===================== -->
+<section class="bg-surface py-16">
   <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
-    <div class="reveal mb-13 text-center">
-      <p class="eyebrow">What PitchTribe does</p>
-      <h2 class="section-title mb-3">Everything your club needs on screen</h2>
-      <p class="mx-auto max-w-[52ch] text-[1.0625rem] text-muted">Noticeboards, fixtures, menus, guest Wi-Fi and 30 live widgets — all managed from a single web dashboard on any device connected to your club network.</p>
-    </div>
+    <div class="grid gap-0.5 overflow-hidden rounded-[18px] border border-line bg-line sm:grid-cols-3">
 
-    <div class="grid gap-0.5 overflow-hidden rounded-[18px] border border-line bg-line sm:grid-cols-2">
       <article class="reveal flex flex-col gap-3 bg-surface px-6 py-9 transition hover:bg-surface-2 sm:px-8">
         <div class="flex size-[46px] items-center justify-center rounded-[11px] border border-accent/30 bg-accent/10 text-accent">
           <svg class="size-[22px]" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="18" height="16" rx="2"/><path d="M6 8h10M6 12h6"/></svg>
         </div>
         <h3 class="text-[1.15rem] font-bold">Dynamic digital noticeboard</h3>
         <p class="max-w-[40ch] text-[0.9375rem] text-muted">Publish announcements and news from your phone. Updates appear on screen within seconds — no print runs, no laminating.</p>
-        <ul class="check-list mt-1 flex flex-col gap-1.5">
-          <li>Unlimited notice categories</li>
-          <li>Scheduled publish &amp; expiry times</li>
-          <li>Rich text, images and pinned items</li>
-          <li>Live scrolling ticker strip</li>
-        </ul>
       </article>
 
       <article class="reveal flex flex-col gap-3 bg-surface px-6 py-9 transition hover:bg-surface-2 sm:px-8">
@@ -425,12 +178,6 @@
         </div>
         <h3 class="text-[1.15rem] font-bold">Scheduled fixtures &amp; events</h3>
         <p class="max-w-[40ch] text-[0.9375rem] text-muted">Pull in match schedules and club events. The display rotates through upcoming fixtures and updates when results come in.</p>
-        <ul class="check-list mt-1 flex flex-col gap-1.5">
-          <li>Import from CSV or your league site</li>
-          <li>Matchday countdown timers</li>
-          <li>Multi-team and multi-sport support</li>
-          <li>Auto-archive past fixtures</li>
-        </ul>
       </article>
 
       <article class="reveal flex flex-col gap-3 bg-surface px-6 py-9 transition hover:bg-surface-2 sm:px-8">
@@ -439,249 +186,176 @@
         </div>
         <h3 class="text-[1.15rem] font-bold">Instant bar &amp; kitchen menus</h3>
         <p class="max-w-[40ch] text-[0.9375rem] text-muted">Change prices, mark items sold out, or switch to a matchday special in seconds from a simple dashboard.</p>
-        <ul class="check-list mt-1 flex flex-col gap-1.5">
-          <li>Real-time price and availability updates</li>
-          <li>Multiple menu boards per screen</li>
-          <li>Scheduled menus (lunch, evening, matchday)</li>
-          <li>Allergen information display</li>
-        </ul>
       </article>
 
-      <article class="reveal flex flex-col gap-3 bg-surface px-6 py-9 transition hover:bg-surface-2 sm:px-8">
-        <div class="flex size-[46px] items-center justify-center rounded-[11px] border border-violet/30 bg-violet/10 text-violet">
-          <svg class="size-[22px]" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 11.5a9 9 0 0 1 12 0M1.5 8a14.5 14.5 0 0 1 19 0M9 15a4 4 0 0 1 4 0M11 19h.01"/></svg>
-        </div>
-        <h3 class="text-[1.15rem] font-bold">Guest Wi-Fi captive portal</h3>
-        <p class="max-w-[40ch] text-[0.9375rem] text-muted">Turn your Pi into a Wi-Fi gateway. Visitors see a branded splash page before getting online — your logo, your message.</p>
-        <ul class="check-list mt-1 flex flex-col gap-1.5">
-          <li>Custom splash page with club logo</li>
-          <li>Terms &amp; acceptable-use acceptance</li>
-          <li>Per-session bandwidth controls</li>
-          <li>No third-party portal service needed</li>
-        </ul>
-      </article>
+    </div>
+    <p class="mt-6 text-center text-[0.9375rem] text-muted">
+      <a class="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent" href="/why">See everything it does →</a>
+    </p>
+  </div>
+</section>
 
-      <article class="reveal flex flex-col gap-4 bg-surface px-6 py-9 transition hover:bg-surface-2 sm:col-span-2 sm:px-8">
-        <div class="flex flex-wrap items-center gap-4">
-          <div class="flex size-[46px] items-center justify-center rounded-[11px] border border-accent/30 bg-accent/10 text-accent">
-            <svg class="size-[22px]" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="2" width="7.5" height="7.5" rx="1.5"/><rect x="12.5" y="2" width="7.5" height="7.5" rx="1.5"/><rect x="2" y="12.5" width="7.5" height="7.5" rx="1.5"/><path d="M16.25 12.5v7.5M12.5 16.25H20"/></svg>
+<!-- ===================== SCREENSHOT ===================== -->
+<section class="py-16" aria-label="Live display preview">
+  <div class="mx-auto w-full max-w-4xl px-4 sm:px-6">
+    <div class="overflow-hidden rounded-[14px] border-2 border-[#64a0c8]/20 bg-screen shadow-[0_0_0_1px_rgb(0_0_0/0.5),0_40px_90px_-20px_rgb(0_0_0/0.6),0_0_70px_-15px_rgb(44_230_168/0.12)]">
+      <div class="flex items-center gap-[7px] border-b border-[#64a0c8]/10 bg-[#060d19] px-3.5 py-2.5">
+        <span class="size-[9px] rounded-full bg-[#f85149]"></span>
+        <span class="size-[9px] rounded-full bg-gold"></span>
+        <span class="size-[9px] rounded-full bg-led"></span>
+        <span class="ml-auto font-mono text-[0.65rem] tracking-[0.1em] text-[#64a0c8]/60">PITCHTRIBE · HDMI OUT</span>
+      </div>
+
+      <div class="relative aspect-[16/10] overflow-hidden text-[#e4f0f8]">
+
+        <!-- Noticeboard -->
+        <div class="scr is-active bg-linear-160 from-[#020a18] to-[#091525] p-[18px]" id="scr-noticeboard" role="tabpanel" aria-labelledby="tab-noticeboard">
+          <div class="mb-3.5 flex items-center justify-between border-b-[1.5px] border-led/25 pb-2.5">
+            <span class="text-[clamp(0.85rem,2.2vw,1.25rem)] font-extrabold uppercase tracking-[0.07em]">Riverside FC</span>
+            <span class="font-mono text-[clamp(0.65rem,1.4vw,0.8rem)] tabular-nums text-led" data-clock>14:32</span>
           </div>
-          <div>
-            <h3 class="text-[1.15rem] font-bold">Live widgets &amp; quizzes</h3>
-            <p class="max-w-[64ch] text-[0.9375rem] text-muted">Drop them into any playlist between your notices. Open data sources that allow club use, plus built-in packs that work without the internet.</p>
+          <div class="flex items-start gap-2.5 border-b border-[#64a0c8]/10 py-2">
+            <span class="mt-1 size-[7px] shrink-0 rounded-full bg-led"></span>
+            <div>
+              <div class="text-[clamp(0.7rem,1.7vw,0.9rem)] font-bold">AGM — Friday 7th November, 7pm</div>
+              <div class="mt-0.5 font-sans text-[clamp(0.6rem,1.3vw,0.74rem)] text-[#7da0b8]">All members welcome · Club bar opens 6:30pm · Proxy votes accepted</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5 border-b border-[#64a0c8]/10 py-2">
+            <span class="mt-1 size-[7px] shrink-0 rounded-full bg-gold"></span>
+            <div>
+              <div class="text-[clamp(0.7rem,1.7vw,0.9rem)] font-bold">Junior Training — Updated Timings</div>
+              <div class="mt-0.5 font-sans text-[clamp(0.6rem,1.3vw,0.74rem)] text-[#7da0b8]">U12s now 9:00am · U14s 10:30am · Pitch 3 · Bring shin pads</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5 py-2">
+            <span class="mt-1 size-[7px] shrink-0 rounded-full bg-[#58a6ff]"></span>
+            <div>
+              <div class="text-[clamp(0.7rem,1.7vw,0.9rem)] font-bold">New Kit Available in the Clubhouse Shop</div>
+              <div class="mt-0.5 font-sans text-[clamp(0.6rem,1.3vw,0.74rem)] text-[#7da0b8]">Home &amp; away shirts in stock · All sizes · Cash or card accepted</div>
+            </div>
+          </div>
+          <div class="-mx-[18px] mt-auto overflow-hidden whitespace-nowrap bg-led px-[18px] py-1.5 text-[clamp(0.58rem,1.1vw,0.7rem)] font-extrabold uppercase tracking-[0.1em] text-ink">
+            ⚽ Next home: Sat 9 Nov · Riverside FC vs Rovers United · KO 14:00 · Bar open from 12:00 · Members' draw Friday
           </div>
         </div>
-        <ul class="flex flex-wrap gap-2 text-[0.8125rem] font-semibold" aria-label="Widgets">
-          <li class="rounded-full border border-line-hi px-3 py-1">⚽ Live scores</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">⛅ Weather at the ground</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">❓ Quizzes: sport, film &amp; TV, music, geography, culture</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">🎬 Emoji quiz</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">🏳️ Flags &amp; capitals</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">📜 On this day</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">🎯 Spot the ball</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">🚆 Transport hub: trains, live buses, tube, planes</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">🕒 Clocks, countdowns &amp; world clocks</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">🌅 Sunrise, sunset &amp; moon</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">🌊 Flood warnings</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">📅 Bank holidays</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">📰 News &amp; calendar feeds</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">💱 Exchange rates</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">😄 Jokes &amp; phrases</li>
-          <li class="rounded-full border border-line-hi px-3 py-1">🌍 10 screen languages (dashboard in English)</li>
-        </ul>
-      </article>
-    </div>
-  </div>
-</section>
 
-<!-- ===================== HOW IT WORKS ===================== -->
-<section id="how-it-works" class="py-20">
-  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
-    <div class="reveal mb-13 text-center">
-      <p class="eyebrow">Getting started</p>
-      <h2 class="section-title mb-3">Set up in an afternoon</h2>
-      <p class="mx-auto max-w-[52ch] text-[1.0625rem] text-muted">Three steps from unboxing to a live display. You need a Raspberry Pi 5 (4&nbsp;GB+), a microSD card and an HDMI screen.</p>
-    </div>
-    <ol class="grid gap-8 md:grid-cols-3 md:gap-10">
-      <li class="reveal flex min-w-0 flex-col gap-3.5">
-        <span class="flex size-[46px] items-center justify-center rounded-full border-2 border-accent/30 bg-accent/10 font-head text-lg font-extrabold text-accent" aria-hidden="true">1</span>
-        <h3 class="text-lg font-bold">Flash the SD card</h3>
-        <p class="text-[0.9375rem] text-muted">Download the PitchTribe image — Raspberry Pi OS Lite with PitchTribe already installed — and write it to the card with Raspberry Pi Imager (choose “Use custom”). If the Pi won’t be on a network cable, add your Wi-Fi in Imager’s settings before you write.</p>
-        <a href="https://github.com/pitchtribe/pitchtribe-display/releases/latest" class="block overflow-x-auto whitespace-nowrap rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 font-mono text-[0.76rem] text-accent transition hover:border-accent" target="_blank" rel="noopener noreferrer">Download the PitchTribe image →</a>
-      </li>
-      <li class="reveal flex min-w-0 flex-col gap-3.5">
-        <span class="flex size-[46px] items-center justify-center rounded-full border-2 border-accent/30 bg-accent/10 font-head text-lg font-extrabold text-accent" aria-hidden="true">2</span>
-        <h3 class="text-lg font-bold">Plug in and switch on</h3>
-        <p class="text-[0.9375rem] text-muted">Connect the HDMI screen and power. The Pi boots straight to your display, and does on every boot, with no keyboard or mouse. Already have Raspberry Pi OS (Trixie or Bookworm) on the Pi? Skip the image and run this on it instead:</p>
-        <code class="block overflow-x-auto whitespace-nowrap rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 font-mono text-[0.76rem] text-accent">curl -sSL https://pitchtribe.media/install.sh | sudo bash</code>
-      </li>
-      <li class="reveal flex min-w-0 flex-col gap-3.5">
-        <span class="flex size-[46px] items-center justify-center rounded-full border-2 border-accent/30 bg-accent/10 font-head text-lg font-extrabold text-accent" aria-hidden="true">3</span>
-        <h3 class="text-lg font-bold">Manage from anywhere</h3>
-        <p class="text-[0.9375rem] text-muted">Open the dashboard on any phone, tablet or laptop on your club network. Update notices, menus and fixtures live — from the bar, the car park, wherever.</p>
-        <code class="block overflow-x-auto whitespace-nowrap rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 font-mono text-[0.76rem] text-accent">http://pitchtribe.local</code>
-      </li>
-    </ol>
-    <p class="reveal mt-12 text-center text-[1.0625rem] text-muted">Never used a Raspberry Pi? <a class="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent" href="/docs/setup">Follow the step-by-step beginner’s guide</a> — every click explained, no commands to type.</p>
-  </div>
-</section>
-
-<!-- ===================== CLUB TYPES ===================== -->
-<section class="bg-surface py-20" aria-labelledby="clubs-title">
-  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
-    <div class="reveal mb-13 text-center">
-      <p class="eyebrow">Who it's for</p>
-      <h2 id="clubs-title" class="section-title">Built for every kind of club</h2>
-    </div>
-    <ul class="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3.5">
-      <li class="reveal flex flex-col gap-2 rounded-[18px] border border-line bg-surface-2 px-5 py-6 transition hover:border-accent/30 hover:bg-surface-3"><span class="text-3xl leading-none" aria-hidden="true">⚽</span><h3 class="text-base font-bold">Football &amp; rugby</h3><p class="text-[0.83rem] leading-normal text-muted">Fixtures, results, training times and matchday bar menus in the clubhouse and changing rooms.</p></li>
-      <li class="reveal flex flex-col gap-2 rounded-[18px] border border-line bg-surface-2 px-5 py-6 transition hover:border-accent/30 hover:bg-surface-3"><span class="text-3xl leading-none" aria-hidden="true">🏏</span><h3 class="text-base font-bold">Cricket &amp; bowls</h3><p class="text-[0.83rem] leading-normal text-muted">Season fixtures, league tables, pavilion notices and the teas menu at a glance.</p></li>
-      <li class="reveal flex flex-col gap-2 rounded-[18px] border border-line bg-surface-2 px-5 py-6 transition hover:border-accent/30 hover:bg-surface-3"><span class="text-3xl leading-none" aria-hidden="true">🍺</span><h3 class="text-base font-bold">Social clubs</h3><p class="text-[0.83rem] leading-normal text-muted">Bar menus, entertainment schedules, event notices and guest Wi-Fi splash pages.</p></li>
-      <li class="reveal flex flex-col gap-2 rounded-[18px] border border-line bg-surface-2 px-5 py-6 transition hover:border-accent/30 hover:bg-surface-3"><span class="text-3xl leading-none" aria-hidden="true">⛳</span><h3 class="text-base font-bold">Golf &amp; tennis</h3><p class="text-[0.83rem] leading-normal text-muted">Competition draws, tee-time availability, pro shop offers and member notices.</p></li>
-      <li class="reveal flex flex-col gap-2 rounded-[18px] border border-line bg-surface-2 px-5 py-6 transition hover:border-accent/30 hover:bg-surface-3"><span class="text-3xl leading-none" aria-hidden="true">🏠</span><h3 class="text-base font-bold">Community halls</h3><p class="text-[0.83rem] leading-normal text-muted">Room schedules, local notices, upcoming events and visitor Wi-Fi — one small device.</p></li>
-      <li class="reveal flex flex-col gap-2 rounded-[18px] border border-line bg-surface-2 px-5 py-6 transition hover:border-accent/30 hover:bg-surface-3"><span class="text-3xl leading-none" aria-hidden="true">🏊</span><h3 class="text-base font-bold">Leisure centres</h3><p class="text-[0.83rem] leading-normal text-muted">Class timetables, pool availability, café menus and promotions across multiple screens.</p></li>
-    </ul>
-  </div>
-</section>
-
-<!-- ===================== TECH ===================== -->
-<section id="tech" class="py-20">
-  <div class="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 md:grid-cols-2 md:gap-16">
-    <div class="reveal min-w-0">
-      <p class="eyebrow">Built on solid foundations</p>
-      <h2 class="section-title mb-3.5">Raspberry Pi 5.<br>Open source. Self-hosted.</h2>
-      <p class="mb-3 text-[1.0625rem] text-muted">PitchTribe runs entirely on hardware you own. No cloud subscription, no third-party dependency and no data leaving your site. The software is MIT-licensed and on GitHub.</p>
-      <p class="mb-6 text-[0.875rem] text-dim">Remote support is the one exception, and it is off on every card: only your club can switch it on, it pairs to your own Raspberry Pi account rather than ours, it is a terminal session with no access to your screen, and it switches itself off again after a time you choose — six hours by default — or the moment you end it.</p>
-      <dl class="divide-y divide-line text-[0.9rem]">
-        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Hardware</dt><dd class="text-right font-mono text-[0.78rem]">Raspberry Pi 5 (4 GB recommended)</dd></div>
-        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">OS</dt><dd class="text-right font-mono text-[0.78rem]">Raspberry Pi OS Lite (Trixie)</dd></div>
-        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Display output</dt><dd class="text-right font-mono text-[0.78rem]">HDMI 4K @ 60 Hz · dual display</dd></div>
-        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Dashboard</dt><dd class="text-right font-mono text-[0.78rem]">Node.js web app (LAN access)</dd></div>
-        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Kiosk renderer</dt><dd class="text-right font-mono text-[0.78rem]">Chromium (hardware-accelerated)</dd></div>
-        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Captive portal</dt><dd class="text-right font-mono text-[0.78rem]">hostapd + dnsmasq + nftables</dd></div>
-        <div class="flex items-baseline justify-between gap-3 py-2.5"><dt class="font-medium text-muted">Licence</dt><dd class="text-right font-mono text-[0.78rem]">MIT — free to fork and modify</dd></div>
-      </dl>
-    </div>
-
-    <div class="reveal min-w-0" aria-hidden="true">
-      <div class="rounded-xl border-[1.5px] border-led/20 bg-board p-5 text-led shadow-[0_0_60px_-15px_rgb(44_230_168/0.18)] sm:p-6">
-        <div class="mb-4.5 flex items-center justify-between">
-          <span class="font-head text-[0.95rem] font-extrabold tracking-[0.07em]">Raspberry Pi 5</span>
-          <span class="rounded border border-led/20 px-2 py-0.5 font-mono text-[0.65rem] text-led/60">BCM2712 · 4× A76</span>
+        <!-- Fixtures -->
+        <div class="scr bg-linear-160 from-[#020b1c] to-[#09162a]" id="scr-fixtures" role="tabpanel" aria-labelledby="tab-fixtures">
+          <div class="shrink-0 bg-led px-[18px] py-2 text-center text-[clamp(0.8rem,1.9vw,1rem)] font-extrabold uppercase tracking-[0.1em] text-ink">Upcoming Fixtures — Riverside FC</div>
+          <div class="flex flex-col px-[18px] py-3 text-[clamp(0.62rem,1.4vw,0.78rem)]">
+            <div class="grid grid-cols-[5.5em_1fr_auto] items-center gap-2 border-b border-[#64a0c8]/10 py-[7px]"><span class="font-bold tabular-nums text-gold">Sat 9 Nov</span><span class="truncate font-semibold">Riverside FC vs Rovers United</span><span class="rounded bg-[#64a0c8]/10 px-1.5 py-0.5 text-[0.85em] text-[#7da0b8]">League</span></div>
+            <div class="grid grid-cols-[5.5em_1fr_auto] items-center gap-2 border-b border-[#64a0c8]/10 py-[7px]"><span class="font-bold tabular-nums text-gold">Tue 12 Nov</span><span class="truncate font-semibold">Training · Astroturf Pitch A</span><span class="rounded bg-[#64a0c8]/10 px-1.5 py-0.5 text-[0.85em] text-[#7da0b8]">19:30</span></div>
+            <div class="grid grid-cols-[5.5em_1fr_auto] items-center gap-2 border-b border-[#64a0c8]/10 py-[7px]"><span class="font-bold tabular-nums text-gold">Sat 16 Nov</span><span class="truncate font-semibold">City Athletic vs Riverside FC</span><span class="rounded bg-[#64a0c8]/10 px-1.5 py-0.5 text-[0.85em] text-[#7da0b8]">Away</span></div>
+            <div class="grid grid-cols-[5.5em_1fr_auto] items-center gap-2 border-b border-[#64a0c8]/10 py-[7px]"><span class="font-bold tabular-nums text-gold">Sat 23 Nov</span><span class="truncate font-semibold">Riverside FC vs Northdale Ath</span><span class="rounded bg-[#64a0c8]/10 px-1.5 py-0.5 text-[0.85em] text-[#7da0b8]">Cup</span></div>
+            <div class="grid grid-cols-[5.5em_1fr_auto] items-center gap-2 py-[7px]"><span class="font-bold tabular-nums text-gold">Tue 26 Nov</span><span class="truncate font-semibold">Training · Astroturf Pitch A</span><span class="rounded bg-[#64a0c8]/10 px-1.5 py-0.5 text-[0.85em] text-[#7da0b8]">19:30</span></div>
+          </div>
         </div>
-        <div class="mb-3.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <div class="rounded-md border border-led/15 bg-led/5 p-2.5"><span class="block text-[0.56rem] font-bold uppercase tracking-[0.11em] text-led/55">CPU</span><span class="font-mono text-[0.72rem] font-semibold">2.4 GHz</span></div>
-          <div class="rounded-md border border-led/15 bg-led/5 p-2.5"><span class="block text-[0.56rem] font-bold uppercase tracking-[0.11em] text-led/55">RAM</span><span class="font-mono text-[0.72rem] font-semibold">4 / 8 GB</span></div>
-          <div class="rounded-md border border-led/15 bg-led/5 p-2.5"><span class="block text-[0.56rem] font-bold uppercase tracking-[0.11em] text-led/55">GPU</span><span class="font-mono text-[0.72rem] font-semibold">VideoCore VII</span></div>
-          <div class="rounded-md border border-led/15 bg-led/5 p-2.5"><span class="block text-[0.56rem] font-bold uppercase tracking-[0.11em] text-led/55">Storage</span><span class="font-mono text-[0.72rem] font-semibold">microSD / NVMe</span></div>
-          <div class="rounded-md border border-led/15 bg-led/5 p-2.5"><span class="block text-[0.56rem] font-bold uppercase tracking-[0.11em] text-led/55">Network</span><span class="font-mono text-[0.72rem] font-semibold">GbE + Wi-Fi</span></div>
-          <div class="rounded-md border border-led/15 bg-led/5 p-2.5"><span class="block text-[0.56rem] font-bold uppercase tracking-[0.11em] text-led/55">USB</span><span class="font-mono text-[0.72rem] font-semibold">USB 3.0 ×2</span></div>
+
+        <!-- Bar menu -->
+        <div class="scr bg-linear-160 from-[#0b0600] to-[#1a0e00] px-[18px] py-3 text-[clamp(0.62rem,1.4vw,0.76rem)]" id="scr-menu" role="tabpanel" aria-labelledby="tab-menu">
+          <div class="mb-2 border-b border-gold/20 pb-2 text-center text-[clamp(0.9rem,2.2vw,1.2rem)] font-extrabold tracking-[0.09em] text-gold">🍺 Draught Beer &amp; Cider</div>
+          <div class="mb-1.5 grid grid-cols-[1fr_auto_auto] gap-x-2 text-[0.8em] font-bold uppercase tracking-[0.1em]">
+            <span class="text-gold/50">Drink</span><span class="text-right text-gold/50">Price</span><span class="text-right text-gold/50">Member</span>
+          </div>
+          <div class="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 border-b border-dotted border-gold/15 py-1">
+            <span class="flex items-center gap-1.5 font-semibold text-[#e8d4b0]"><span class="inline-flex size-[1.6em] shrink-0 items-center justify-center rounded-full bg-[#003087] text-[0.68em] font-extrabold text-[#ffc72c]">F</span>Fosters</span>
+            <span class="font-mono font-semibold tabular-nums text-gold">£4.00</span>
+            <span class="font-mono tabular-nums text-gold/60">£3.60</span>
+          </div>
+          <div class="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 border-b border-dotted border-gold/15 py-1">
+            <span class="flex items-center gap-1.5 font-semibold text-[#e8d4b0]"><span class="inline-flex size-[1.6em] shrink-0 items-center justify-center rounded-full bg-[#7b2d35] text-[0.68em] font-extrabold text-[#f5d78e]">GK</span>Greene King IPA</span>
+            <span class="font-mono font-semibold tabular-nums text-gold">£3.90</span>
+            <span class="font-mono tabular-nums text-gold/60">£3.50</span>
+          </div>
+          <div class="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 border-b border-dotted border-gold/15 py-1">
+            <span class="flex items-center gap-1.5 font-semibold text-[#e8d4b0]"><span class="inline-flex size-[1.6em] shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[0.68em] font-extrabold text-[#f0ede0]">G</span>Guinness</span>
+            <span class="font-mono font-semibold tabular-nums text-gold">£4.90</span>
+            <span class="font-mono tabular-nums text-gold/60">£4.50</span>
+          </div>
+          <div class="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 border-b border-dotted border-gold/15 py-1">
+            <span class="flex items-center gap-1.5 font-semibold text-[#e8d4b0]"><span class="inline-flex size-[1.6em] shrink-0 items-center justify-center rounded-full bg-[#2d6e2a] text-[0.68em] font-extrabold text-[#f5d78e]">I</span>Inches</span>
+            <span class="font-mono font-semibold tabular-nums text-gold">£4.00</span>
+            <span class="font-mono tabular-nums text-gold/60">£3.60</span>
+          </div>
+          <div class="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 border-b border-dotted border-gold/15 py-1">
+            <span class="flex items-center gap-1.5 font-semibold text-[#e8d4b0]"><span class="inline-flex size-[1.6em] shrink-0 items-center justify-center rounded-full bg-[#7b2d35] text-[0.68em] font-extrabold text-[#f5d78e]">GK</span>GK IPA Smooth</span>
+            <span class="font-mono font-semibold tabular-nums text-gold">£4.00</span>
+            <span class="font-mono tabular-nums text-gold/60">£3.60</span>
+          </div>
+          <div class="grid grid-cols-[1fr_auto_auto] items-center gap-x-2 py-1">
+            <span class="flex items-center gap-1.5 font-semibold text-[#e8d4b0]"><span class="inline-flex size-[1.6em] shrink-0 items-center justify-center rounded-full bg-[#1e5c1a] text-[0.68em] font-extrabold text-[#c8e6c4]">A</span>Aspalls</span>
+            <span class="font-mono font-semibold tabular-nums text-gold">£4.30</span>
+            <span class="font-mono tabular-nums text-gold/60">£3.90</span>
+          </div>
+          <div class="mt-1.5 border-t border-gold/10 pt-1 text-center text-[0.75em] text-gold/40">Member prices shown in grey · Must show membership card</div>
         </div>
-        <div class="flex flex-wrap gap-2 text-[0.6rem] font-semibold uppercase tracking-[0.08em] text-led/55">
-          <span class="rounded border border-led/15 px-2 py-0.5">Micro-HDMI ×2</span>
-          <span class="rounded border border-led/15 px-2 py-0.5">USB-C power</span>
-          <span class="rounded border border-led/15 px-2 py-0.5">GPIO 40-pin</span>
-          <span class="rounded border border-led/15 px-2 py-0.5">PCIe 2.0</span>
-          <span class="rounded border border-led/15 px-2 py-0.5">Camera / DSI</span>
+
+        <!-- Live scores -->
+        <div class="scr bg-linear-160 from-[#020b1c] to-[#09162a]" id="scr-scores" role="tabpanel" aria-labelledby="tab-scores">
+          <div class="shrink-0 bg-led px-[18px] py-2 text-center text-[clamp(0.8rem,1.9vw,1rem)] font-extrabold uppercase tracking-[0.1em] text-ink">Live scores — County League</div>
+          <div class="flex flex-col gap-1.5 px-[18px] py-3 text-[clamp(0.62rem,1.4vw,0.8rem)]">
+            <div class="grid grid-cols-[3.6em_1fr_auto_1fr] items-center gap-2 rounded-md border border-[#ff5d5d]/50 bg-[#ff5d5d]/10 px-2 py-1.5"><span class="rounded bg-[#ff5d5d] px-1 py-0.5 text-center text-[0.75em] font-extrabold text-white">67'</span><span class="truncate text-right font-bold">Riverside FC</span><span class="font-mono font-extrabold tabular-nums">2 – 1</span><span class="truncate font-bold">Rovers United</span></div>
+            <div class="grid grid-cols-[3.6em_1fr_auto_1fr] items-center gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 px-2 py-1.5"><span class="rounded bg-led/15 px-1 py-0.5 text-center text-[0.75em] font-extrabold text-led">FT</span><span class="truncate text-right font-bold">Northdale Ath</span><span class="font-mono font-extrabold tabular-nums">0 – 0</span><span class="truncate font-bold">City Athletic</span></div>
+            <div class="grid grid-cols-[3.6em_1fr_auto_1fr] items-center gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 px-2 py-1.5"><span class="rounded bg-[#64a0c8]/15 px-1 py-0.5 text-center text-[0.75em] font-extrabold text-[#7da0b8]">FT</span><span class="truncate text-right font-bold">Hilltop Town</span><span class="font-mono font-extrabold tabular-nums">1 – 3</span><span class="truncate font-bold">Valley Wanderers</span></div>
+            <div class="grid grid-cols-[3.6em_1fr_auto_1fr] items-center gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 px-2 py-1.5"><span class="rounded bg-[#64a0c8]/15 px-1 py-0.5 text-center text-[0.75em] font-bold text-[#7da0b8]">SAT</span><span class="truncate text-right font-bold">Parkside</span><span class="font-mono text-[#7da0b8] tabular-nums">15:00</span><span class="truncate font-bold">Old Boys XI</span></div>
+          </div>
         </div>
+
+        <!-- Quiz -->
+        <div class="scr items-center justify-center gap-3 bg-linear-160 from-[#020a18] to-[#091525] px-[18px] text-center" id="scr-quiz" role="tabpanel" aria-labelledby="tab-quiz">
+          <div class="text-[clamp(0.55rem,1.1vw,0.68rem)] font-bold uppercase tracking-[0.18em] text-led">— Music quiz</div>
+          <div class="max-w-[30ch] text-[clamp(0.9rem,2.3vw,1.3rem)] font-extrabold leading-tight text-balance">Which festival is held at Worthy Farm in Somerset?</div>
+          <div class="grid w-full grid-cols-2 gap-1.5 text-left text-[clamp(0.6rem,1.35vw,0.78rem)] font-bold">
+            <div class="flex items-center gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/80 px-2 py-1.5 opacity-40"><span class="grid size-[1.6em] place-items-center rounded-full bg-[#162943] text-led">A</span>Reading</div>
+            <div class="flex items-center gap-2 rounded-md border-2 border-led bg-led/15 px-2 py-1.5"><span class="grid size-[1.6em] place-items-center rounded-full bg-led text-ink">B</span>Glastonbury</div>
+            <div class="flex items-center gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/80 px-2 py-1.5 opacity-40"><span class="grid size-[1.6em] place-items-center rounded-full bg-[#162943] text-led">C</span>Isle of Wight</div>
+            <div class="flex items-center gap-2 rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/80 px-2 py-1.5 opacity-40"><span class="grid size-[1.6em] place-items-center rounded-full bg-[#162943] text-led">D</span>Download</div>
+          </div>
+          <div class="font-sans text-[clamp(0.52rem,1vw,0.64rem)] text-[#7da0b8]">Sport · Film &amp; TV · Music · Geography · Culture · Emoji quiz · Flags &amp; capitals</div>
+        </div>
+
+        <!-- Weather -->
+        <div class="scr bg-linear-160 from-[#020a18] to-[#091525] p-[18px]" id="scr-weather" role="tabpanel" aria-labelledby="tab-weather">
+          <div class="text-[clamp(0.55rem,1.1vw,0.68rem)] font-bold uppercase tracking-[0.18em] text-led">— Riverside FC</div>
+          <div class="mb-2 text-[clamp(0.95rem,2.4vw,1.35rem)] font-extrabold">Weather at the ground</div>
+          <div class="flex items-center gap-3">
+            <span class="text-[clamp(2.2rem,6vw,3.4rem)] leading-none" aria-hidden="true">⛅</span>
+            <div><div class="text-[clamp(1.6rem,4.4vw,2.6rem)] font-extrabold leading-none">12°C</div><div class="text-[clamp(0.65rem,1.5vw,0.85rem)] font-semibold">Partly cloudy</div><div class="font-sans text-[clamp(0.55rem,1.1vw,0.68rem)] text-[#7da0b8]">Wind 9 mph</div></div>
+          </div>
+          <div class="mt-auto grid grid-cols-4 gap-1.5 text-center text-[clamp(0.55rem,1.15vw,0.7rem)]">
+            <div class="rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 py-1.5"><div class="font-bold uppercase text-[#7da0b8]">Today</div><div aria-hidden="true">⛅</div><div class="font-bold">13° / 6°</div></div>
+            <div class="rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 py-1.5"><div class="font-bold uppercase text-[#7da0b8]">Sat</div><div aria-hidden="true">🌦️</div><div class="font-bold">11° / 5°</div></div>
+            <div class="rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 py-1.5"><div class="font-bold uppercase text-[#7da0b8]">Sun</div><div aria-hidden="true">☀️</div><div class="font-bold">12° / 3°</div></div>
+            <div class="rounded-md border border-[#64a0c8]/15 bg-[#0e1e30]/70 py-1.5"><div class="font-bold uppercase text-[#7da0b8]">Mon</div><div aria-hidden="true">☁️</div><div class="font-bold">10° / 6°</div></div>
+          </div>
+        </div>
+
+        <!-- Guest Wi-Fi -->
+        <div class="scr items-center justify-center gap-3 bg-linear-160 from-[#040b1a] to-[#09152a] p-6 text-center" id="scr-wifi" role="tabpanel" aria-labelledby="tab-wifi">
+          <svg class="text-led" width="46" height="46" viewBox="0 0 46 46" fill="none" aria-hidden="true">
+            <path d="M23 36a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="currentColor"/>
+            <path d="M15 28.5a11.3 11.3 0 0 1 16 0" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M8.5 22a20.5 20.5 0 0 1 29 0" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M2.5 15.5a29.5 29.5 0 0 1 41 0" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" opacity=".3"/>
+          </svg>
+          <div class="text-[clamp(0.95rem,2.3vw,1.2rem)] font-extrabold tracking-[0.05em]">PITCH<span class="text-led">TRIBE</span> GUEST WI-FI</div>
+          <div class="rounded-md border border-led/20 bg-led/10 px-3 py-1 font-mono text-[clamp(0.62rem,1.3vw,0.75rem)] text-[#7da0b8]">RiversideFC-Guest</div>
+          <div class="rounded-lg bg-led px-5 py-2 text-[clamp(0.68rem,1.5vw,0.82rem)] font-extrabold text-ink">Connect &amp; browse free</div>
+          <div class="font-sans text-[clamp(0.55rem,1vw,0.65rem)] text-[#7da0b8]">By connecting you agree to our acceptable use policy.<br>Bandwidth courtesy of Riverside FC.</div>
+        </div>
+
       </div>
     </div>
-  </div>
-</section>
 
-<!-- ===================== OSS BAND ===================== -->
-<div class="border-y border-line bg-surface py-9">
-  <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-5 px-4 sm:px-6">
-    <div class="min-w-0">
-      <p class="font-head text-[1.35rem] font-extrabold">Free, open source and community-built</p>
-      <p class="text-sm text-muted">MIT licence · contributions welcome · runs on your own hardware forever</p>
-    </div>
-    <ul class="flex flex-wrap gap-2 text-[0.73rem] font-semibold text-muted">
-      <li class="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-2 px-3 py-1.5"><span class="size-[7px] rounded-full bg-led"></span>MIT licence</li>
-      <li class="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-2 px-3 py-1.5"><span class="size-[7px] rounded-full bg-[#58a6ff]"></span>Node.js</li>
-      <li class="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-2 px-3 py-1.5"><span class="size-[7px] rounded-full bg-gold"></span>Raspberry Pi OS</li>
-      <li class="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-2 px-3 py-1.5"><span class="size-[7px] rounded-full bg-led"></span>v0.8.0 stable</li>
-    </ul>
-  </div>
-</div>
-
-<!-- ===================== FAQ ===================== -->
-<section id="faq" class="py-20">
-  <div class="mx-auto w-full max-w-3xl px-4 sm:px-6">
-    <div class="reveal mb-10 text-center">
-      <p class="eyebrow">Questions</p>
-      <h2 class="section-title">Frequently asked</h2>
-    </div>
-    <div class="reveal divide-y divide-line overflow-hidden rounded-[18px] border border-line bg-surface">
-      <details class="group px-5 py-4 sm:px-6">
-        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
-          What hardware do I need, and what does it cost?
-          <span class="text-accent transition group-open:rotate-45" aria-hidden="true">+</span>
-        </summary>
-        <div class="mt-3 text-[0.9375rem] text-muted">
-          <p>Everything for one screen, plus any TV or monitor you already own. UK retail prices including VAT, checked 3 November 2026:</p>
-          <dl class="my-4 divide-y divide-line text-[0.875rem]">
-            <div class="flex items-baseline justify-between gap-3 py-2"><dt>Raspberry Pi 5, 4 GB</dt><dd class="shrink-0 font-mono tabular-nums">£105.60</dd></div>
-            <div class="flex items-baseline justify-between gap-3 py-2"><dt>Official Pi 5 case, with fan and heatsink</dt><dd class="shrink-0 font-mono tabular-nums">£9.60</dd></div>
-            <div class="flex items-baseline justify-between gap-3 py-2"><dt>Official 27 W USB-C power supply</dt><dd class="shrink-0 font-mono tabular-nums">£11.50</dd></div>
-            <div class="flex items-baseline justify-between gap-3 py-2"><dt>64 GB A2 microSD card</dt><dd class="shrink-0 font-mono tabular-nums">£30.60</dd></div>
-            <div class="flex items-baseline justify-between gap-3 py-2"><dt>Micro-HDMI to HDMI cable, 1 m</dt><dd class="shrink-0 font-mono tabular-nums">£4.80</dd></div>
-            <div class="flex items-baseline justify-between gap-3 py-2"><dt>Cat6 network lead, 15 m</dt><dd class="shrink-0 font-mono tabular-nums">£11.60</dd></div>
-            <div class="flex items-baseline justify-between gap-3 py-2 font-semibold text-fg"><dt>Total per screen</dt><dd class="shrink-0 font-mono tabular-nums text-accent">£173.70</dd></div>
-          </dl>
-          <p>Add roughly £4 for delivery. A 2 GB Pi 5 brings the build down to about £143 and an 8 GB board takes it to about £236. The network lead is optional — the Pi 5 has Wi-Fi built in.</p>
-          <p class="mt-3 text-[0.875rem] text-dim">Raspberry Pi board prices rose sharply through 2026 because of global memory shortages, so treat these as a snapshot rather than a firm quote. Budget for mounting hardware, a mains socket near the screen and a spare microSD card too.</p>
-          <p class="mt-3">No screen at the venue yet? A 43″ commercial signage panel and a tilting bracket add roughly £400 and £60 on top, so budget about £635 for that first screen. A high-street smart TV costs less and does work, with trade-offs worth reading first.</p>
-          <p class="mt-4"><a class="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent" href="/buy#screens">Screens and mounts, priced by size →</a></p>
-          <p class="mt-2"><a class="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent" href="/buy">Where to buy each part, or have one built for you →</a></p>
-        </div>
-      </details>
-      <details class="group px-5 py-4 sm:px-6">
-        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
-          Is it really free?
-          <span class="text-accent transition group-open:rotate-45" aria-hidden="true">+</span>
-        </summary>
-        <p class="mt-3 text-[0.9375rem] text-muted">The software is. PitchTribe is MIT-licensed open source, with no subscriptions, per-screen licences or hidden fees. You pay for the hardware once, and for the electricity it uses — a Pi 5 draws a few watts, though the TV it drives will be the larger share.</p>
-      </details>
-      <details class="group px-5 py-4 sm:px-6">
-        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
-          Does it need an internet connection?
-          <span class="text-accent transition group-open:rotate-45" aria-hidden="true">+</span>
-        </summary>
-        <p class="mt-3 text-[0.9375rem] text-muted">No. Displays and the dashboard work entirely over your local network. Internet is only needed for optional features like league fixture imports and software updates.</p>
-        <p class="mt-3 text-[0.875rem] text-dim">Remote support is the one exception, and it is off on every card: only your club can switch it on, it pairs to your own Raspberry Pi account rather than ours, it is a terminal session with no access to your screen, and it switches itself off again after a time you choose — six hours by default — or the moment you end it.</p>
-      </details>
-      <details class="group px-5 py-4 sm:px-6">
-        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
-          Can I run more than one screen?
-          <span class="text-accent transition group-open:rotate-45" aria-hidden="true">+</span>
-        </summary>
-        <p class="mt-3 text-[0.9375rem] text-muted">Yes. Each Pi 5 drives up to two displays, and you can add as many Pis as you like — manage them all from one dashboard, each showing its own playlist.</p>
-      </details>
-    </div>
-  </div>
-</section>
-
-<!-- ===================== INSTALL CTA ===================== -->
-<section id="install" class="pb-20 text-center">
-  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
-    <div class="reveal mx-auto max-w-[700px] rounded-3xl border border-line bg-surface px-6 py-10 sm:px-10 sm:py-14">
-      <h2 class="section-title mb-3 text-[clamp(1.7rem,4vw,2.4rem)]">Ready to get started?</h2>
-      <p class="mx-auto mb-8 max-w-[46ch] text-[1.0625rem] text-muted">Flash the PitchTribe image and your first display is live in minutes — or run this on a Pi that already has Raspberry Pi OS. Free forever.</p>
-      <div class="mb-6 flex items-center gap-2.5 rounded-[10px] border border-line bg-bg px-4 py-3.5 text-left">
-        <code id="install-cmd" class="min-w-0 flex-1 truncate font-mono text-sm text-accent">curl -sSL https://pitchtribe.media/install.sh | sudo bash</code>
-        <button id="copy-btn" type="button" class="shrink-0 rounded-md border border-line bg-surface-2 px-3 py-1.5 text-[0.78rem] font-semibold text-muted transition hover:border-accent hover:text-accent" aria-describedby="install-cmd">Copy</button>
-      </div>
-      <p class="sr-only" role="status" aria-live="polite" id="copy-status"></p>
-      <div class="flex flex-wrap justify-center gap-3">
-        <a href="https://github.com/pitchtribe/pitchtribe-display/releases/latest" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Download the image</a>
-        <a href="/docs/" class="btn btn-ghost">Read the docs</a>
-        <a href="https://github.com/pitchtribe/pitchtribe-display" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
-      </div>
-      <p class="mt-7 border-t border-line pt-6 text-[0.9375rem] text-muted">
-        Would rather not build it yourself? We sell units ready to plug in, and we fit them on site —
-        <a class="font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent" href="/buy">see the three ways to get it</a>.
-      </p>
+    <div class="mt-3.5 flex flex-wrap gap-2" role="tablist" aria-label="Example display screens">
+      <button id="tab-noticeboard" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="true" aria-controls="scr-noticeboard" data-scr="noticeboard">Noticeboard</button>
+      <button id="tab-fixtures" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-fixtures" data-scr="fixtures" tabindex="-1">Fixtures</button>
+      <button id="tab-menu" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-menu" data-scr="menu" tabindex="-1">Bar menu</button>
+      <button id="tab-scores" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-scores" data-scr="scores" tabindex="-1">Live scores</button>
+      <button id="tab-quiz" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-quiz" data-scr="quiz" tabindex="-1">Quizzes</button>
+      <button id="tab-weather" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-weather" data-scr="weather" tabindex="-1">Weather</button>
+      <button id="tab-wifi" class="scr-tab rounded-md border-[1.5px] border-line-hi px-3.5 py-1.5 text-[0.77rem] font-semibold text-muted transition hover:border-accent hover:text-accent" role="tab" type="button" aria-selected="false" aria-controls="scr-wifi" data-scr="wifi" tabindex="-1">Guest Wi-Fi</button>
     </div>
   </div>
 </section>
@@ -696,11 +370,8 @@
       <nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-dim">
         <a class="transition hover:text-fg" href="https://github.com/pitchtribe/pitchtribe-display" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a class="transition hover:text-fg" href="/docs/">Docs</a>
-        <a class="transition hover:text-fg" href="/buy">Buy &amp; install</a>
-        <a class="transition hover:text-fg" href="#features">Features</a>
-        <a class="transition hover:text-fg" href="#how-it-works">How it works</a>
-        <a class="transition hover:text-fg" href="#tech">Technical</a>
-        <a class="transition hover:text-fg" href="#faq">FAQ</a>
+        <a class="transition hover:text-fg" href="/buy">Buy</a>
+        <a class="transition hover:text-fg" href="/why">Product</a>
         <a class="transition hover:text-fg" href="/privacy">Privacy</a>
         <a class="transition hover:text-fg" href="/terms">Terms</a>
       </nav>
