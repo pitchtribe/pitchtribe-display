@@ -19,14 +19,43 @@ const OUT = join('dist', 'docs');
 // [slug, sidebar label, section]
 const NAV = [
   ['index', 'Docs home', 'Start here'],
-  ['setup', 'Beginner’s setup guide', 'Start here'],
+  ['setup', "Beginner's setup guide", 'Start here'],
   ['install-raspberry-pi-os', 'Install on Raspberry Pi OS', 'Start here'],
   ['dashboard', 'Using the dashboard', 'Running your screens'],
   ['more-screens', 'Adding more screens', 'Running your screens'],
   ['guest-wifi', 'Guest Wi-Fi', 'Running your screens'],
   ['updates-backups', 'Updates and backups', 'Looking after it'],
   ['troubleshooting', 'Troubleshooting', 'Looking after it'],
+  ['advanced', 'Advanced configuration', 'Advanced'],
+  ['dev', 'Developer reference', 'Developer'],
 ];
+
+const TIER_SLUGS = {
+  mid: ['advanced'],
+  technical: ['dev'],
+};
+
+function tierFor(slug) {
+  if (TIER_SLUGS.mid.includes(slug)) return 'mid';
+  if (TIER_SLUGS.technical.includes(slug)) return 'technical';
+  return 'easy';
+}
+
+function tierNav(slug) {
+  const current = tierFor(slug);
+  const tiers = [
+    { key: 'easy', label: 'Easy', href: '/docs/' },
+    { key: 'mid', label: 'Mid', href: '/docs/advanced' },
+    { key: 'technical', label: 'Technical', href: '/docs/dev' },
+  ];
+  return tiers.map(({ key, label, href }) => {
+    const active = current === key;
+    const cls = active
+      ? 'inline-block px-4 py-2.5 text-sm font-semibold whitespace-nowrap border-b-2 border-accent text-fg'
+      : 'inline-block px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-muted transition hover:text-fg';
+    return `<a href="${href}" class="${cls}"${active ? ' aria-current="page"' : ''}>${label}</a>`;
+  }).join('\n    ');
+}
 
 const urlFor = (slug) => (slug === 'index' ? '/docs/' : `/docs/${slug}`);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -63,6 +92,7 @@ NAV.forEach(([slug], i) => {
     .replaceAll('{{description}}', esc(meta.description))
     .replaceAll('{{url}}', `${SITE}${urlFor(slug)}`)
     .replaceAll('{{sidebar}}', sidebar(slug))
+    .replace('{{tier_nav}}', tierNav(slug))
     .replace('{{content}}', body)
     .replace('{{pager}}', pager(i));
   if (/\{\{\w+\}\}/.test(html)) throw new Error(`docs/${slug}.html: unfilled placeholder ${html.match(/\{\{\w+\}\}/)[0]}`);

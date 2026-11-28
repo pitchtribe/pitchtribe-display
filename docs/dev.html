@@ -1,0 +1,108 @@
+<!-- {"title": "Developer reference", "description": "PitchTribe REST API reference, building from source, and contributing guide for developers."} -->
+<p class="eyebrow">Technical — Developer</p>
+<h1>Developer reference</h1>
+<p class="lede">Internal API, building from source, and contributing to PitchTribe. Assumes familiarity with Node.js, Linux, and Git. If you're a club volunteer looking for setup help, start with the <a href="/docs/">Easy tier</a> instead.</p>
+
+<div class="callout tip">
+  <p class="callout-title">Work in progress</p>
+  <p>This section documents the current state of the codebase. Some areas are still being formalised — if something is missing or wrong, <a href="https://github.com/pitchtribe/pitchtribe-display/issues" target="_blank" rel="noopener noreferrer">open an issue on GitHub</a>.</p>
+</div>
+
+<h2 id="api">REST API</h2>
+<p>PitchTribe exposes a JSON REST API on <code>http://localhost:3000/api</code> (or whatever port is configured). All endpoints require a session cookie obtained by logging in through the dashboard, or a bearer token for headless use.</p>
+
+<h3 id="api-auth">Authentication</h3>
+<p>POST to <code>/api/auth/login</code> with <code>{ "password": "…" }</code>. A successful response sets a <code>pitchtribe_session</code> cookie valid for the configured session duration.</p>
+<pre><code>curl -s -c cookies.txt -X POST http://pitchtribe.local/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"password":"yourpassword"}'</code></pre>
+
+<h3 id="api-endpoints">Key endpoints</h3>
+<p><!-- Placeholder: auto-generate this table from the route definitions once an OpenAPI schema is published. --> A full endpoint table will be published here once the API is stabilised. The routes currently defined are:</p>
+<table>
+  <thead><tr><th>Method + path</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /api/status</code></td><td>System status: uptime, version, disk use.</td></tr>
+    <tr><td><code>GET /api/content</code></td><td>List content items in the current playlist.</td></tr>
+    <tr><td><code>POST /api/content</code></td><td>Add a new content item.</td></tr>
+    <tr><td><code>PATCH /api/content/:id</code></td><td>Update a content item.</td></tr>
+    <tr><td><code>DELETE /api/content/:id</code></td><td>Remove a content item.</td></tr>
+    <tr><td><code>GET /api/settings</code></td><td>Read current settings.</td></tr>
+    <tr><td><code>PATCH /api/settings</code></td><td>Update settings.</td></tr>
+    <tr><td><code>POST /api/reboot</code></td><td>Reboot the Pi.</td></tr>
+    <tr><td><code>POST /api/shutdown</code></td><td>Shut the Pi down.</td></tr>
+    <tr><td><em>More endpoints</em></td><td>See <code>app/lib/</code> in the source for the current full list.</td></tr>
+  </tbody>
+</table>
+
+<h3 id="api-websocket">Live events (WebSocket)</h3>
+<p>The signage server publishes live updates on <code>ws://pitchtribe.local/ws</code>. Connect to receive JSON events when content or settings change. This is how the TV screen updates in real time without polling.</p>
+<pre><code>// Node.js example
+import WebSocket from 'ws';
+const ws = new WebSocket('ws://pitchtribe.local/ws');
+ws.on('message', (data) => console.log(JSON.parse(data)));</code></pre>
+
+<h2 id="build">Build from source</h2>
+
+<h3 id="build-prereqs">Prerequisites</h3>
+<ul>
+  <li>Node.js 20 or later</li>
+  <li>npm 10 or later</li>
+  <li>Git</li>
+  <li>A Raspberry Pi (or any Linux machine for the web server; Pi-specific hardware features won't work on other hardware)</li>
+</ul>
+
+<h3 id="build-steps">Clone and run</h3>
+<ol class="steps">
+  <li>
+    <h3>Clone the repositories</h3>
+    <p>PitchTribe consists of two repositories: the app server and this website.</p>
+    <pre data-copy><code>git clone https://github.com/pitchtribe/pitchtribe-display.git
+cd pitchtribe-display</code></pre>
+  </li>
+  <li>
+    <h3>Install dependencies</h3>
+    <pre data-copy><code>npm install</code></pre>
+  </li>
+  <li>
+    <h3>Run in development mode</h3>
+    <pre data-copy><code>npm run dev</code></pre>
+    <p>The dashboard is available at <code>http://localhost:3000</code>. The signage display runs at <code>http://localhost:3001</code>. Changes to source files restart the relevant service automatically.</p>
+  </li>
+</ol>
+
+<h3 id="build-website">Build this website</h3>
+<pre data-copy><code>git clone https://github.com/pitchtribe/pitchtribe-display.git  # website repo — replace with correct URL
+npm install
+npm run build</code></pre>
+<p>Output goes to <code>dist/</code>. Preview locally with <code>npm run preview</code> (requires <code>wrangler</code> in devDependencies).</p>
+
+<h3 id="build-image">Build the SD card image</h3>
+<p><!-- Placeholder: document the image build pipeline once the scripts are published. --> The image build pipeline is documented in <code>image/README.md</code> in the display repository. It uses <code>pi-gen</code> to produce a custom Raspberry Pi OS image with PitchTribe pre-installed.</p>
+
+<h2 id="contributing">Contributing</h2>
+
+<h3 id="contributing-issues">Reporting bugs and ideas</h3>
+<p>Open an issue on <a href="https://github.com/pitchtribe/pitchtribe-display/issues" target="_blank" rel="noopener noreferrer">GitHub</a>. Include:</p>
+<ul>
+  <li>What you expected to happen.</li>
+  <li>What actually happened (paste any error message in full).</li>
+  <li>The PitchTribe version shown at the bottom of the dashboard's <strong>Settings</strong> page.</li>
+  <li>The Raspberry Pi model.</li>
+</ul>
+
+<h3 id="contributing-prs">Pull requests</h3>
+<ol>
+  <li><strong>Open an issue first</strong> for any non-trivial change. It saves time if the approach doesn't fit the project direction.</li>
+  <li>Fork the repo, create a branch from <code>main</code>: <code>git checkout -b feat/my-change</code>.</li>
+  <li>Keep changes focused — one feature or fix per PR.</li>
+  <li>Run the existing tests: <code>npm test</code>.</li>
+  <li>Update the relevant docs page if the change affects behaviour visible to users.</li>
+  <li>Open the PR against <code>main</code> with a clear description of what and why.</li>
+</ol>
+
+<h3 id="contributing-style">Code style</h3>
+<p>The project uses ESLint and Prettier. Run <code>npm run lint</code> before submitting. CI will reject PRs that fail the lint check.</p>
+
+<h3 id="contributing-licence">Licence</h3>
+<p>PitchTribe is MIT-licensed. By contributing you agree your code is released under the same licence.</p>

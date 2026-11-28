@@ -1,0 +1,109 @@
+<!-- {"title": "Advanced configuration", "description": "Wi-Fi channel and power settings, SSH tunnel for remote access, and advanced PitchTribe configuration options for power users."} -->
+<p class="eyebrow">Mid — Power users</p>
+<h1>Advanced configuration</h1>
+<p class="lede">Beyond the basics — custom Wi-Fi settings, remote tunnel access, and configuration options not surfaced in the main dashboard. Assumes you're comfortable opening a terminal and connecting to the Pi over SSH.</p>
+
+<div class="callout tip">
+  <p class="callout-title">Not a developer?</p>
+  <p>Most clubs won't need anything on this page. The <a href="/docs/">Easy tier</a> covers everything needed to run club screens day to day.</p>
+</div>
+
+<h2 id="wifi-config">Wi-Fi configuration</h2>
+<p>The dashboard's <strong>Wi-Fi</strong> page exposes the most common settings. For tighter control, you can adjust the following directly.</p>
+
+<h3 id="wifi-channel">Manual channel selection</h3>
+<p>By default, PitchTribe picks a 2.4 GHz channel automatically. In busy venues with many neighbouring networks, fixing the channel to 1, 6, or 11 (the three non-overlapping channels) often gives cleaner performance.</p>
+<ol class="steps">
+  <li>
+    <h3>Open the Wi-Fi settings in the dashboard</h3>
+    <p>Go to <strong>Settings → Wi-Fi</strong> and set <strong>Radio channel</strong> to 1, 6, or 11. Use a free app such as <em>WiFi Analyzer</em> (Android) to see which channels nearby networks use, then pick the least busy one.</p>
+  </li>
+  <li>
+    <h3>Apply and check</h3>
+    <p>Tap <strong>Save</strong>. The guest network restarts — connected devices will reconnect within a few seconds.</p>
+  </li>
+</ol>
+
+<h3 id="wifi-power">Transmit power</h3>
+<p><!-- Placeholder: document the config file key for tx_power once confirmed in source. --> Transmit power tuning is not yet exposed in the dashboard. This section will be updated when that setting is added.</p>
+
+<h3 id="wifi-5ghz">5 GHz band</h3>
+<p>The Pi 5's built-in Wi-Fi supports 5 GHz. This is faster but has shorter range and fewer non-overlapping channels. It suits a single room where the Pi is close to guests. Set <strong>Band</strong> to <em>5 GHz</em> in the dashboard's Wi-Fi page. Leave on <em>2.4 GHz</em> for coverage through walls or over a larger area.</p>
+
+<h2 id="tunnel">Remote access tunnel</h2>
+<p>The dashboard is normally only reachable on the club's local network. You can expose it securely over the internet using a <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/" target="_blank" rel="noopener noreferrer">Cloudflare Tunnel</a>, without opening any ports on the router.</p>
+
+<div class="callout warn">
+  <p class="callout-title">Security note</p>
+  <p>Once a tunnel is set up, anyone who knows the URL can reach your PitchTribe dashboard login page. Use a strong password and consider enabling two-factor authentication if your Cloudflare plan supports access policies.</p>
+</div>
+
+<h3 id="tunnel-setup">Setting up the tunnel</h3>
+<ol class="steps">
+  <li>
+    <h3>Install cloudflared on the Pi</h3>
+    <pre data-copy><code>curl -fsSL https://pkg.cloudflare.com/cloudflare-main.gpg | sudo gpg --dearmor -o /usr/share/keyrings/cloudflare-main.gpg
+echo "deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/cloudflared.list
+sudo apt update &amp;&amp; sudo apt install -y cloudflared</code></pre>
+  </li>
+  <li>
+    <h3>Authenticate with Cloudflare</h3>
+    <pre data-copy><code>cloudflared tunnel login</code></pre>
+    <p>This prints a URL. Open it on another device, log in to Cloudflare, and select the domain you want to use.</p>
+  </li>
+  <li>
+    <h3>Create and configure the tunnel</h3>
+    <pre data-copy><code>cloudflared tunnel create pitchtribe
+cloudflared tunnel route dns pitchtribe dashboard.yourdomain.com</code></pre>
+    <p>Replace <code>dashboard.yourdomain.com</code> with your chosen subdomain.</p>
+  </li>
+  <li>
+    <h3>Create the config file</h3>
+    <pre data-copy><code>sudo tee /etc/cloudflared/config.yml &lt;&lt;EOF
+tunnel: pitchtribe
+credentials-file: /root/.cloudflared/&lt;tunnel-id&gt;.json
+ingress:
+  - hostname: dashboard.yourdomain.com
+    service: http://localhost:3000
+  - service: http_status:404
+EOF</code></pre>
+    <p>Replace <code>&lt;tunnel-id&gt;</code> with the UUID shown by the <code>tunnel create</code> command.</p>
+  </li>
+  <li>
+    <h3>Install and start as a service</h3>
+    <pre data-copy><code>sudo cloudflared service install
+sudo systemctl enable cloudflared
+sudo systemctl start cloudflared</code></pre>
+  </li>
+</ol>
+<p>The dashboard is now reachable at <code>https://dashboard.yourdomain.com</code> from anywhere.</p>
+
+<h3 id="tunnel-remove">Removing the tunnel</h3>
+<pre data-copy><code>sudo systemctl stop cloudflared
+sudo cloudflared service uninstall
+cloudflared tunnel delete pitchtribe</code></pre>
+
+<h2 id="advanced-settings">Advanced settings</h2>
+<p>Some PitchTribe settings are set via environment variables in <code>/etc/pitchtribe/env</code>. This file is created on first install. Edit it with:</p>
+<pre data-copy><code>sudo nano /etc/pitchtribe/env</code></pre>
+<p>Then restart the service:</p>
+<pre data-copy><code>sudo systemctl restart pitchtribe</code></pre>
+
+<table>
+  <thead><tr><th>Variable</th><th>Default</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>PORT</code></td><td><code>3000</code></td><td>The port the dashboard listens on.</td></tr>
+    <tr><td><code>PITCHTRIBE_LOG_LEVEL</code></td><td><code>warn</code></td><td>Log verbosity: <code>error</code>, <code>warn</code>, <code>info</code>, or <code>debug</code>.</td></tr>
+    <tr><td><code>PITCHTRIBE_DATA_DIR</code></td><td><code>/var/lib/pitchtribe</code></td><td>Where PitchTribe stores content and settings. Change only before first run.</td></tr>
+    <tr><td><em>More to come</em></td><td>—</td><td>This table will grow as settings are added. See the <a href="/docs/dev">Developer reference</a> for the full list.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="ssh-hardening">SSH hardening (optional)</h2>
+<p>If you've enabled SSH for remote access, consider these changes to <code>/etc/ssh/sshd_config</code>:</p>
+<ul>
+  <li>Set <code>PasswordAuthentication no</code> and use SSH keys instead — avoids brute-force attacks.</li>
+  <li>Set <code>PermitRootLogin no</code> — the PitchTribe user account is sufficient for all maintenance tasks.</li>
+  <li>Change the default port (<code>Port 22</code>) to a high port number — reduces automated scan noise, though it's not a real security barrier.</li>
+</ul>
+<p>Apply changes with <code>sudo systemctl reload sshd</code>.</p>
