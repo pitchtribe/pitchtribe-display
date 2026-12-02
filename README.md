@@ -3,7 +3,7 @@
 [![Deploy to Cloudflare Pages](https://github.com/pitchtribe/pitchtribe-display/actions/workflows/deploy.yml/badge.svg)](https://github.com/pitchtribe/pitchtribe-display/actions/workflows/deploy.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-2ce6a8.svg)](LICENSE)
 
-The marketing site for **PitchTribe** — open-source digital signage for sports and social clubs,
+The site for **PitchTribe** — open-source digital signage for sports and social clubs,
 running on a Raspberry Pi 5. Noticeboards, fixtures, bar menus and a guest Wi-Fi portal, managed
 from any device on the club's own network.
 
