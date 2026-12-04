@@ -203,11 +203,16 @@ test('image: boot hardening is applied', () => {
   assert.match(sh, /harden-cmdline\.sh" "\$CMDLINE"/);
 });
 
-test('image: the guest Wi-Fi part is on the card, because the dashboard offers it', () => {
-  // A card built without this has a full Guest Wi-Fi page in the dashboard and
-  // nothing on the Pi to carry it out: the club switches it on, is told the
-  // Wi-Fi "updates in a few seconds", and no network ever appears.
-  assert.match(read('image/build.sh'), /PITCHTRIBE_PORTAL="\$\{PITCHTRIBE_PORTAL:-1\}"/);
+test('image: the hub variant enables portal by default; the pitft28 extra-screen variant disables it', () => {
+  // A hub card built without portal support has a full Guest Wi-Fi page in the
+  // dashboard with nothing on the Pi to carry it out. The PiTFT extra-screen
+  // variant skips the portal entirely — it has no local dashboard and no
+  // need for guest Wi-Fi.
+  const sh = read('image/build.sh');
+  assert.match(sh, /INSTALL_PORTAL="\$\{PITCHTRIBE_PORTAL:-1\}"/,
+    'hdmi hub variant must default INSTALL_PORTAL to 1 so portal files land on the card');
+  assert.match(sh, /INSTALL_PORTAL=0/,
+    'pitft28 extra-screen variant must set INSTALL_PORTAL=0 — it has no local dashboard');
 });
 
 test('installer: the guest Wi-Fi part is inert until the dashboard switches it on', () => {

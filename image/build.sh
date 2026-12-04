@@ -145,11 +145,22 @@ if [[ -f "$ROOT/.pitchtribe-club" ]]; then
 fi
 
 log "Running deploy/install.sh in the image"
+# The PiTFT variant is an additional screen, not a hub: it shows the primary
+# device's UI via PITCHTRIBE_SERVER rather than running its own dashboard server,
+# and it needs no guest Wi-Fi portal.
+if [[ "$DISPLAY_VARIANT" == pitft28 ]]; then
+  INSTALL_SERVER="${PITCHTRIBE_SERVER:-http://pitchtribe.local}"
+  INSTALL_PORTAL=0
+else
+  INSTALL_SERVER="${PITCHTRIBE_SERVER:-}"
+  INSTALL_PORTAL="${PITCHTRIBE_PORTAL:-1}"
+fi
 chroot "$MNT" /usr/bin/env -i \
   PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG=C.UTF-8 \
-  PITCHTRIBE_IMAGE_BUILD=1 PITCHTRIBE_PORTAL="${PITCHTRIBE_PORTAL:-1}" \
+  PITCHTRIBE_IMAGE_BUILD=1 PITCHTRIBE_PORTAL="$INSTALL_PORTAL" \
   PITCHTRIBE_NO_OS_UPGRADE="${PITCHTRIBE_NO_OS_UPGRADE:-0}" \
   PITCHTRIBE_DISPLAY="$DISPLAY_VARIANT" \
+  PITCHTRIBE_SERVER="$INSTALL_SERVER" \
   bash /tmp/pitchtribe/deploy/install.sh
 
 # PiTFT variant: compile fbcp inside the chroot so the binary is on the card
@@ -430,7 +441,7 @@ DL_SHA="$(awk '{print $1}' "$OUT/$NAME.img.xz.sha256")"
 # (hostname, user, SSH, Wi-Fi) for this image.
 if [[ "$DISPLAY_VARIANT" == pitft28 ]]; then
   IMAGER_NAME="PitchTribe – Zero 2 W + PiTFT 320×240 ($VERSION)"
-  IMAGER_DESC="PitchTribe on RPi Zero 2 W with Adafruit PiTFT 320×240 SPI display ($PITFT_OVERLAY). Raspberry Pi OS Lite ($CODENAME, 64-bit). Dashboard at http://pitchtribe.local"
+  IMAGER_DESC="Additional screen for a PitchTribe hub. RPi Zero 2 W + Adafruit PiTFT 320×240 ($PITFT_OVERLAY). Raspberry Pi OS Lite ($CODENAME, 64-bit). Points at http://pitchtribe.local by default — set hostname to match your hub."
   IMAGER_DEVICES='["pi-zero2"]'
 else
   IMAGER_NAME="PitchTribe ($VERSION)"
