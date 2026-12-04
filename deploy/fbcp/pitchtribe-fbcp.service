@@ -1,0 +1,31 @@
+[Unit]
+Description=PitchTribe framebuffer copy (HDMI fb0 → PiTFT SPI fb1)
+# Must start before the kiosk: cage renders to the DRM/HDMI device at
+# 320x240, and fbcp copies those pixels to the SPI display. Without fbcp
+# running first the TFT stays black.
+Before=pitchtribe-kiosk.service
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/pitchtribe-fbcp
+Restart=always
+RestartSec=3
+
+# fbcp only reads /dev/fb0 and writes /dev/fb1, needs no network or user data.
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateUsers=false
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

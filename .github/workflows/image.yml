@@ -37,6 +37,14 @@ on:
       base_url:
         description: Raspberry Pi OS image (.img.xz) to build on — blank for the latest Lite 64-bit
         required: false
+      display_variant:
+        description: "Display variant to build: 'hdmi' (Pi 4/5, default) or 'pitft28' (Zero 2 W + Adafruit PiTFT 320×240)"
+        required: false
+        default: hdmi
+        type: choice
+        options:
+          - hdmi
+          - pitft28
   workflow_call:
     inputs:
       release_tag:
@@ -53,16 +61,27 @@ concurrency:
 
 jobs:
   build:
-    name: Build image
+    name: Build image (${{ matrix.display }})
     # Native arm64, so the Raspberry Pi OS chroot runs without emulation.
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: write     # only used on tags, to attach the image to the release
       id-token: write     # provenance attestation for the released image
       attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # Both variants always build in parallel. workflow_dispatch's display_variant
+        # input is an informational hint (shown in the trigger UI) but does not gate
+        # either matrix leg — the simplest rule that keeps both always tested together.
+        include:
+          - display: hdmi
+            image_name: pitchtribe-rpi-arm64
+          - display: pitft28
+            image_name: pitchtribe-zero2w-pitft28
     env:
-      IMAGE_NAME: pitchtribe-rpi-arm64
+      IMAGE_NAME: ${{ matrix.image_name }}
       # The release this build is for, if any: a pushed tag, or the Release workflow's.
       RELEASE_TAG: ${{ inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
     steps:
@@ -78,12 +97,13 @@ jobs:
       - name: Build image
         env:
           BASE_URL: ${{ inputs.base_url }}
+          PITCHTRIBE_DISPLAY: ${{ matrix.display }}
           # Faster compression for checks; full compression for releases.
           XZ_LEVEL: ${{ env.RELEASE_TAG != '' && '9' || '3' }}
         run: |
           [ -n "$BASE_URL" ] || unset BASE_URL
           [ -z "$RELEASE_TAG" ] || export IMAGE_VERSION="$RELEASE_TAG"
-          sudo --preserve-env=BASE_URL,XZ_LEVEL,IMAGE_NAME,IMAGE_VERSION image/build.sh out
+          sudo --preserve-env=BASE_URL,XZ_LEVEL,IMAGE_NAME,IMAGE_VERSION,PITCHTRIBE_DISPLAY image/build.sh out
           sudo chown -R "$(id -u):$(id -g)" out
           ls -l out
 
@@ -114,12 +134,18 @@ jobs:
           # A Raspberry Pi Imager repository listing just this image. Imager can
           # load it (App options → Content repository) and then offers its usual
           # customisation — hostname, Wi-Fi, user and SSH — before writing.
-          python3 - "$url" <<'PY'
+          python3 - "$url" "$IMAGE_NAME" <<'PY'
           import json, sys
-          entry = json.load(open(f"out/pitchtribe-rpi-arm64.json"))
-          entry["url"] = sys.argv[1]
-          json.dump({"os_list": [entry]}, open("out/pitchtribe-imager.json", "w"), indent=2)
+          url, img = sys.argv[1], sys.argv[2]
+          entry = json.load(open(f"out/{img}.json"))
+          entry["url"] = url
+          # The standard HDMI image writes pitchtribe-imager.json (the name the
+          # website, docs, and release.yml expect). The PiTFT variant writes its
+          # own imager file so both can live in the same release.
+          imager_name = "pitchtribe-imager.json" if img == "pitchtribe-rpi-arm64" else f"{img}-imager.json"
+          json.dump({"os_list": [entry]}, open(f"out/{imager_name}", "w"), indent=2)
           PY
+          IMAGER_JSON="$( [[ "$IMAGE_NAME" == pitchtribe-rpi-arm64 ]] && echo pitchtribe-imager.json || echo ${IMAGE_NAME}-imager.json )"
           # Only a finished version is the website's download. A club-line tag and a
           # pre-release version (v0.5.0-pre.2) are both prereleases, so
           # /releases/latest stays on the last shipped base system: the download
@@ -130,7 +156,7 @@ jobs:
           if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then pre=''; else pre='--prerelease'; fi
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "PitchTribe $TAG" --generate-notes $pre
           gh release upload "$TAG" --clobber \
-            out/$IMAGE_NAME.img.xz out/$IMAGE_NAME.img.xz.sha256 out/pitchtribe-imager.json
+            out/$IMAGE_NAME.img.xz out/$IMAGE_NAME.img.xz.sha256 out/$IMAGER_JSON
 
       # The .sha256 beside the image detects corruption, not tampering: whoever
       # could replace the image could replace the checksum. This signs the image

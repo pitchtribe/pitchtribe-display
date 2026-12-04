@@ -21,6 +21,21 @@
 #                         The build normally installs the Raspberry Pi OS updates
 #                         waiting for the base image, which is often months old,
 #                         so a flashed card is patched before its first boot.
+#   PITCHTRIBE_DISPLAY=<variant>
+#                         Display hardware variant. Default "hdmi" (Pi 4/5 HDMI
+#                         output via cage/Wayland). Set to "pitft28" for the
+#                         Adafruit PiTFT 320×240 SPI display on an RPi Zero 2 W:
+#                         adds the SPI and pitft28-resistive overlays, sets the
+#                         HDMI virtual framebuffer to 320×240, and builds+installs
+#                         fbcp to mirror the HDMI framebuffer to the SPI display.
+#                         The kiosk pipeline (cage + Chromium) is unchanged; fbcp
+#                         bridges the gap between the DRM device cage needs and the
+#                         SPI-only panel. Capacitive touch models work too — set
+#                         PITCHTRIBE_PITFT_OVERLAY=pitft28-capacitive to override.
+#   PITCHTRIBE_PITFT_OVERLAY=pitft28-resistive
+#                         Kernel overlay for the PiTFT panel. Only used when
+#                         PITCHTRIBE_DISPLAY=pitft28. Defaults to pitft28-resistive;
+#                         use pitft28-capacitive for the capacitive-touch variant.
 #   EXTRA_MB=2560         space added to the root filesystem for PitchTribe + Chromium
 #   XZ_LEVEL=6            xz compression level (CI pull requests use a faster one)
 #
@@ -41,10 +56,23 @@ done
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$(mkdir -p "${1:-$ROOT/out}" && cd "${1:-$ROOT/out}" && pwd)"
+DISPLAY_VARIANT="${PITCHTRIBE_DISPLAY:-hdmi}"
+[[ "$DISPLAY_VARIANT" == hdmi || "$DISPLAY_VARIANT" == pitft28 ]] \
+  || die "PITCHTRIBE_DISPLAY must be 'hdmi' (default) or 'pitft28' (Adafruit PiTFT 320x240)"
+PITFT_OVERLAY="${PITCHTRIBE_PITFT_OVERLAY:-pitft28-resistive}"
 BASE_URL="${BASE_URL:-https://downloads.raspberrypi.com/raspios_lite_arm64_latest}"
-NAME="${IMAGE_NAME:-pitchtribe-rpi-arm64}"
+if [[ "$DISPLAY_VARIANT" == pitft28 ]]; then
+  NAME="${IMAGE_NAME:-pitchtribe-zero2w-pitft28}"
+else
+  NAME="${IMAGE_NAME:-pitchtribe-rpi-arm64}"
+fi
 VERSION="${IMAGE_VERSION:-$(git -C "$ROOT" describe --tags --always 2>/dev/null || echo dev)}"
-EXTRA_MB="${EXTRA_MB:-2560}"
+# PiTFT build needs extra room for fbcp compilation (cmake + toolchain) even
+# though those packages are removed afterwards. The compiled binary is small,
+# but the build toolchain transiently occupies ~350 MB.
+EXTRA_MB_DEFAULT=2560
+[[ "$DISPLAY_VARIANT" == pitft28 ]] && EXTRA_MB_DEFAULT=3072
+EXTRA_MB="${EXTRA_MB:-$EXTRA_MB_DEFAULT}"
 XZ_LEVEL="${XZ_LEVEL:-6}"
 
 WORK="$(mktemp -d)"
@@ -121,7 +149,18 @@ chroot "$MNT" /usr/bin/env -i \
   PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG=C.UTF-8 \
   PITCHTRIBE_IMAGE_BUILD=1 PITCHTRIBE_PORTAL="${PITCHTRIBE_PORTAL:-1}" \
   PITCHTRIBE_NO_OS_UPGRADE="${PITCHTRIBE_NO_OS_UPGRADE:-0}" \
+  PITCHTRIBE_DISPLAY="$DISPLAY_VARIANT" \
   bash /tmp/pitchtribe/deploy/install.sh
+
+# PiTFT variant: compile fbcp inside the chroot so the binary is on the card
+# at the right path before the first boot. Build deps are removed afterwards
+# to keep the image lean.
+if [[ "$DISPLAY_VARIANT" == pitft28 ]]; then
+  log "Building fbcp inside the image chroot (PiTFT display variant)"
+  chroot "$MNT" /usr/bin/env -i \
+    PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG=C.UTF-8 \
+    bash /tmp/pitchtribe/deploy/fbcp/build-fbcp.sh
+fi
 
 # ------------------------------------------------------------- image defaults
 log "Applying image defaults"
@@ -319,10 +358,39 @@ EOF
   log "config.txt: serial console and Bluetooth disabled, splash off"
 fi
 
+# PiTFT display variant: add SPI and PiTFT overlay, and configure a virtual
+# 320x240 HDMI framebuffer that fbcp mirrors to the SPI panel. cage renders to
+# that DRM device (which is what it needs), and fbcp bridges the DRM-only
+# compositor to the SPI-only display.
+#
+# hdmi_force_hotplug=1 is essential: the Zero 2 W will usually have no HDMI
+# cable at all — the PiTFT is the only display — and without this the kernel
+# does not create a framebuffer device at boot, leaving cage with nothing to
+# render to and fbcp with nothing to copy from.
+if [[ "$DISPLAY_VARIANT" == pitft28 ]]; then
+  log "Adding PiTFT 320x240 overlay and virtual HDMI framebuffer to config.txt"
+  cat >>"$CONFIG_TXT" <<EOF
+
+# PitchTribe PiTFT 320x240 (Adafruit PiTFT 2.8" SPI, $PITFT_OVERLAY)
+dtparam=spi=on
+dtoverlay=$PITFT_OVERLAY
+
+# Virtual HDMI framebuffer at 320x240 (no cable needed).
+# cage renders here; fbcp (pitchtribe-fbcp.service) copies to the SPI panel.
+hdmi_force_hotplug=1
+hdmi_group=2
+hdmi_mode=87
+hdmi_cvt=320 240 60 1 0 0 0
+hdmi_drive=2
+EOF
+  log "config.txt: PiTFT SPI overlay ($PITFT_OVERLAY), virtual HDMI 320x240"
+fi
+
 cat >"$MNT/etc/pitchtribe-release" <<EOF
 PITCHTRIBE_VERSION=$VERSION
 BASE_IMAGE=$(basename "$URL")
 BASE_CODENAME=$CODENAME
+DISPLAY_VARIANT=$DISPLAY_VARIANT
 BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 EOF
 
@@ -360,10 +428,19 @@ DL_SHA="$(awk '{print $1}' "$OUT/$NAME.img.xz.sha256")"
 # One entry of a Raspberry Pi Imager repository (os_list). The release workflow
 # fills in the download URL; Imager uses init_format to offer its customisation
 # (hostname, user, SSH, Wi-Fi) for this image.
+if [[ "$DISPLAY_VARIANT" == pitft28 ]]; then
+  IMAGER_NAME="PitchTribe – Zero 2 W + PiTFT 320×240 ($VERSION)"
+  IMAGER_DESC="PitchTribe on RPi Zero 2 W with Adafruit PiTFT 320×240 SPI display ($PITFT_OVERLAY). Raspberry Pi OS Lite ($CODENAME, 64-bit). Dashboard at http://pitchtribe.local"
+  IMAGER_DEVICES='["pi-zero2"]'
+else
+  IMAGER_NAME="PitchTribe ($VERSION)"
+  IMAGER_DESC="Club digital signage. Raspberry Pi OS Lite ($CODENAME, 64-bit) with PitchTribe installed: boots straight to the screen, dashboard at http://pitchtribe.local"
+  IMAGER_DEVICES='["pi5-64bit", "pi4-64bit"]'
+fi
 cat >"$OUT/$NAME.json" <<EOF
 {
-  "name": "PitchTribe ($VERSION)",
-  "description": "Club digital signage. Raspberry Pi OS Lite ($CODENAME, 64-bit) with PitchTribe installed: boots straight to the screen, dashboard at http://pitchtribe.local",
+  "name": "$IMAGER_NAME",
+  "description": "$IMAGER_DESC",
   "url": "@URL@",
   "icon": "https://pitchtribe.media/assets/favicon.svg",
   "website": "https://pitchtribe.media",
@@ -373,8 +450,8 @@ cat >"$OUT/$NAME.json" <<EOF
   "image_download_size": $DL_SIZE,
   "image_download_sha256": "$DL_SHA",
   "init_format": "$INIT_FORMAT",
-  "devices": ["pi5-64bit", "pi4-64bit"]
+  "devices": $IMAGER_DEVICES
 }
 EOF
 
-log "Done: $OUT/$NAME.img.xz ($((DL_SIZE / 1024 / 1024)) MB, $((EXTRACT_SIZE / 1024 / 1024)) MB written to the card)"
+log "Done: $OUT/$NAME.img.xz ($((DL_SIZE / 1024 / 1024)) MB, $((EXTRACT_SIZE / 1024 / 1024)) MB written to the card) [display=$DISPLAY_VARIANT]"

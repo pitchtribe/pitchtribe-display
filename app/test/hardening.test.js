@@ -544,6 +544,23 @@ test('guest portal: its own user, one writable directory, and no sight of db.jso
   assert.match(install, /mv "\$DATA_DIR\/\$f" "\$DATA_DIR\/portal\/\$f"/);
 });
 
+
+test("pitft28 fbcp service: Before= kiosk, and confined to framebuffer access only", () => {
+  const pairs = serviceDirectives(read("deploy/fbcp/pitchtribe-fbcp.service"));
+  // fbcp must start before the kiosk: cage renders to the DRM device (HDMI at
+  // 320x240), and fbcp copies those pixels to the SPI display. Without fbcp
+  // already running the TFT stays black until the kiosk restarts.
+  // Before= is in [Unit], not [Service]; check the raw unit text directly.
+  assert.match(read("deploy/fbcp/pitchtribe-fbcp.service"), /^Before=.*pitchtribe-kiosk\.service/m,
+    "fbcp must start before the kiosk or the display is blank until a restart");
+  // fbcp reads fb0 and writes fb1; it needs neither network, home dirs, nor user
+  // namespace access, so the sandbox should be as tight as it can be.
+  assert.deepEqual(directive(pairs, "NoNewPrivileges"), ["true"]);
+  assert.deepEqual(directive(pairs, "ProtectSystem"), ["strict"]);
+  assert.deepEqual(directive(pairs, "ProtectHome"), ["true"]);
+  assert.deepEqual(directive(pairs, "PrivateTmp"), ["true"]);
+});
+
 test('the backup key stays root’s, and the recovery code stays 0600', () => {
   // Encryption is worth nothing if a `chown -R` from an older restore, or a
   // volunteer following half a forum post, leaves the key readable by the
