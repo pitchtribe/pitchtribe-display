@@ -16,6 +16,7 @@ concurrency:
 
 env:
   PAGES_PROJECT: pitchtribe-website
+  BINGO_PAGES_PROJECT: pitchtribe-bingo
 
 jobs:
   build:
@@ -137,3 +138,73 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
           command: pages deploy dist --project-name=${{ env.PAGES_PROJECT }} --branch=main --commit-hash=${{ github.sha }} --commit-dirty=true
+
+  build-bingo:
+    name: Build Bingo site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Verify static files
+        run: |
+          set -o pipefail
+          test -s bingo/index.html
+          test -s bingo/calendar.html
+          test -s bingo/site.css
+          test -s bingo/_headers
+          ls -lR bingo
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bingo-dist
+          path: bingo
+          retention-days: 7
+
+  deploy-bingo:
+    name: Deploy Bingo to Cloudflare Pages
+    needs: build-bingo
+    # Production deploys only from pushes / manual runs on main (PRs just build).
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # Same reasoning as the `deploy` job above: CLOUDFLARE_API_TOKEN /
+    # CLOUDFLARE_ACCOUNT_ID live in the `cloudflare_api` environment.
+    environment:
+      name: cloudflare_api
+      url: ${{ steps.deploy.outputs.deployment-url }}
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: bingo-dist
+          path: bingo-dist
+
+      - name: Verify Cloudflare credentials are visible to this job
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=""
+          [ -n "$CF_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CF_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Empty secret(s):$missing. A job reads only repository-level secrets plus secrets scoped to its own environment (currently '${{ github.job }}' runs in cloudflare_api). Check the secret exists in that scope."
+            exit 1
+          fi
+          echo "Both Cloudflare credentials are present."
+
+      - name: Deploy with Wrangler
+        id: deploy
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: pages deploy bingo-dist --project-name=${{ env.BINGO_PAGES_PROJECT }} --branch=main --commit-hash=${{ github.sha }} --commit-dirty=true

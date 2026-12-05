@@ -1,0 +1,38 @@
+[
+  {
+    "url": "https://pitchtribe-bingo.pages.dev/",
+    "curlExit": 0,
+    "sha256": "c6ec2099e5c56b3126fd44066a2b025be98aa66d36a47fb17444b1ac3e170ba1",
+    "exactMatch": true
+  },
+  {
+    "url": "https://pitchtribe-bingo.pages.dev/calendar.html",
+    "curlExit": 0,
+    "sha256": "355dc058d035c3013015d8859321c63bebeffc7994ff4fee92c9e4c087eb0af0",
+    "exactMatch": true
+  },
+  {
+    "url": "https://pitchtribe-bingo.pages.dev/site.css",
+    "curlExit": 0,
+    "sha256": "a0627271bf8d5cc8cb99a5555066ffc3d9d413fbf42aeff893b6fe5496b4ad17",
+    "exactMatch": true
+  },
+  {
+    "url": "https://b5bfa940.pitchtribe-bingo.pages.dev/",
+    "curlExit": 35,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "exactMatch": false
+  },
+  {
+    "url": "https://b5bfa940.pitchtribe-bingo.pages.dev/calendar.html",
+    "curlExit": 35,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "exactMatch": false
+  },
+  {
+    "url": "https://b5bfa940.pitchtribe-bingo.pages.dev/site.css",
+    "curlExit": 35,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "exactMatch": false
+  }
+]
