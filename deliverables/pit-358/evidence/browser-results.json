@@ -1,0 +1,119 @@
+{
+  "generatedAt": "2026-12-05T07:24:51.700Z",
+  "result": "PASS",
+  "failures": [],
+  "pages": [
+    {
+      "name": "desktop-home-1440",
+      "url": "http://127.0.0.1:4173/",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "actualViewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "status": 200,
+      "title": "Bingo is coming · PitchTribe",
+      "h1": "Bingo is coming!",
+      "overflow": false,
+      "downloadLinks": 0,
+      "navTargets": [
+        "index.html",
+        "index.html",
+        "calendar.html"
+      ],
+      "firstFocus": {
+        "text": "Skip to main content",
+        "href": "#main-content"
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "name": "desktop-calendar-1440",
+      "url": "http://127.0.0.1:4173/calendar.html",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "actualViewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "status": 200,
+      "title": "Calendar · PitchTribe Bingo",
+      "h1": "Eyes down for what’s next.",
+      "overflow": false,
+      "downloadLinks": 0,
+      "navTargets": [
+        "index.html",
+        "index.html",
+        "calendar.html"
+      ],
+      "firstFocus": {
+        "text": "Skip to main content",
+        "href": "#main-content"
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "name": "mobile-home-390",
+      "url": "http://127.0.0.1:4173/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actualViewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": 200,
+      "title": "Bingo is coming · PitchTribe",
+      "h1": "Bingo is coming!",
+      "overflow": false,
+      "downloadLinks": 0,
+      "navTargets": [
+        "index.html",
+        "index.html",
+        "calendar.html"
+      ],
+      "firstFocus": {
+        "text": "Skip to main content",
+        "href": "#main-content"
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "name": "mobile-calendar-390",
+      "url": "http://127.0.0.1:4173/calendar.html",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actualViewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": 200,
+      "title": "Calendar · PitchTribe Bingo",
+      "h1": "Eyes down for what’s next.",
+      "overflow": false,
+      "downloadLinks": 0,
+      "navTargets": [
+        "index.html",
+        "index.html",
+        "calendar.html"
+      ],
+      "firstFocus": {
+        "text": "Skip to main content",
+        "href": "#main-content"
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    }
+  ]
+}
