@@ -1,0 +1,10 @@
+# Cloudflare Pages configuration for the CPFA Bingo holding page.
+# Docs: https://developers.cloudflare.com/pages/functions/wrangler-configuration/
+#
+# `cpfa-bingo/` is plain static HTML/CSS with no build step; Pages serves it as-is.
+# Separate project from `pitchtribe-bingo` (bingo.pitchtribe.co.uk) -- different
+# client, different custom domain (bingo.cpfa.pitchtribe.co.uk).
+
+name = "pitchtribe-bingo-cpfa"
+pages_build_output_dir = "./cpfa-bingo"
+compatibility_date = "2026-10-01"
