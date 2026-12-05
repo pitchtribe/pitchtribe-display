@@ -560,3 +560,21 @@ test('the backup key stays root’s, and the recovery code stays 0600', () => {
   const enc = require('../lib/backup-crypto');
   assert.ok(!DATA_FILES.includes(enc.KEY_FILE) && !DATA_FILES.includes(enc.RECOVERY_FILE), DATA_FILES.join(' '));
 });
+
+test('bingo sites: no .html relative hrefs in any *-bingo/*.html (F5 guard)', () => {
+  // Internal navigation must use absolute paths (/ and /calendar) to avoid
+  // 308-redirect loops on Cloudflare Pages. This catches the F5 regression
+  // that reappeared in cpfa-bingo/ when it was branched before the fix landed.
+  const dirs = fs.readdirSync(ROOT, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && d.name.endsWith('-bingo'))
+    .map((d) => d.name);
+  assert.ok(dirs.length > 0, 'expected at least one *-bingo/ directory at the repo root');
+  for (const dir of dirs) {
+    for (const file of fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith('.html'))) {
+      const content = read(path.join(dir, file));
+      const hits = [...content.matchAll(/href="[^"#]*\.html"/g)].map((m) => m[0]);
+      assert.deepEqual(hits, [],
+        `${dir}/${file} has relative .html hrefs: ${hits.join(', ')} -- use / and /calendar instead`);
+    }
+  }
+});
