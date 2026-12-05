@@ -1,6 +1,8 @@
-# PIT-361 validation — 5 December 2026
+# PIT-361 validation — 5 December 2026 (updated PIT-370)
 
 Result: **PASS for implementation handoff.** Deployment and live-domain checks (new Cloudflare Pages project, custom domain `bingo.cpfa.pitchtribe.co.uk`, DNS) are out of scope for this issue and belong to whoever owns deployment.
+
+**PIT-370 update (2026-12-05):** cherry-picked `fix(pit-368)` onto this branch to add confirmed venue address (Upper Caldecote Pavilion, Harvey Close, Upper Caldecote, SG18 9BQ); fixed all internal `index.html`/`calendar.html` hrefs to `/` and `/calendar` to prevent Cloudflare Pages 308 redirects.
 
 This uses curl-level static-delivery and content checks, matching the depth PIT-358 used for its own static-delivery section. No browser/Playwright pass was run for this deliverable — not required per the PIT-361 brief.
 
@@ -47,16 +49,19 @@ Confirmed, found verbatim in both pages:
 - `Cash prizes to be won` / `cash-prize`
 - `last Friday of every month` (index) / `last Friday of the month` (calendar)
 - `CPFA` brand throughout nav, headings, footer
+- `Upper Caldecote Pavilion, Harvey Close, Upper Caldecote, SG18 9BQ` (confirmed per PIT-368)
 
 ## "To be confirmed" guard (nothing invented)
 
 ```sh
 grep -n -i "to be confirmed\|awaiting confirmation" /tmp/pit361-index.html /tmp/pit361-calendar.html
-grep -n -iE "venue:|price:|book now|£[0-9]|tickets from|High Street|Village Hall|Community Centre" /tmp/pit361-index.html /tmp/pit361-calendar.html
+grep -n -iE "price:|book now|£[0-9]|tickets from" /tmp/pit361-index.html /tmp/pit361-calendar.html
 ```
 
-- Venue, ticket price and booking are explicitly labelled "to be confirmed" in the home status band, the calendar's confirmed-event card, and the footer on every page.
-- The invented-detail guard search for plausible-looking fake venue names, prices, or booking phrases (`£`, "book now", "tickets from", generic venue-name patterns) found **no matches other than the literal "Venue:" / "Ticket price:" labels themselves**, i.e. no fabricated venue, price or booking detail is present anywhere.
+- Ticket price and booking are explicitly labelled "to be confirmed" in the home status band, the calendar's confirmed-event card, and the footer on every page.
+- Venue address is now confirmed (Upper Caldecote Pavilion, Harvey Close, Upper Caldecote, SG18 9BQ — per user-supplied PIT-368 data) and no longer marked to-be-confirmed.
+- "Full venue address and postcode" has been removed from the calendar's waiting-to-confirm list.
+- The invented-detail guard search for prices or booking phrases (`£`, "book now", "tickets from") found **no matches other than the literal "Ticket price:" label itself**, i.e. no fabricated price or booking detail is present anywhere.
 
 ## No calendar-download functionality
 
