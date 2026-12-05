@@ -1,5 +1,7 @@
 # PIT-358 — Bingo holding page handoff
 
+**Note (PIT-365, 5 December 2026):** this handoff package was moved from `bingo-site/` in this folder to the tracked path `bingo/` at the repo root, which is now the live deploy source on `main`. The contents below are unchanged and kept for historical record.
+
 ## Deliverable
 
 `bingo-site/` is a self-contained static package for `bingo.pitchtribe.co.uk`:

@@ -1,0 +1,8 @@
+# Cloudflare Pages configuration for the Bingo holding page.
+# Docs: https://developers.cloudflare.com/pages/functions/wrangler-configuration/
+#
+# `bingo/` is plain static HTML/CSS with no build step; Pages serves it as-is.
+
+name = "pitchtribe-bingo"
+pages_build_output_dir = "./bingo"
+compatibility_date = "2026-10-01"

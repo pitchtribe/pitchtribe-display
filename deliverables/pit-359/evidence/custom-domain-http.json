@@ -1,0 +1,42 @@
+[
+  {
+    "url": "https://bingo.pitchtribe.co.uk/",
+    "curlExit": 0,
+    "headers": "HTTP/2 200 \r\ndate: Sat, 05 Dec 2026 07:30:35 GMT\r\ncontent-type: text/html; charset=utf-8\r\nx-frame-options: DENY\r\nreport-to: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=whGzOplXuxu%2BqW2laOxsjG5vPo0bHfX7ViKF0ZZFgMm4Ndl6bJ5uwNcRxY8plxgkMnidH33ntIx9JKR1f1AisFMlLpNYcjXlHoMaaDmiFrotB3qL1jJ0VunVi4ovwuiAIooIaS5Wqtf0\"}]}\r\nnel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}\r\naccess-control-allow-origin: *\r\ncache-control: public, max-age=0, must-revalidate\r\nx-content-type-options: nosniff\r\npermissions-policy: camera=(), microphone=(), geolocation=()\r\nreferrer-policy: strict-origin-when-cross-origin\r\nserver: cloudflare\r\ncf-cache-status: DYNAMIC\r\ncf-ray: a65158a9a9e2e008-LHR\r\nalt-svc: h3=\":443\"; ma=86400",
+    "exactMatch": true,
+    "sha256": "c6ec2099e5c56b3126fd44066a2b025be98aa66d36a47fb17444b1ac3e170ba1",
+    "dnsOverride": "104.21.63.25 (Google public DNS answer; TLS hostname validation enabled)"
+  },
+  {
+    "url": "https://bingo.pitchtribe.co.uk/index.html",
+    "curlExit": 0,
+    "headers": "HTTP/2 308 \r\ndate: Sat, 05 Dec 2026 07:30:35 GMT\r\ncontent-type: text/html; charset=utf-8\r\nx-frame-options: DENY\r\nreport-to: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=ccRfB0lT86%2FMHr%2B0mYDGjiq7VSd7dQh83JYdgWli3%2FYJP6EA00iLLu7%2BkG%2BxzOSIh4hqJoYLmhpqaqjjZlx5PgmO0xUab41uQb%2BPKTE98hSZjdGpX7R2u5yUa1UcWGuDuKLxG7STv4MF\"}]}\r\nlocation: /\r\nnel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}\r\naccess-control-allow-origin: *\r\npermissions-policy: camera=(), microphone=(), geolocation=()\r\nreferrer-policy: strict-origin-when-cross-origin\r\nx-content-type-options: nosniff\r\nserver: cloudflare\r\ncf-cache-status: DYNAMIC\r\ncf-ray: a65158aa39e5ef52-LHR\r\nalt-svc: h3=\":443\"; ma=86400\r\n\r\nHTTP/2 200 \r\ndate: Sat, 05 Dec 2026 07:30:35 GMT\r\ncontent-type: text/html; charset=utf-8\r\nx-frame-options: DENY\r\nreport-to: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=RR4qifPpSkhE6FZcRXi9BBWph%2BheNVuTHZZ2hQT9Gly4O6gp5Ho%2BI%2BetL23P0KPbDonXs0XTb5N5Toxoc%2BgmAncFlGnUGZTyA%2FQuDFenQh36BCaT5qVY9JwGkm8sykpDVxsItiZLSZXG\"}]}\r\nnel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}\r\naccess-control-allow-origin: *\r\ncache-control: public, max-age=0, must-revalidate\r\nx-content-type-options: nosniff\r\npermissions-policy: camera=(), microphone=(), geolocation=()\r\nreferrer-policy: strict-origin-when-cross-origin\r\nserver: cloudflare\r\ncf-cache-status: DYNAMIC\r\ncf-ray: a65158aa6a12ef52-LHR\r\nalt-svc: h3=\":443\"; ma=86400",
+    "exactMatch": true,
+    "sha256": "c6ec2099e5c56b3126fd44066a2b025be98aa66d36a47fb17444b1ac3e170ba1",
+    "dnsOverride": "104.21.63.25 (Google public DNS answer; TLS hostname validation enabled)"
+  },
+  {
+    "url": "https://bingo.pitchtribe.co.uk/calendar",
+    "curlExit": 0,
+    "headers": "HTTP/2 200 \r\ndate: Sat, 05 Dec 2026 07:30:35 GMT\r\ncontent-type: text/html; charset=utf-8\r\nx-frame-options: DENY\r\nreport-to: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=dTs58cs%2F9IuN07tjEOMzDkqvkPDPAc0PnyKtnQIhUhTUXXOHckuqmnglkK0hgy%2BhqOdcgbNgw7dyhju1kV4XJZgAxqw%2Bgj8N3XkLOFAjkuS94bKdUsuQp79qEHUB4NzsMLOczNHoTQ96\"}]}\r\nnel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}\r\naccess-control-allow-origin: *\r\ncache-control: public, max-age=0, must-revalidate\r\nx-content-type-options: nosniff\r\npermissions-policy: camera=(), microphone=(), geolocation=()\r\nreferrer-policy: strict-origin-when-cross-origin\r\nserver: cloudflare\r\ncf-cache-status: DYNAMIC\r\ncf-ray: a65158ab1ec5bea8-LHR\r\nalt-svc: h3=\":443\"; ma=86400",
+    "exactMatch": true,
+    "sha256": "355dc058d035c3013015d8859321c63bebeffc7994ff4fee92c9e4c087eb0af0",
+    "dnsOverride": "104.21.63.25 (Google public DNS answer; TLS hostname validation enabled)"
+  },
+  {
+    "url": "https://bingo.pitchtribe.co.uk/calendar.html",
+    "curlExit": 0,
+    "headers": "HTTP/2 308 \r\ndate: Sat, 05 Dec 2026 07:30:35 GMT\r\ncontent-type: text/html; charset=utf-8\r\nx-frame-options: DENY\r\nreport-to: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=qeTse8naZPYWejhFoCUp6YCQjG0Edov%2B0K%2FjF7sIwyetVPTZnlObPBMvDUD1S8wnRlVD5A1snwllgwAWELtjmqh8BRxRuOnJXf6koMqt8Aun7kQKkPhnseaJmCdKOv3ZAxdzKB21kk7%2B\"}]}\r\nlocation: /calendar\r\nnel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}\r\naccess-control-allow-origin: *\r\npermissions-policy: camera=(), microphone=(), geolocation=()\r\nreferrer-policy: strict-origin-when-cross-origin\r\nx-content-type-options: nosniff\r\nserver: cloudflare\r\ncf-cache-status: DYNAMIC\r\ncf-ray: a65158abcbf2cd46-LHR\r\nalt-svc: h3=\":443\"; ma=86400\r\n\r\nHTTP/2 200 \r\ndate: Sat, 05 Dec 2026 07:30:35 GMT\r\ncontent-type: text/html; charset=utf-8\r\nx-frame-options: DENY\r\nreport-to: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=59qCRyXWs79y9r%2BKshWC6avvA6aZ71axHaGtcPx5pheD8FwIa6nlnRBYI6DVo22rj%2FNk5E5tXE%2F1nXmmKFrfEZlqPDYg%2FfntlnZjIkhVYKeGSrp8tLEXpfJHyc%2Fvf1ej813a%2B18U9EBx\"}]}\r\nnel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}\r\naccess-control-allow-origin: *\r\ncache-control: public, max-age=0, must-revalidate\r\nx-content-type-options: nosniff\r\npermissions-policy: camera=(), microphone=(), geolocation=()\r\nreferrer-policy: strict-origin-when-cross-origin\r\nserver: cloudflare\r\ncf-cache-status: DYNAMIC\r\ncf-ray: a65158ac2c0acd46-LHR\r\nalt-svc: h3=\":443\"; ma=86400",
+    "exactMatch": true,
+    "sha256": "355dc058d035c3013015d8859321c63bebeffc7994ff4fee92c9e4c087eb0af0",
+    "dnsOverride": "104.21.63.25 (Google public DNS answer; TLS hostname validation enabled)"
+  },
+  {
+    "url": "https://bingo.pitchtribe.co.uk/site.css",
+    "curlExit": 0,
+    "headers": "HTTP/2 200 \r\ndate: Sat, 05 Dec 2026 07:30:35 GMT\r\ncontent-type: text/css; charset=utf-8\r\ncontent-length: 10743\r\nx-frame-options: DENY\r\nreport-to: {\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=abgAfkcUZYj8%2FNkFiVsZzvg3UOyfThQl8CzDuqedO0TLpYP3raGKGUjsqtlEKuEW%2FTY%2FNDdi09PLfipTR4R665wp6r34J4p4rn5Kk2QdaZCx62yL6JtFjqze35NFNwWEv1g%2B9XCOoS1G\"}]}\r\nnel: {\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}\r\naccess-control-allow-origin: *\r\ncache-control: public, max-age=14400, must-revalidate\r\netag: \"251a1786404fede5ca4ccd3f06122f11\"\r\npermissions-policy: camera=(), microphone=(), geolocation=()\r\nreferrer-policy: strict-origin-when-cross-origin\r\nx-content-type-options: nosniff\r\nserver: cloudflare\r\naccept-ranges: bytes\r\ncf-cache-status: MISS\r\ncf-ray: a65158acf950cd9d-LHR\r\nalt-svc: h3=\":443\"; ma=86400",
+    "exactMatch": true,
+    "sha256": "a0627271bf8d5cc8cb99a5555066ffc3d9d413fbf42aeff893b6fe5496b4ad17",
+    "dnsOverride": "104.21.63.25 (Google public DNS answer; TLS hostname validation enabled)"
+  }
+]
