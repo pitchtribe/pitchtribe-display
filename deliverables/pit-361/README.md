@@ -23,17 +23,21 @@ Source for all facts below: **issue PIT-361**, supplied by the user on **2026-12
 | Cash prizes to be won | `index.html` hero copy and status band; `calendar.html` confirmed-event card |
 | Recurring pattern: last Friday of every month from 2027 | `index.html` promise grid ("Monthly nights"); `calendar.html` recurring-pattern section |
 | Client/brand: "CPFA" → "CPFA Bingo", hosted on PitchTribe infrastructure | Page titles, nav brand, footer on every page |
+| Venue name: Upper Caldecote Pavilion (user comment on PIT-361, 2026-12-05T07:57:40Z — supplied after the original brief, propagated here per the PIT-367 correction) | `index.html` hero/status band/footer; `calendar.html` confirmed-event card and footer; `404.html` footer |
 
 The provisional 2027 dates listed on `calendar.html` (29 Jan, 26 Feb, 26 Mar, 30 Apr, 28 May, 25 Jun, 30 Jul, 27 Aug, 24 Sep, 29 Oct, 26 Nov, 31 Dec — all confirmed as Fridays with `date -d`) are **not** individually-confirmed facts from PIT-361; they are shown as a calculated consequence of the confirmed recurrence rule, and are explicitly labelled "provisional" and distinguished from the single confirmed 11 December 2026 date in both the heading copy and the list framing.
 
-## What's still missing before the page can show venue, price or booking
+Two of those provisional dates land on public holidays — **Friday 26 March 2027 is Good Friday** and **Friday 31 December 2027 is New Year's Eve**. Both follow the stated rule correctly, so neither was skipped or moved; instead each is flagged inline on `calendar.html` as awaiting organiser confirmation that the night still goes ahead, per the PIT-367 finding that this is a client decision, not something an agent should decide unilaterally. An `ask_user_questions` interaction has been raised on PIT-361 to get that decision (and to ask whether a street address/postcode for the venue exists yet).
 
-These were explicitly not supplied in PIT-361 and are marked "to be confirmed" everywhere they would otherwise appear, rather than invented:
+## What's still missing
 
-- Venue name and address
+These were not supplied and are marked "to be confirmed" everywhere they would otherwise appear, rather than invented:
+
+- Full venue street address / postcode for Upper Caldecote Pavilion (the pavilion name itself is confirmed)
 - Ticket price / cost
 - Booking link or payment instructions
 - Confirmed time zone for event times
+- Whether the two holiday-clashing dates (26 Mar 2027, 31 Dec 2027) go ahead as scheduled
 
 No calendar download (`.ics`) functionality has been built, for the same reason PIT-358's README gave: a confirmed time zone is needed before calendar downloads can be generated correctly. Times are shown as plain clock times (e.g. "7:45pm") without asserting a specific IANA time zone.
 
