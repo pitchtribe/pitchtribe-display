@@ -154,6 +154,7 @@ jobs:
           test -s bingo/calendar.html
           test -s bingo/site.css
           test -s bingo/_headers
+          test -s bingo/404.html
           ls -lR bingo
 
       - name: Upload build artifact
