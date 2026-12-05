@@ -1,0 +1,128 @@
+{
+  "generatedAt": "2026-12-05T12:56:01.368Z",
+  "base": "https://bingo.cpfa.pitchtribe.co.uk",
+  "result": "PASS",
+  "failures": [],
+  "pages": [
+    {
+      "name": "desktop-home-1440",
+      "url": "https://bingo.cpfa.pitchtribe.co.uk/",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "actualViewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "status": 200,
+      "title": "CPFA Bingo is coming · PitchTribe",
+      "h1": "CPFA Bingo is coming!",
+      "overflow": false,
+      "downloadLinks": 0,
+      "navTargets": [
+        "index.html",
+        "index.html",
+        "calendar.html"
+      ],
+      "hasAddress": true,
+      "hasFirstNight": true,
+      "firstFocus": {
+        "text": "Skip to main content",
+        "href": "#main-content"
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "name": "desktop-calendar-1440",
+      "url": "https://bingo.cpfa.pitchtribe.co.uk/calendar.html",
+      "viewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "actualViewport": {
+        "width": 1440,
+        "height": 1100
+      },
+      "status": 200,
+      "title": "Calendar · CPFA Bingo",
+      "h1": "Eyes down for what's next.",
+      "overflow": false,
+      "downloadLinks": 0,
+      "navTargets": [
+        "index.html",
+        "index.html",
+        "calendar.html"
+      ],
+      "hasAddress": true,
+      "hasFirstNight": true,
+      "firstFocus": {
+        "text": "Skip to main content",
+        "href": "#main-content"
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "name": "mobile-home-390",
+      "url": "https://bingo.cpfa.pitchtribe.co.uk/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actualViewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": 200,
+      "title": "CPFA Bingo is coming · PitchTribe",
+      "h1": "CPFA Bingo is coming!",
+      "overflow": false,
+      "downloadLinks": 0,
+      "navTargets": [
+        "index.html",
+        "index.html",
+        "calendar.html"
+      ],
+      "hasAddress": true,
+      "hasFirstNight": true,
+      "firstFocus": {
+        "text": "Skip to main content",
+        "href": "#main-content"
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    },
+    {
+      "name": "mobile-calendar-390",
+      "url": "https://bingo.cpfa.pitchtribe.co.uk/calendar.html",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actualViewport": {
+        "width": 390,
+        "height": 844
+      },
+      "status": 200,
+      "title": "Calendar · CPFA Bingo",
+      "h1": "Eyes down for what's next.",
+      "overflow": false,
+      "downloadLinks": 0,
+      "navTargets": [
+        "index.html",
+        "index.html",
+        "calendar.html"
+      ],
+      "hasAddress": true,
+      "hasFirstNight": true,
+      "firstFocus": {
+        "text": "Skip to main content",
+        "href": "#main-content"
+      },
+      "consoleErrors": [],
+      "failedRequests": []
+    }
+  ]
+}

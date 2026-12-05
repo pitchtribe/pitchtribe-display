@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-12-05T12:54:43Z",
+  "hashes": {
+    "index.html": {
+      "live_custom_domain_sha256": "4063ff49888da221214e4921c24799896bd78bc7f679ce9500838884e96dcb0b",
+      "live_pages_dev_sha256": "4063ff49888da221214e4921c24799896bd78bc7f679ce9500838884e96dcb0b",
+      "source_sha256": "4063ff49888da221214e4921c24799896bd78bc7f679ce9500838884e96dcb0b",
+      "match": true
+    },
+    "calendar.html": {
+      "live_custom_domain_sha256": "9d04cf911ec8b992cc011b6f1396f9567b04741b38b50940103a418e8884a140",
+      "live_pages_dev_sha256": "9d04cf911ec8b992cc011b6f1396f9567b04741b38b50940103a418e8884a140",
+      "source_sha256": "9d04cf911ec8b992cc011b6f1396f9567b04741b38b50940103a418e8884a140",
+      "match": true
+    }
+  }
+}
