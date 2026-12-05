@@ -203,11 +203,16 @@ test('image: boot hardening is applied', () => {
   assert.match(sh, /harden-cmdline\.sh" "\$CMDLINE"/);
 });
 
-test('image: the guest Wi-Fi part is on the card, because the dashboard offers it', () => {
-  // A card built without this has a full Guest Wi-Fi page in the dashboard and
-  // nothing on the Pi to carry it out: the club switches it on, is told the
-  // Wi-Fi "updates in a few seconds", and no network ever appears.
-  assert.match(read('image/build.sh'), /PITCHTRIBE_PORTAL="\$\{PITCHTRIBE_PORTAL:-1\}"/);
+test('image: the hub variant enables portal by default; the pitft28 extra-screen variant disables it', () => {
+  // A hub card built without portal support has a full Guest Wi-Fi page in the
+  // dashboard with nothing on the Pi to carry it out. The PiTFT extra-screen
+  // variant skips the portal entirely — it has no local dashboard and no
+  // need for guest Wi-Fi.
+  const sh = read('image/build.sh');
+  assert.match(sh, /INSTALL_PORTAL="\$\{PITCHTRIBE_PORTAL:-1\}"/,
+    'hdmi hub variant must default INSTALL_PORTAL to 1 so portal files land on the card');
+  assert.match(sh, /INSTALL_PORTAL=0/,
+    'pitft28 extra-screen variant must set INSTALL_PORTAL=0 — it has no local dashboard');
 });
 
 test('installer: the guest Wi-Fi part is inert until the dashboard switches it on', () => {
@@ -542,6 +547,23 @@ test('guest portal: its own user, one writable directory, and no sight of db.jso
   assert.match(install, /useradd --system[\s\S]{0,120}"\$PORTAL_USER"/);
   assert.match(install, /install -d -o "\$PORTAL_USER" -g "\$SVC_USER" -m 2770 "\$DATA_DIR\/portal"/);
   assert.match(install, /mv "\$DATA_DIR\/\$f" "\$DATA_DIR\/portal\/\$f"/);
+});
+
+
+test("pitft28 fbcp service: Before= kiosk, and confined to framebuffer access only", () => {
+  const pairs = serviceDirectives(read("deploy/fbcp/pitchtribe-fbcp.service"));
+  // fbcp must start before the kiosk: cage renders to the DRM device (HDMI at
+  // 320x240), and fbcp copies those pixels to the SPI display. Without fbcp
+  // already running the TFT stays black until the kiosk restarts.
+  // Before= is in [Unit], not [Service]; check the raw unit text directly.
+  assert.match(read("deploy/fbcp/pitchtribe-fbcp.service"), /^Before=.*pitchtribe-kiosk\.service/m,
+    "fbcp must start before the kiosk or the display is blank until a restart");
+  // fbcp reads fb0 and writes fb1; it needs neither network, home dirs, nor user
+  // namespace access, so the sandbox should be as tight as it can be.
+  assert.deepEqual(directive(pairs, "NoNewPrivileges"), ["true"]);
+  assert.deepEqual(directive(pairs, "ProtectSystem"), ["strict"]);
+  assert.deepEqual(directive(pairs, "ProtectHome"), ["true"]);
+  assert.deepEqual(directive(pairs, "PrivateTmp"), ["true"]);
 });
 
 test('the backup key stays root’s, and the recovery code stays 0600', () => {

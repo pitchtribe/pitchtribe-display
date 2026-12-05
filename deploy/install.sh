@@ -511,6 +511,25 @@ PITCHTRIBE_WIFI_SETUP=${WIFI_SETUP}
 CHROMIUM=${CHROMIUM}
 EOF
   install -m 0644 "$SRC_DIR/deploy/pitchtribe-kiosk.service" /etc/systemd/system/pitchtribe-kiosk.service
+
+  # PiTFT display variant: install the fbcp framebuffer-copy service. cage renders
+  # to the virtual HDMI DRM device (set to 320x240 in config.txt) and fbcp mirrors
+  # those pixels to the SPI panel over /dev/fb1. fbcp must start before the kiosk
+  # (the Before= directive in the unit file handles ordering).
+  if [[ "${PITCHTRIBE_DISPLAY:-hdmi}" == pitft28 ]]; then
+    log "Installing fbcp framebuffer-copy service (PiTFT display variant)"
+    install -m 0644 "$SRC_DIR/deploy/fbcp/pitchtribe-fbcp.service" /etc/systemd/system/
+    # The binary itself is compiled by build-fbcp.sh (run separately inside the
+    # chroot by image/build.sh). On a live install we cannot compile here, so the
+    # caller is responsible for running deploy/fbcp/build-fbcp.sh first.
+    if [[ -x /usr/local/bin/pitchtribe-fbcp ]]; then
+      systemctl enable pitchtribe-fbcp.service
+      start_now start pitchtribe-fbcp.service || true
+    else
+      log "WARNING: pitchtribe-fbcp binary not found — run deploy/fbcp/build-fbcp.sh then enable pitchtribe-fbcp.service"
+    fi
+  fi
+
   start_now daemon-reload
   # The kiosk takes over the first console; boot to the console, not a desktop.
   systemctl set-default multi-user.target

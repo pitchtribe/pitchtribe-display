@@ -133,7 +133,7 @@ jobs:
       # The attach step in image.yml uploads these, but asking the release itself
       # is what proves the download works: an asset is only fetchable once GitHub
       # reports it "uploaded".
-      - name: Check the download is there
+      - name: Check the downloads are there
         run: |
           set -euo pipefail
           uploaded="$(gh release view "$VERSION" --repo "$REPO" \
@@ -142,7 +142,9 @@ jobs:
           # What the public pages point at: the asset docs/setup.html tells people
           # to click, and the Imager repository docs/troubleshooting.html publishes
           # as /releases/latest/download/pitchtribe-imager.json.
-          for want in pitchtribe-rpi-arm64.img.xz pitchtribe-imager.json; do
+          # pitchtribe-zero2w-pitft28.img.xz is for the RPi Zero 2 W + PiTFT build.
+          for want in pitchtribe-rpi-arm64.img.xz pitchtribe-imager.json \
+                      pitchtribe-zero2w-pitft28.img.xz pitchtribe-zero2w-pitft28-imager.json; do
             grep -qxF "$want" <<<"$uploaded" || missing+=("$want")
           done
           if (( ${#missing[@]} )); then
