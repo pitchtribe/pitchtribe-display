@@ -24,7 +24,7 @@ def main():
     def stop(_number, _frame):
         raise SystemExit(0)
     signal.signal(signal.SIGTERM, stop)
-    # The setup controller owns GPIO17 and invokes this helper after the hold.
+    # The setup controller invokes this helper when it opens a setup window.
     # This helper has no web or public-display output path.
     try:
         # UART is disabled by config.txt at boot. A runtime overlay limits pin

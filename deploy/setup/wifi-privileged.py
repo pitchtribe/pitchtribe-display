@@ -254,7 +254,7 @@ def dispatch(request):
                 'message': 'Remote access is set up but not connected right now. It keeps trying.'}
     if action in ('tunnel-enable', 'tunnel-disable'):
         if not SETUP_ACTIVE.exists():
-            return {'error': 'Hold the setup button for three seconds first, then paste the remote access code.',
+            return {'error': 'Open Wi-Fi setup first, then paste the remote access code.',
                     'status': 403}
     if action == 'tunnel-enable':
         # Validate again at the privileged boundary; never rely on the web process.
