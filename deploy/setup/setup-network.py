@@ -255,7 +255,12 @@ def main():
     def stop(_number, _frame):
         raise SystemExit(0)
     signal.signal(signal.SIGTERM, stop)
-    run_window(data)
+    # Hold the same radio lock cleanup_stale() blocks on, so a stop/restart
+    # mid-window can't race this process's own nmcli teardown in run_window's
+    # finally block (see pitchtribe-setup-network.service TimeoutStopSec).
+    with LOCK.open('a+') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        run_window(data)
 
 
 def cleanup_stale():
