@@ -177,5 +177,5 @@ print(json.dumps({'enable_no_marker': enable_no_marker, 'disable_no_marker': dis
   const { enable_no_marker, disable_no_marker } = JSON.parse(run.stdout);
   assert.equal(enable_no_marker.status, 403, `tunnel-enable without marker: ${JSON.stringify(enable_no_marker)}`);
   assert.equal(disable_no_marker.status, 403, `tunnel-disable without marker: ${JSON.stringify(disable_no_marker)}`);
-  assert.match(enable_no_marker.error, /setup button/i);
+  assert.match(enable_no_marker.error, /open wi-fi setup/i);
 });

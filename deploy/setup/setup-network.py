@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Physical-button Wi-Fi commissioning on one NetworkManager-managed radio."""
+"""Wi-Fi AP setup window on one NetworkManager-managed radio; invoke directly to open a setup window."""
 import fcntl
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import html
@@ -17,8 +17,6 @@ import sys
 import time
 import urllib.parse
 import uuid
-
-from gpiozero import Button
 
 RUNTIME = Path('/run/pitchtribe-setup')
 ACTIVE = RUNTIME / 'active'
@@ -134,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
                        f'<label>Wi-Fi name <input name="ssid" list="nearby" required maxlength="32"></label><datalist id="nearby">{choices}</datalist>'
                        '<label>Password <input name="password" type="password" required minlength="8" maxlength="63"></label>'
                        '<button type="submit">Connect</button></form>'
-                       '<p>If connection fails, hold the physical setup button again for three seconds.</p>')
+                       '<p>If connection fails, reopen Wi-Fi setup and try again.</p>')
 
     def do_POST(self):
         if not self.allowed() or self.path != '/connect' or self.headers.get('Origin') not in (None, f'http://{ADDR}:8088'):
@@ -155,7 +153,7 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeError, KeyError):
             return self.send_page(400, 'Invalid form. Reopen setup and try again.')
         controller.nonce = ''  # Single use, including failed association.
-        self.send_page(200, 'Connecting. Your phone will disconnect from setup Wi-Fi. If the Pi does not join, hold the setup button again.')
+        self.send_page(200, 'Connecting. Your phone will disconnect from setup Wi-Fi. If the Pi does not join, reopen Wi-Fi setup and try again.')
         controller.pending = profile
 
 
@@ -257,24 +255,7 @@ def main():
     def stop(_number, _frame):
         raise SystemExit(0)
     signal.signal(signal.SIGTERM, stop)
-    button = Button(17, pull_up=True, bounce_time=0.05)
-    try:
-        while True:
-            button.wait_for_press()
-            start = time.monotonic()
-            while button.is_pressed and time.monotonic() - start < 3:
-                time.sleep(0.02)
-            if button.is_pressed and time.monotonic() - start >= 3:
-                with LOCK.open('a+') as lock:
-                    try:
-                        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                        run_window(data)
-                    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
-                        print('setup window failed; press button to retry', flush=True)
-            while button.is_pressed:
-                time.sleep(0.05)
-    finally:
-        button.close()
+    run_window(data)
 
 
 def cleanup_stale():
