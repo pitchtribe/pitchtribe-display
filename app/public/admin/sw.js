@@ -3,7 +3,7 @@
    browser error page) when the Pi is offline. Only the shell assets are
    cached; API calls always go to the network. */
 
-const CACHE = 'pitchtribe-v1';
+const CACHE = 'pitchtribe-v2';
 const SHELL = [
   '/admin/',
   '/admin/admin.css',

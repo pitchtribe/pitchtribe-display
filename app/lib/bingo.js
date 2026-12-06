@@ -19,9 +19,10 @@ function mountBingo({ app, api, store }) {
 
   api.get('/bingo', (_req, res) => res.json(bingo(store)));
   api.put('/bingo/events', (req, res) => {
-    if (!Array.isArray(req.body.events) || req.body.events.length > 100) return res.status(400).json({ error: 'Provide up to 100 events' });
-    if (req.body.events.some((item) => !item || typeof item !== 'object' || Array.isArray(item))) return res.status(400).json({ error: 'Invalid event' });
-    const events = req.body.events.map((item) => ({
+    const input = req.body?.events;
+    if (!Array.isArray(input) || input.length > 100) return res.status(400).json({ error: 'Provide up to 100 events' });
+    if (input.some((item) => !item || typeof item !== 'object' || Array.isArray(item))) return res.status(400).json({ error: 'Invalid event' });
+    const events = input.map((item) => ({
       id: text(item.id, 80) || crypto.randomUUID(),
       date: text(item.date, 10),
       start: text(item.start, 5),
@@ -42,7 +43,7 @@ function mountBingo({ app, api, store }) {
     res.set('Cache-Control', 'no-store').set('Content-Disposition', 'attachment; filename="events.json"').json({ version: 1, events });
   });
   api.post('/bingo/game', (req, res) => {
-    const action = req.body.action;
+    const action = req.body?.action;
     const old = publicGame(store);
     let game;
     if (action === 'reset') game = emptyGame();
@@ -50,7 +51,7 @@ function mountBingo({ app, api, store }) {
       const called = old.called.slice(0, -1);
       game = { called, current: called.at(-1) || null };
     } else if (action === 'call') {
-      const number = Number(req.body.number);
+      const number = Number(req.body?.number);
       if (!Number.isInteger(number) || number < 1 || number > 90 || old.called.includes(number)) return res.status(400).json({ error: 'Choose an uncalled number from 1 to 90' });
       game = { called: [...old.called, number], current: number };
     } else return res.status(400).json({ error: 'Unknown Bingo action' });
