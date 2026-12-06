@@ -119,6 +119,7 @@ main.page { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
 .bingo-numbers { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
 .bingo-numbers button { min-width: 0; padding: 6px 0; border: 1px solid var(--line-hi); border-radius: 6px; background: var(--surface-2); color: var(--fg); font: inherit; cursor: pointer; }
 .bingo-numbers button.called { background: var(--accent); color: var(--accent-fg); cursor: default; }
+@media (max-width: 620px) { .bingo-numbers { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .bingo-calendar { margin-top: 28px; }
 .bingo-event { margin-bottom: 12px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
