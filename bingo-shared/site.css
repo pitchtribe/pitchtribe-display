@@ -38,7 +38,7 @@ main { overflow: hidden; }
 .eyebrow span { color: var(--pink); }
 h1, h2, h3, p { overflow-wrap: break-word; }
 h1 { margin: 0; font-size: clamp(57px, 8.8vw, 112px); line-height: .82; letter-spacing: -.075em; }
-h1 span { color: var(--pink); }
+h1 span { color: var(--pink); white-space: nowrap; }
 .intro { max-width: 590px; margin: 30px 0; font-size: clamp(18px, 2vw, 22px); line-height: 1.55; }
 .button { display: inline-flex; align-items: center; gap: 14px; padding: 15px 21px; color: white; background: var(--blue-dark); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 5px 5px 0 var(--ink); font-weight: 900; text-decoration: none; transition: transform .15s, box-shadow .15s; }
 .button:hover { transform: translate(2px, 2px); box-shadow: 3px 3px 0 var(--ink); text-decoration: none; }

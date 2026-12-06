@@ -566,7 +566,7 @@ test('bingo sites: no .html relative hrefs in any *-bingo/*.html (F5 guard)', ()
   // 308-redirect loops on Cloudflare Pages. This catches the F5 regression
   // that reappeared in cpfa-bingo/ when it was branched before the fix landed.
   const dirs = fs.readdirSync(ROOT, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && d.name.endsWith('-bingo'))
+    .filter((d) => d.isDirectory() && (d.name === 'bingo' || d.name.endsWith('-bingo')))
     .map((d) => d.name);
   assert.ok(dirs.length > 0, 'expected at least one *-bingo/ directory at the repo root');
   for (const dir of dirs) {
