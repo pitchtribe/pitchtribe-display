@@ -1,5 +1,5 @@
 /* PitchTribe dashboard - a small dependency-free single-page app.
-   Routes: #/content  #/playlists  #/playlists/<id>  #/screens  #/settings */
+   Routes: #/content  #/playlists  #/playlists/<id>  #/screens  #/bingo  #/settings */
 (() => {
   'use strict';
 
@@ -410,6 +410,7 @@
     ['playlists', 'Playlists', 'playlist'],
     ['jukebox', 'Jukebox', 'audio'],
     ['screens', 'Screens', 'screen'],
+    ['bingo', 'Bingo', 'target'],
     ['wifi', 'Wi-Fi', 'wifi'],
     ['people', 'People', 'people'],
     ['settings', 'Settings', 'settings'],
@@ -3193,6 +3194,73 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
     }
   }
 
+  // ================================================================ bingo
+  let bingoData = null;
+  let bingoLoading = false;
+  async function loadBingo() {
+    if (bingoLoading) return;
+    bingoLoading = true;
+    try { bingoData = await api('GET', '/bingo'); if (currentView === 'bingo') render(); }
+    catch (err) { toast(err.message, 'error'); }
+    finally { bingoLoading = false; }
+  }
+
+  function viewBingo() {
+    if (!bingoData) {
+      loadBingo();
+      return shell('bingo', h('p', { class: 'muted' }, translate('Loading…')));
+    }
+    const game = bingoData.game;
+    const events = bingoData.events;
+    const saveEvents = async () => {
+      try { const result = await api('PUT', '/bingo/events', { events }); bingoData.events = result.events; toast('Bingo calendar saved'); render(); }
+      catch (err) { toast(err.message, 'error'); }
+    };
+    const act = async (action, number) => {
+      try { bingoData.game = await api('POST', '/bingo/game', { action, number }); render(); }
+      catch (err) { toast(err.message, 'error'); }
+    };
+    const eventRows = events.map((event, index) => h('div', { class: 'card bingo-event' },
+      h('div', { class: 'row-2' },
+        h('label', { class: 'field' }, 'Event title', h('input', { type: 'text', value: event.title, maxlength: 120, oninput: (e) => { event.title = e.target.value; } })),
+        h('label', { class: 'field' }, 'Venue', h('input', { type: 'text', value: event.venue, maxlength: 160, oninput: (e) => { event.venue = e.target.value; } }))),
+      h('div', { class: 'row-2' },
+        h('label', { class: 'field' }, 'Date', h('input', { type: 'date', value: event.date, onchange: (e) => { event.date = e.target.value; } })),
+        h('label', { class: 'field' }, 'Start time', h('input', { type: 'time', value: event.start, onchange: (e) => { event.start = e.target.value; } }))),
+      h('div', { class: 'row-2' },
+        h('label', { class: 'field' }, 'Finish time (optional)', h('input', { type: 'time', value: event.end, onchange: (e) => { event.end = e.target.value; } })),
+        h('label', { class: 'field' }, 'Attendance details', h('input', { type: 'text', value: event.details, maxlength: 500, oninput: (e) => { event.details = e.target.value; } }))),
+      h('div', { class: 'actions' },
+        h('label', { class: 'field' }, h('input', { type: 'checkbox', checked: event.confirmed, onchange: (e) => { event.confirmed = e.target.checked; } }), ' Confirmed for publication'),
+        h('button', { class: 'btn sm', type: 'button', onclick: () => { events.splice(index, 1); render(); } }, 'Remove'))));
+    return shell('bingo',
+      h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Bingo'), h('p', {}, 'Manage public dates and call numbers for a club screen.'))),
+      h('section', { class: 'card panel-box' },
+        h('h2', {}, 'Live game'),
+        h('p', { class: 'muted' }, 'Use a screen browser to open the board. Only dashboard users can call numbers.'),
+        h('div', { class: 'actions bingo-actions' },
+          h('a', { class: 'btn', href: '/bingo-screen/', target: '_blank', rel: 'noopener' }, 'Open screen board'),
+          h('button', { class: 'btn primary', type: 'button', disabled: game.called.length === 90, onclick: () => {
+            const remaining = Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !game.called.includes(n));
+            if (remaining.length) act('call', remaining[Math.floor(Math.random() * remaining.length)]);
+          } }, 'Call random number'),
+          h('button', { class: 'btn', type: 'button', disabled: !game.called.length, onclick: () => act('undo') }, 'Undo last call'),
+          h('button', { class: 'btn', type: 'button', disabled: !game.called.length, onclick: async () => {
+            if (await confirmDialog('Start a new Bingo game?', 'This clears every called number from the screen.')) act('reset');
+          } }, 'New game')),
+        h('p', { class: 'bingo-current', 'aria-live': 'polite' }, game.current ? `Last called: ${game.current}` : 'No numbers called yet'),
+        h('div', { class: 'bingo-numbers' }, Array.from({ length: 90 }, (_, i) => i + 1).map((n) =>
+          h('button', { type: 'button', class: game.called.includes(n) ? 'called' : '', disabled: game.called.includes(n), 'aria-label': `Call ${n}`, onclick: () => act('call', n) }, n)))),
+      h('section', { class: 'bingo-calendar' },
+        h('div', { class: 'page-head' }, h('div', {}, h('h2', {}, 'Public calendar'), h('p', {}, 'Only confirmed events appear in the export. Save before downloading.'))),
+        eventRows.length ? eventRows : h('p', { class: 'muted' }, 'No Bingo dates added yet.'),
+        h('div', { class: 'actions bingo-actions' },
+          h('button', { class: 'btn', type: 'button', onclick: () => { events.push({ id: '', title: '', venue: '', date: '', start: '', end: '', details: '', confirmed: false }); render(); } }, 'Add event'),
+          h('button', { class: 'btn primary', type: 'button', onclick: saveEvents }, 'Save calendar'),
+          h('a', { class: 'btn', href: '/api/bingo/calendar-export', download: 'events.json' }, 'Download public calendar')),
+        h('p', { class: 'small muted' }, 'Publish the downloaded events.json with the public Bingo site. The club Pi cannot update Cloudflare Pages directly.')));
+  }
+
   // ================================================================ router
   function parseRoute() {
     const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -3213,6 +3281,7 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
     else if (r.view === 'playlists') nodes = viewPlaylists();
     else if (r.view === 'jukebox') nodes = viewJukebox();
     else if (r.view === 'screens') nodes = viewScreens();
+    else if (r.view === 'bingo') nodes = viewBingo();
     else if (r.view === 'settings') nodes = viewSettings();
     else if (r.view === 'wifi') nodes = viewWifi();
     else if (r.view === 'people') nodes = viewPeople();

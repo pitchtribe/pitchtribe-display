@@ -5,6 +5,12 @@ One Node.js server runs on a Raspberry Pi. It has two parts:
 
 - **Dashboard** (`/admin/`): a mobile-friendly web app where club volunteers upload content,
   build playlists, set timings and manage screens.
+- **Bingo** (`/admin/#/bingo`): manage confirmed public dates and call numbers 1–90. Open
+  `/bingo-screen/` on a club display to show the live board. The board checks the Pi for
+  changes every 1.5 seconds. Dashboard users can undo the last call or start a new game.
+  Download `events.json` after saving dates and publish it alongside the static `bingo/`
+  or `cpfa-bingo/` site; only events marked confirmed appear in that export. The Pi does
+  not publish to Cloudflare Pages automatically.
 - **Player** (`/player/?screen=<id>`): the full-screen page each TV shows. On a Pi it runs in a
   Chromium kiosk that starts on boot.
 
@@ -111,6 +117,8 @@ To back up, copy `DATA_DIR`.
 | `POST/PATCH/DELETE /api/assets[/:id]` | Notices, menus, fixtures, web pages, and media settings |
 | `POST/PUT/DELETE /api/playlists[/:id]` | Playlists with items and timings |
 | `PATCH/DELETE /api/screens/:id`, `POST /api/screens/:id/command` | Screen settings, identify and reload |
+| `GET/PUT /api/bingo[/events]`, `POST /api/bingo/game`, `GET /api/bingo/calendar-export` | Bingo calendar and caller controls (dashboard login required) |
+| `GET /api/bingo/game` | Current called numbers for the club screen (LAN read only) |
 | `PUT /api/settings/sports`, `POST /api/sports/refresh` | Sports feed settings and manual refresh |
 | `PUT /api/settings/widgets`, `GET /api/geocode?q=` | Weather location, Wikipedia on/off, place search |
 | `GET/PUT /api/portal`, `GET /api/portal/preview`, `GET /api/portal/guests.csv`, `DELETE /api/portal/guests` | Guest Wi-Fi settings, stats, splash preview, email export |

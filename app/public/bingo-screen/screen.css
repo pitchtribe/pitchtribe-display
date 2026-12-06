@@ -1,0 +1,13 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #081527; color: #fff; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100%, 1500px); margin: auto; padding: 2vh 3vw; }
+header { display: flex; justify-content: space-between; gap: 1rem; font-size: clamp(1.2rem, 2vw, 2.5rem); font-weight: 700; }
+#status { color: #65e8bb; font-size: 0.7em; }
+.current { text-align: center; margin: 1vh 0 2vh; }
+.current p { margin: 0; color: #9cb4d1; font-size: clamp(1rem, 2vw, 2rem); }
+.current strong { display: block; line-height: 1; font-size: clamp(5rem, 16vh, 11rem); color: #f9d55d; }
+.board { display: grid; grid-template-columns: repeat(10, 1fr); gap: min(0.6vw, 9px); }
+.board span { aspect-ratio: 1.6; display: grid; place-items: center; border-radius: 0.4rem; background: #18314f; color: #a9bfd6; font-size: clamp(1rem, 3.2vh, 2.5rem); font-weight: 800; }
+.board span.called { background: #2ce6a8; color: #062319; }
+#count { text-align: center; font-size: clamp(1rem, 2vw, 2rem); }

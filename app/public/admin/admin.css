@@ -114,6 +114,13 @@ main.page { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; margin-bottom: 20px; }
 .page-head h1 { font-size: 26px; font-weight: 800; }
 .page-head p { color: var(--muted); margin-top: 4px; }
+.bingo-actions { margin: 16px 0; }
+.bingo-current { margin: 14px 0; font-size: 1.4rem; font-weight: 700; }
+.bingo-numbers { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+.bingo-numbers button { min-width: 0; padding: 6px 0; border: 1px solid var(--line-hi); border-radius: 6px; background: var(--surface-2); color: var(--fg); font: inherit; cursor: pointer; }
+.bingo-numbers button.called { background: var(--accent); color: var(--accent-fg); cursor: default; }
+.bingo-calendar { margin-top: 28px; }
+.bingo-event { margin-bottom: 12px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* Controls ------------------------------------------------------------ */
