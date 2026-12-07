@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Short UART disclosure, invoked only after the setup controller's GPIO hold."""
+"""Short UART disclosure, invoked whenever the setup window opens."""
 import importlib.util
 import os
 from pathlib import Path
