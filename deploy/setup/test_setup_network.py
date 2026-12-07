@@ -13,6 +13,7 @@ import importlib.util
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 MODULE_PATH = Path(__file__).resolve().with_name('setup-network.py')
 
@@ -124,6 +125,31 @@ class StationReadyTest(unittest.TestCase):
 
     def test_ready_once_active_and_addressed(self):
         self.assertTrue(self._station_ready_with('uuid-1\n', '192.168.1.42/24'))
+
+
+class RunWindowStationGuardTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_module()
+
+    def test_skips_when_station_is_addressed(self):
+        """run_window returns without opening the setup AP when wlan0 already has an IP address."""
+        data = {'ssid': 'Setup-SSID', 'key': 'password12'}
+
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
+                return 'connected'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return '10.0.0.5/24\n'
+            raise AssertionError(f'unexpected nm call: {args}')
+
+        with patch.object(self.module, 'guest_enabled', return_value=False), \
+             patch.object(self.module.subprocess, 'run', return_value=MagicMock(returncode=1)), \
+             patch.object(self.module, 'nm', side_effect=nm_side), \
+             patch.object(self.module, 'file_atomic') as mock_file_atomic:
+            self.module.run_window(data)
+
+        mock_file_atomic.assert_not_called()
 
 
 if __name__ == '__main__':
