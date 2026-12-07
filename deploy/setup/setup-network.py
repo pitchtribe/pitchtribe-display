@@ -163,6 +163,11 @@ def run_window(data):
         return
     if 'unmanaged' in nm('-g', 'GENERAL.STATE', 'device', 'show', DEVICE).lower():
         return
+    try:
+        if nm('-g', 'IP4.ADDRESS', 'device', 'show', DEVICE).strip():
+            return
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        pass
     RUNTIME.mkdir(mode=0o700, exist_ok=True)
     previous_uuid = nm('-g', 'GENERAL.CON-UUID', 'device', 'show', DEVICE).strip()
     try:
