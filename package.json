@@ -27,6 +27,6 @@
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",
     "tailwindcss": "4.3.5",
-    "wrangler": "4.169.0"
+    "wrangler": "4.171.0"
   }
 }
