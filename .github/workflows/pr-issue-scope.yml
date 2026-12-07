@@ -1,0 +1,54 @@
+name: PR issue scope
+
+# Enforces CLAUDE.md's branch-per-issue rule in CI, not just at review time.
+# PR #77 accumulated six commits from five unrelated issues because each
+# commit landed on whatever branch the shared sandbox had checked out; that
+# PR grew unreviewable and unmergeable. A PR whose commit subjects name more
+# than one issue key is that failure mode recurring, so it fails the build.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  single-issue-key:
+    name: Commits reference a single issue
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Check commit subjects for a single issue key
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -uo pipefail
+
+          subjects="$(git log "${BASE_SHA}..HEAD" --format=%s)"
+          echo "Commits in this PR:"
+          printf '%s\n' "$subjects"
+          echo
+
+          # Commits with no key (chore/deps bumps, "Update README.md", ...) are
+          # exempt by construction: they simply don't match and add no key.
+          keys="$(printf '%s\n' "$subjects" | grep -ioE 'pit-[0-9]+' | tr '[:upper:]' '[:lower:]' | sort -u)"
+
+          count=0
+          if [[ -n "$keys" ]]; then
+            count="$(printf '%s\n' "$keys" | wc -l | tr -d ' ')"
+          fi
+
+          echo "Distinct issue keys referenced: ${count}"
+          [[ -n "$keys" ]] && printf '%s\n' "$keys"
+
+          if (( count > 1 )); then
+            joined="$(printf '%s' "$keys" | tr '\n' ' ')"
+            echo "::error::This PR's commits reference ${count} distinct issue keys (${joined})— per CLAUDE.md's branch-per-issue rule, a PR must cover exactly one issue. Split the extra issues' commits onto their own branches/PRs."
+            exit 1
+          fi
+
+          echo "OK — at most one issue key referenced across this PR's commits."
