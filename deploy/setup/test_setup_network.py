@@ -222,14 +222,16 @@ class OnlineTest(unittest.TestCase):
     def test_offline_card_exhausts_budget_and_returns_false(self):
         # The wait must stay bounded: a genuinely offline card has to reach the
         # setup window, not block on nmcli forever. NM lists lo among its
-        # devices, so the all-devices read must not count 127.0.0.1 as online.
+        # devices, and an eth0 cabled to a switch with no DHCP server may hold
+        # only an IPv4LL address, so the all-devices read must count neither
+        # 127.0.0.1 nor 169.254.x.y as online.
         def nm_side(*args, **kwargs):
             if args == ('-g', 'CONNECTIVITY', 'general'):
                 return 'none\n'
             if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
                 return ''
             if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
-                return '\n127.0.0.1/8\n\n'
+                return '169.254.12.34/16\n127.0.0.1/8\n\n'
             raise AssertionError(f'unexpected nm call: {args}')
 
         self.assertFalse(self._online_with(nm_side))

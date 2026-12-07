@@ -109,8 +109,12 @@ def online():
             # neither; a venue firewall is enough to report 'none' on an online
             # box. So also ask every NM device for an address, which catches
             # eth0 without depending on the check. Loopback is skipped because
-            # NM lists lo (127.0.0.1/8) among its devices.
-            if any(x.strip() and not x.strip().startswith('127.')
+            # NM lists lo (127.0.0.1/8) among its devices, and link-local
+            # because a device holding only an IPv4LL address is not online by
+            # any definition we care about and still needs the setup window:
+            # eth0 cabled to a switch with no DHCP server must not suppress the
+            # AP forever and leave the box with no radio path in.
+            if any(x.strip() and not x.strip().startswith(('127.', '169.254.'))
                    for x in nm('-g', 'IP4.ADDRESS', 'device', 'show').splitlines()):
                 return True
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
