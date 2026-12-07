@@ -465,7 +465,7 @@ if [[ "$IMAGE_BUILD" == 1 || -f /proc/device-tree/model ]]; then
   install -m 0644 "$SRC_DIR/deploy/setup/pitchtribe-wifi-privileged.service" /etc/systemd/system/
   install -m 0644 "$SRC_DIR/deploy/setup/pitchtribe-wifi-startup.service" /etc/systemd/system/
   install -m 0644 "$SRC_DIR/deploy/setup/pitchtribe-wifi-http-firewall.service" /etc/systemd/system/
-  if [[ -z "$SERVER" ]]; then
+  if [[ -z "$PITCHTRIBE_SERVER" ]]; then
     # Remote access. The unit goes on every card and is deliberately left
     # disabled: it has ConditionPathExists on a credential that only exists once
     # a club pastes a token into the commissioning page, so an unprovisioned
