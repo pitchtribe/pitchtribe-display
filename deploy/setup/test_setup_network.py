@@ -134,12 +134,21 @@ class RunWindowStationGuardTest(unittest.TestCase):
 
     DATA = {'ssid': 'Setup-SSID', 'key': 'password12'}
 
-    def _run_window_with(self, nm_side):
-        """Drive run_window() past the guest/hostapd/unmanaged checks with a fake nmcli."""
+    def _run_window_with(self, nm_side, wait=3):
+        """Drive run_window() past the guest/hostapd/unmanaged checks with a fake nmcli.
+
+        ONLINE_WAIT and the clock are faked here too: every case below returns
+        early, but a future case with a fully offline fake would otherwise spin
+        on nm_side for the whole real 45-second budget.
+        """
+        clock = [0.0]
+
         with patch.object(self.module, 'guest_enabled', return_value=False), \
              patch.object(self.module.subprocess, 'run', return_value=MagicMock(returncode=1)), \
              patch.object(self.module, 'nm', side_effect=nm_side), \
-             patch.object(self.module.time, 'sleep'), \
+             patch.object(self.module, 'ONLINE_WAIT', wait), \
+             patch.object(self.module.time, 'monotonic', lambda: clock[0]), \
+             patch.object(self.module.time, 'sleep', lambda seconds: clock.__setitem__(0, clock[0] + seconds)), \
              patch.object(self.module, 'file_atomic') as mock_file_atomic:
             self.module.run_window(self.DATA)
         return mock_file_atomic
@@ -172,6 +181,8 @@ class RunWindowStationGuardTest(unittest.TestCase):
             if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
                 polls.append(len(polls))
                 return '' if len(polls) < 4 else '10.0.0.5/24\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return '127.0.0.1/8\n\n'  # lo only: nothing else is addressed yet.
             raise AssertionError(f'unexpected nm call: {args}')
 
         self._run_window_with(nm_side).assert_not_called()
@@ -210,15 +221,35 @@ class OnlineTest(unittest.TestCase):
 
     def test_offline_card_exhausts_budget_and_returns_false(self):
         # The wait must stay bounded: a genuinely offline card has to reach the
-        # setup window, not block on nmcli forever.
+        # setup window, not block on nmcli forever. NM lists lo among its
+        # devices, so the all-devices read must not count 127.0.0.1 as online.
         def nm_side(*args, **kwargs):
             if args == ('-g', 'CONNECTIVITY', 'general'):
                 return 'none\n'
             if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
                 return ''
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return '\n127.0.0.1/8\n\n'
             raise AssertionError(f'unexpected nm call: {args}')
 
         self.assertFalse(self._online_with(nm_side))
+
+    def test_online_via_ethernet_without_connectivity_check(self):
+        # Regression: CONNECTIVITY only reports full/limited when NM's
+        # connectivity checking is enabled and its check URI is reachable, and
+        # this image configures neither. With the check reporting 'none' on an
+        # online box, a wlan0-only fallback left the Ethernet-commissioned Pi
+        # opening the setup AP on every boot forever.
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return ''
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return '192.168.1.42/24\n\n127.0.0.1/8\n'  # eth0, wlan0, lo
+            raise AssertionError(f'unexpected nm call: {args}')
+
+        self.assertTrue(self._online_with(nm_side))
 
     def test_limited_connectivity_counts_as_online(self):
         # NM reports 'limited' once a device holds an address and a default

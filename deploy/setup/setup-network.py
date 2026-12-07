@@ -104,6 +104,15 @@ def online():
                 return True
             if nm('-g', 'IP4.ADDRESS', 'device', 'show', DEVICE).strip():
                 return True
+            # CONNECTIVITY is only meaningful when NM's connectivity checking is
+            # enabled and its check URI is reachable, and this image configures
+            # neither; a venue firewall is enough to report 'none' on an online
+            # box. So also ask every NM device for an address, which catches
+            # eth0 without depending on the check. Loopback is skipped because
+            # NM lists lo (127.0.0.1/8) among its devices.
+            if any(x.strip() and not x.strip().startswith('127.')
+                   for x in nm('-g', 'IP4.ADDRESS', 'device', 'show').splitlines()):
+                return True
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
             pass  # No answer yet; NM may still be settling. Keep polling.
         if time.monotonic() >= deadline:
