@@ -1,7 +1,8 @@
 [Unit]
 Description=Offline Wi-Fi AP setup
 Requires=NetworkManager.service pitchtribe-setup-identity.service
-After=NetworkManager.service pitchtribe-setup-identity.service
+Wants=network-online.target
+After=NetworkManager.service pitchtribe-setup-identity.service network-online.target
 ConditionPathExists=/proc/device-tree/model
 
 [Service]
