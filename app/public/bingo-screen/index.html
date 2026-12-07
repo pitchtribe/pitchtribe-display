@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PitchTribe Bingo board</title>
+  <link rel="stylesheet" href="screen.css">
+</head>
+<body>
+  <main>
+    <header><span>PitchTribe Bingo</span><span id="status" role="status">Connecting…</span></header>
+    <section class="current" aria-live="polite"><p>Last called</p><strong id="current">–</strong></section>
+    <div id="board" class="board" aria-label="Bingo numbers 1 to 90"></div>
+    <p id="count">0 of 90 called</p>
+  </main>
+  <script src="screen.js"></script>
+</body>
+</html>

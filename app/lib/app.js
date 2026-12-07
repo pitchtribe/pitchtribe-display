@@ -15,6 +15,7 @@ const { mountBackupRoutes } = require('./backup-routes');
 const { mountRemoteAccessRoutes } = require('./remote-access-routes');
 const { mountPowerRoutes } = require('./power-routes');
 const { mountUserRoutes } = require('./user-routes');
+const { mountBingo } = require('./bingo');
 const um = require('./user-model');
 const setup = require('./setup');
 const { AuditLogger } = require('./audit-log');
@@ -269,7 +270,7 @@ function createApp(opts = {}) {
     if (user && !identity && !selfPassword) {
       const sensitive = /^\/(settings|tls|backup|remote-access|portal|setup)(\/|$)/.test(pathname);
       const mutation = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
-      const content = /^\/(assets|playlists|screens)(\/|$)/.test(pathname);
+      const content = /^\/(assets|playlists|screens|bingo)(\/|$)/.test(pathname);
       const capability = sensitive ? 'settings' : mutation ? (content ? 'content' : 'settings') : 'view';
       if (!um.can(user, capability)) return res.status(403).json({ error: 'Your role cannot perform this operation' });
     }
@@ -912,6 +913,7 @@ function createApp(opts = {}) {
   // ---------- Dashboard API ----------
   const api = express.Router();
   api.use(requireAuth);
+  mountBingo({ app, api, store });
 
   // Backups: USB stick (via the root helper) and download/restore a file.
   const backups = mountBackupRoutes({
@@ -1557,6 +1559,7 @@ function createApp(opts = {}) {
   );
   app.use('/shared', express.static(path.join(PUBLIC_DIR, 'shared'), { maxAge: 0 }));
   app.use('/player', express.static(path.join(PUBLIC_DIR, 'player'), { maxAge: 0 }));
+  app.use('/bingo-screen', express.static(path.join(PUBLIC_DIR, 'bingo-screen'), { maxAge: 0 }));
   app.use('/admin', express.static(path.join(PUBLIC_DIR, 'admin'), { maxAge: 0 }));
   app.use('/portal-assets', express.static(path.join(PUBLIC_DIR, 'portal'), { maxAge: 0 }));
   app.get('/favicon.svg', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'shared', 'favicon.svg')));
