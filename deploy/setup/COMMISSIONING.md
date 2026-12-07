@@ -204,28 +204,31 @@ still works. Check the kiosk starts if the local helper restarts during boot.
    confirm two separately flashed cards have different identities by comparing
    private digests, not by printing keys.
 2. Reboot. Confirm no setup radio or listener is active and no UART key appears.
-   The following button-hold and timed UART checks are N/A for the d79b615 gate.
-   Press for two seconds; confirm no UART output. Hold for three seconds;
-   confirm one owner-only UART disclosure, then no output after 20 seconds.
+   The button-hold and timed UART checks below are N/A for the d79b615 gate
+   (the GPIO button was removed in PIT-179; setup opens automatically on service
+   start). Legacy record only: press for two seconds; confirm no UART output.
+   Hold for three seconds; confirm one owner-only UART disclosure, then no
+   output after 20 seconds.
 3. Verify `dtoverlay -l` has no setup UART overlay by default. The timeout
    and service-stop overlay checks are N/A for the d79b615 gate. Legacy check:
    verify no overlay after timeout and after
    `systemctl stop pitchtribe-setup-network.service`. Confirm no key in
    `journalctl -u pitchtribe-setup-network.service`, HDMI, kiosk, or tty1/tty3.
-4. With guest Wi-Fi disabled, hold the button for three seconds. Join the unique
-   WPA2 setup AP from a phone and open `http://10.77.0.1:8088/`. Confirm a
-   fresh nonce form and nearby SSID choices. Submit a club SSID and password;
-   confirm `wlan0` gets a club DHCP address and both the AP and listener stop.
-   Confirm the new `.nmconnection` is root:root mode 0600. Repeat with a wrong
-   password; confirm the previous working profile remains and the button is
-   required for another attempt. Do not record either password.
-5. Hold the button and leave the form untouched for over five minutes. Confirm
-   AP, listener, nonce, and `/run/pitchtribe-setup/active` disappear. A browser
-   refresh must fail until a new physical hold. Stop and restart the service
-   during a window; confirm the same cleanup. Reboot without pressing the
-   button; confirm setup is still inactive.
+4. With guest Wi-Fi disabled, start the setup service. The setup window opens
+   automatically on service start. Join the unique WPA2 setup AP from a phone
+   and open `http://10.77.0.1:8088/`. Confirm a fresh nonce form and nearby
+   SSID choices. Submit a club SSID and password; confirm `wlan0` gets a club
+   DHCP address and both the AP and listener stop. Confirm the new
+   `.nmconnection` is root:root mode 0600. Repeat with a wrong password; confirm
+   the previous working profile remains and a service restart is required for
+   another attempt. Do not record either password.
+5. Open the setup window and leave the form untouched for over five minutes.
+   Confirm AP, listener, nonce, and `/run/pitchtribe-setup/active` disappear. A
+   browser refresh must fail until the service is restarted. Stop and restart
+   the service during a window; confirm the same cleanup. Reboot; confirm setup
+   is still inactive.
 6. Turn on Guest Wi-Fi while setup is active and confirm the portal apply refuses
-   the radio. With Guest Wi-Fi already active, hold the button and confirm no
+   the radio. With Guest Wi-Fi already active, start the setup service and confirm no
    setup AP starts. Switch Guest Wi-Fi off and confirm NetworkManager regains
    `wlan0`; then repeat setup. Check that the setup address never serves the
    guest portal or dashboard.
@@ -250,9 +253,10 @@ issue thread or a shared log.
    Expect `disabled`, `no credential`, and an explicit start that is an inert
    no-op — `inactive` with a condition-failed note, not a crash loop.
 
-2. Hold the button for three seconds to open the setup window, then enter the
-   token on the TV page's Remote access section. Outside a window the form
-   returns "Hold the setup button…" and nothing is written. Expect a plain
+2. Open the setup window (it starts automatically on service start), then enter
+   the token on the TV page's Remote access section. Outside an active window
+   the form returns a message indicating the setup window is inactive and
+   nothing is written. Expect a plain
    outcome within about half a minute once inside the window, then confirm:
 
    ```sh
