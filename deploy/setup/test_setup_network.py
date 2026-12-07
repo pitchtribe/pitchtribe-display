@@ -93,5 +93,38 @@ class KeyfileValidationTest(unittest.TestCase):
         self.module.keyfile('id', 'uuid', 'ssid', 'x' * 63, False)
 
 
+class StationReadyTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_module()
+
+    def _station_ready_with(self, active_output, addr_output):
+        responses = {('-g', 'UUID', 'connection', 'show', '--active'): active_output,
+                     ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE): addr_output}
+
+        def fake_nm(*args, timeout=25):
+            return responses[args]
+
+        original = self.module.nm
+        self.module.nm = fake_nm
+        try:
+            return self.module.station_ready('uuid-1')
+        finally:
+            self.module.nm = original
+
+    def test_not_ready_without_ip_address(self):
+        # Regression: nmcli still prints the IP4.ADDRESS field label with an
+        # empty value before DHCP completes, so checking for the label's
+        # presence (rather than its value) reported a station ready the
+        # instant it associated, before it had actually acquired an address.
+        self.assertFalse(self._station_ready_with('uuid-1\n', ''))
+
+    def test_not_ready_when_profile_inactive(self):
+        self.assertFalse(self._station_ready_with('uuid-2\n', '192.168.1.42/24'))
+
+    def test_ready_once_active_and_addressed(self):
+        self.assertTrue(self._station_ready_with('uuid-1\n', '192.168.1.42/24'))
+
+
 if __name__ == '__main__':
     unittest.main()

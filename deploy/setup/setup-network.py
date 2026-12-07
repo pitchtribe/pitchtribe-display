@@ -80,8 +80,9 @@ def keyfile(profile_id, profile_uuid, ssid, key, ap):
 
 def station_ready(profile_uuid):
     try:
-        out = nm('-f', 'GENERAL.CONNECTION,IP4.ADDRESS', 'device', 'show', DEVICE)
-        return profile_uuid in nm('-g', 'UUID', 'connection', 'show', '--active') and 'IP4.ADDRESS' in out
+        active = profile_uuid in nm('-g', 'UUID', 'connection', 'show', '--active')
+        addr = nm('-g', 'IP4.ADDRESS', 'device', 'show', DEVICE).strip()
+        return active and bool(addr)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         return False
 
