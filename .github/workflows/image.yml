@@ -53,16 +53,29 @@ concurrency:
 
 jobs:
   build:
-    name: Build image
+    name: Build ${{ matrix.variant }} image
     # Native arm64, so the Raspberry Pi OS chroot runs without emulation.
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
+    strategy:
+      matrix:
+        include:
+          - variant: standard
+            image_name: pitchtribe-rpi-arm64
+            pitchtribe_server: ""
+            pitchtribe_portal: "1"
+            imager_json: pitchtribe-imager.json
+          - variant: player
+            image_name: pitchtribe-rpi-player-arm64
+            pitchtribe_server: "http://pitchtribe.local"
+            pitchtribe_portal: "0"
+            imager_json: pitchtribe-player-imager.json
     permissions:
       contents: write     # only used on tags, to attach the image to the release
       id-token: write     # provenance attestation for the released image
       attestations: write
     env:
-      IMAGE_NAME: pitchtribe-rpi-arm64
+      IMAGE_NAME: ${{ matrix.image_name }}
       # The release this build is for, if any: a pushed tag, or the Release workflow's.
       RELEASE_TAG: ${{ inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
     steps:
@@ -80,10 +93,12 @@ jobs:
           BASE_URL: ${{ inputs.base_url }}
           # Faster compression for checks; full compression for releases.
           XZ_LEVEL: ${{ env.RELEASE_TAG != '' && '9' || '3' }}
+          PITCHTRIBE_SERVER: ${{ matrix.pitchtribe_server }}
+          PITCHTRIBE_PORTAL: ${{ matrix.pitchtribe_portal }}
         run: |
           [ -n "$BASE_URL" ] || unset BASE_URL
           [ -z "$RELEASE_TAG" ] || export IMAGE_VERSION="$RELEASE_TAG"
-          sudo --preserve-env=BASE_URL,XZ_LEVEL,IMAGE_NAME,IMAGE_VERSION image/build.sh out
+          sudo --preserve-env=BASE_URL,XZ_LEVEL,IMAGE_NAME,IMAGE_VERSION,PITCHTRIBE_SERVER,PITCHTRIBE_PORTAL image/build.sh out
           sudo chown -R "$(id -u):$(id -g)" out
           ls -l out
 
@@ -108,17 +123,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ env.RELEASE_TAG }}
+          IMAGER_JSON: ${{ matrix.imager_json }}
         run: |
           set -euo pipefail
           url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${IMAGE_NAME}.img.xz"
           # A Raspberry Pi Imager repository listing just this image. Imager can
           # load it (App options → Content repository) and then offers its usual
           # customisation — hostname, Wi-Fi, user and SSH — before writing.
-          python3 - "$url" <<'PY'
+          python3 - "$url" "$IMAGE_NAME" "$IMAGER_JSON" <<'PY'
           import json, sys
-          entry = json.load(open(f"out/pitchtribe-rpi-arm64.json"))
-          entry["url"] = sys.argv[1]
-          json.dump({"os_list": [entry]}, open("out/pitchtribe-imager.json", "w"), indent=2)
+          url, name, imager = sys.argv[1], sys.argv[2], sys.argv[3]
+          entry = json.load(open(f"out/{name}.json"))
+          entry["url"] = url
+          json.dump({"os_list": [entry]}, open(f"out/{imager}", "w"), indent=2)
           PY
           # Only a finished version is the website's download. A club-line tag and a
           # pre-release version (v0.5.0-pre.2) are both prereleases, so
@@ -130,7 +147,7 @@ jobs:
           if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then pre=''; else pre='--prerelease'; fi
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "PitchTribe $TAG" --generate-notes $pre
           gh release upload "$TAG" --clobber \
-            out/$IMAGE_NAME.img.xz out/$IMAGE_NAME.img.xz.sha256 out/pitchtribe-imager.json
+            out/$IMAGE_NAME.img.xz out/$IMAGE_NAME.img.xz.sha256 out/$IMAGER_JSON
 
       # The .sha256 beside the image detects corruption, not tampering: whoever
       # could replace the image could replace the checksum. This signs the image

@@ -13,6 +13,10 @@
 #                         the latest Raspberry Pi OS Lite (64-bit) release.
 #   IMAGE_NAME=<name>     output file name without extension (default pitchtribe-rpi-arm64)
 #   IMAGE_VERSION=<ver>   recorded in /etc/pitchtribe-release (default: git describe)
+#   PITCHTRIBE_SERVER=http://hub.local  build a player-only image: kiosk pointed
+#                         at this URL, no dashboard or cloudflared installed.
+#                         Default hostname becomes pitchtribe-player.
+#   PITCHTRIBE_PLAYER_HOSTNAME=<name>   override the player image hostname.
 #   PITCHTRIBE_PORTAL=0   leave the guest Wi-Fi portal out of the image. It is
 #                         installed by default because the dashboard offers Guest
 #                         Wi-Fi on every card, and it stays completely inert
@@ -46,6 +50,14 @@ NAME="${IMAGE_NAME:-pitchtribe-rpi-arm64}"
 VERSION="${IMAGE_VERSION:-$(git -C "$ROOT" describe --tags --always 2>/dev/null || echo dev)}"
 EXTRA_MB="${EXTRA_MB:-2560}"
 XZ_LEVEL="${XZ_LEVEL:-6}"
+PITCHTRIBE_SERVER="${PITCHTRIBE_SERVER:-}"
+# Player images default to a different hostname so the master and player Pi
+# can coexist on the same LAN without an mDNS collision.
+if [[ -n "$PITCHTRIBE_SERVER" ]]; then
+  IMG_HOSTNAME="${PITCHTRIBE_PLAYER_HOSTNAME:-pitchtribe-player}"
+else
+  IMG_HOSTNAME="${PITCHTRIBE_PLAYER_HOSTNAME:-pitchtribe}"
+fi
 
 WORK="$(mktemp -d)"
 MNT="$WORK/mnt"
@@ -121,15 +133,17 @@ chroot "$MNT" /usr/bin/env -i \
   PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG=C.UTF-8 \
   PITCHTRIBE_IMAGE_BUILD=1 PITCHTRIBE_PORTAL="${PITCHTRIBE_PORTAL:-1}" \
   PITCHTRIBE_NO_OS_UPGRADE="${PITCHTRIBE_NO_OS_UPGRADE:-0}" \
+  PITCHTRIBE_SERVER="${PITCHTRIBE_SERVER:-}" \
   bash /tmp/pitchtribe/deploy/install.sh
 
 # ------------------------------------------------------------- image defaults
 log "Applying image defaults"
-# Default hostname, so the dashboard is at http://pitchtribe.local and the screen
-# is called "pitchtribe". Raspberry Pi Imager's customisation replaces it.
-echo pitchtribe >"$MNT/etc/hostname"
-sed -i 's/^127\.0\.1\.1\s.*/127.0.1.1\tpitchtribe/' "$MNT/etc/hosts"
-grep -q '^127\.0\.1\.1' "$MNT/etc/hosts" || printf '127.0.1.1\tpitchtribe\n' >>"$MNT/etc/hosts"
+# Default hostname: pitchtribe for a full image, pitchtribe-player for a player
+# image, so both can coexist on the same LAN. Raspberry Pi Imager's
+# customisation replaces either one before the card is flashed.
+echo "$IMG_HOSTNAME" >"$MNT/etc/hostname"
+sed -i "s/^127\\.0\\.1\\.1[[:space:]].*/127.0.1.1\t${IMG_HOSTNAME}/" "$MNT/etc/hosts"
+grep -q '^127\.0\.1\.1' "$MNT/etc/hosts" || printf '127.0.1.1\t%s\n' "$IMG_HOSTNAME" >>"$MNT/etc/hosts"
 
 # Raspberry Pi OS Lite asks for a keyboard layout and a username on the first
 # console when the card was written without Imager customisation. On a screen
@@ -179,11 +193,15 @@ else
 fi
 
 # ------------------------------------------- support access (Cloudflare Tunnel)
-# cloudflared is on every card for the same reason Connect is: a club that later
-# wants its dashboard from outside the building should not need a shell on the
-# Pi. deploy/install.sh puts on the binary and Cloudflare's apt source and
-# nothing else — a tunnel exists only once somebody pastes a connector token
-# into the commissioning page, on the device.
+# cloudflared is on full (dashboard) images only. Player images are slaves to a
+# master Pi and have no commissioning page, so there is no tunnel to configure.
+# The checks below only apply when a full image was built.
+if [[ -z "$PITCHTRIBE_SERVER" ]]; then
+# cloudflared is on every full card for the same reason Connect is: a club that
+# later wants its dashboard from outside the building should not need a shell
+# on the Pi. deploy/install.sh puts on the binary and Cloudflare's apt source
+# and nothing else — a tunnel exists only once somebody pastes a connector
+# token into the commissioning page, on the device.
 #
 # So the clean state asserted here is stronger than Connect's. Connect ships
 # installed and signed out; cloudflared ships never configured. `cloudflared
@@ -285,6 +303,9 @@ $CFD_TOKENS"
 # Ownership (cloudflared:cloudflared 0600) is set at commissioning, not asserted here — file is absent in an unprovisioned image.
 log "cloudflared: binary and apt source only — no unit, no credentials, no tunnel until a club commissions one"
 log "pitchtribe-tunnel.service: installed, not enabled, no credential — the commissioning page has something to switch on"
+else
+  log "Player image ($PITCHTRIBE_SERVER): cloudflared and pitchtribe-tunnel.service not installed"
+fi  # end: [[ -z "$PITCHTRIBE_SERVER" ]] cloudflared block
 
 # ----------------------------------------------------------- boot hardening
 # A club screen has no keyboard and no serial cable plugged into it, so the
@@ -360,10 +381,19 @@ DL_SHA="$(awk '{print $1}' "$OUT/$NAME.img.xz.sha256")"
 # One entry of a Raspberry Pi Imager repository (os_list). The release workflow
 # fills in the download URL; Imager uses init_format to offer its customisation
 # (hostname, user, SSH, Wi-Fi) for this image.
+if [[ -n "$PITCHTRIBE_SERVER" ]]; then
+  IMG_JSON_NAME="PitchTribe Player ($VERSION)"
+  IMG_JSON_DESC="Player-only extra screen (no dashboard). Raspberry Pi OS Lite ($CODENAME, 64-bit) with PitchTribe kiosk: boots pointing at a PitchTribe hub at $PITCHTRIBE_SERVER. Default hostname: $IMG_HOSTNAME."
+  IMG_JSON_DEVICES='["pi-zero2-w-64bit", "pi4-64bit", "pi5-64bit"]'
+else
+  IMG_JSON_NAME="PitchTribe ($VERSION)"
+  IMG_JSON_DESC="Club digital signage. Raspberry Pi OS Lite ($CODENAME, 64-bit) with PitchTribe installed: boots straight to the screen, dashboard at http://pitchtribe.local"
+  IMG_JSON_DEVICES='["pi5-64bit", "pi4-64bit"]'
+fi
 cat >"$OUT/$NAME.json" <<EOF
 {
-  "name": "PitchTribe ($VERSION)",
-  "description": "Club digital signage. Raspberry Pi OS Lite ($CODENAME, 64-bit) with PitchTribe installed: boots straight to the screen, dashboard at http://pitchtribe.local",
+  "name": "$IMG_JSON_NAME",
+  "description": "$IMG_JSON_DESC",
   "url": "@URL@",
   "icon": "https://pitchtribe.media/assets/favicon.svg",
   "website": "https://pitchtribe.media",
@@ -373,7 +403,7 @@ cat >"$OUT/$NAME.json" <<EOF
   "image_download_size": $DL_SIZE,
   "image_download_sha256": "$DL_SHA",
   "init_format": "$INIT_FORMAT",
-  "devices": ["pi5-64bit", "pi4-64bit"]
+  "devices": $IMG_JSON_DEVICES
 }
 EOF
 

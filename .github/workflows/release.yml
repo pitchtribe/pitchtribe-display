@@ -142,7 +142,10 @@ jobs:
           # What the public pages point at: the asset docs/setup.html tells people
           # to click, and the Imager repository docs/troubleshooting.html publishes
           # as /releases/latest/download/pitchtribe-imager.json.
-          for want in pitchtribe-rpi-arm64.img.xz pitchtribe-imager.json; do
+          # pitchtribe-player-imager.json is the Imager repo entry for the
+          # player-only (Zero 2 W) image built alongside every release.
+          for want in pitchtribe-rpi-arm64.img.xz pitchtribe-imager.json \
+                      pitchtribe-rpi-player-arm64.img.xz pitchtribe-player-imager.json; do
             grep -qxF "$want" <<<"$uploaded" || missing+=("$want")
           done
           if (( ${#missing[@]} )); then
