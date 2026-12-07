@@ -150,6 +150,20 @@ jobs:
       - name: Inject shared stylesheet
         run: cp bingo-shared/site.css bingo/site.css
 
+      - name: Guard no relative .html hrefs (F5)
+        # Internal navigation must use absolute paths to avoid 308-redirect loops
+        # on Cloudflare Pages. This job has no path filter, so it always runs and
+        # actually guards bingo/ on every PR that touches it.
+        run: |
+          set -euo pipefail
+          bad=$(grep -rn 'href="[^"#]*\.html"' bingo/*.html || true)
+          if [ -n "$bad" ]; then
+            echo "::error::bingo/*.html has relative .html hrefs (F5 regression) -- use / and /calendar instead"
+            echo "$bad"
+            exit 1
+          fi
+          echo "F5 guard passed for bingo/"
+
       - name: Verify static files
         run: |
           set -o pipefail
@@ -223,6 +237,20 @@ jobs:
 
       - name: Inject shared stylesheet
         run: cp bingo-shared/site.css cpfa-bingo/site.css
+
+      - name: Guard no relative .html hrefs (F5)
+        # Internal navigation must use absolute paths to avoid 308-redirect loops
+        # on Cloudflare Pages. This job has no path filter, so it always runs and
+        # actually guards cpfa-bingo/ on every PR that touches it.
+        run: |
+          set -euo pipefail
+          bad=$(grep -rn 'href="[^"#]*\.html"' cpfa-bingo/*.html || true)
+          if [ -n "$bad" ]; then
+            echo "::error::cpfa-bingo/*.html has relative .html hrefs (F5 regression) -- use / and /calendar instead"
+            echo "$bad"
+            exit 1
+          fi
+          echo "F5 guard passed for cpfa-bingo/"
 
       - name: Verify static files
         run: |
