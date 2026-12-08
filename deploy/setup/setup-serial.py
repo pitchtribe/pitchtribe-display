@@ -45,8 +45,9 @@ def main():
                 attrs[2] = termios.CS8 | termios.CLOCAL | termios.CREAD
                 attrs[4] = attrs[5] = termios.B115200
                 termios.tcsetattr(fd, termios.TCSANOW, attrs)
-                # Only the UART receives the credential. No HDMI, journal,
-                # shell argument, guest portal, or dashboard output is used.
+                # UART is a second disclosure channel. The credential is also
+                # shown on HDMI via the kiosk loopback (see wifi-startup.py).
+                # It must not reach the journal, shell args, portal, or dashboard.
                 os.write(fd, ("PitchTribe owner setup\r\nSSID: " + data["ssid"] +
                               "\r\nKey: " + data["key"] + "\r\n").encode("ascii"))
                 termios.tcdrain(fd)

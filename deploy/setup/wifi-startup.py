@@ -4,14 +4,18 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import base64
 import json
 import os
+from pathlib import Path
 import re
 import socket
+import time
 import uuid
 
 DEVICE = 'wlan0'
 HOST = '127.0.0.1'
 PORT = 8090
 PRIVILEGED_SOCKET = '/run/pitchtribe-wifi-privileged.sock'
+DISCLOSURE = Path('/run/pitchtribe-setup/ap-disclosure.json')
+SETUP_URL = 'http://10.77.0.1:8088/'
 SCREEN_ID = re.sub(r'[^a-zA-Z0-9_-]', '-', os.uname().nodename)
 PLAYER = os.environ.get('PITCHTRIBE_URL', 'http://localhost/player/?screen=@HOSTNAME@').replace('@HOSTNAME@', SCREEN_ID)
 
@@ -108,6 +112,88 @@ def _origin_ok(headers):
     return None
 
 
+def _read_disclosure():
+    """Return dict with ssid/key/deadline if the setup AP window is active, else None."""
+    try:
+        d = json.loads(DISCLOSURE.read_text())
+        if not isinstance(d.get('ssid'), str) or not isinstance(d.get('key'), str):
+            return None
+        return d
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+_qr_cache = {}
+
+
+def _make_qr_svg(data):
+    """Return inline SVG string for a QR code, or empty string if unavailable."""
+    if data in _qr_cache:
+        return _qr_cache[data]
+    svg = ''
+    try:
+        import io
+        import qrcode  # python3-qrcode debian package
+        import qrcode.image.svg
+        img = qrcode.make(data, image_factory=qrcode.image.svg.SvgPathImage)
+        buf = io.BytesIO()
+        img.save(buf)
+        svg = buf.getvalue().decode('utf-8')
+    except Exception:
+        pass
+    _qr_cache[data] = svg
+    return svg
+
+
+def _wifi_qr_string(ssid, key):
+    def _esc(s):
+        return s.replace('\\', '\\\\').replace(';', '\\;').replace(',', '\\,').replace('"', '\\"')
+    return f'WIFI:T:WPA;S:{_esc(ssid)};P:{_esc(key)};;'
+
+
+AP_STYLE = '''<style>
+body{font:20px system-ui,sans-serif;max-width:62rem;margin:4vh auto;padding:0 1.5rem;color:#17202a;background:#fff}
+h1{font-size:1.6rem;margin-bottom:.3rem}
+.creds{background:#f4f7fa;border-radius:.6rem;padding:.8rem 1.2rem;margin:1rem 0}
+.creds dt{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:#4a5560;margin:.6rem 0 .1rem}
+.creds dd{font-size:1.5rem;font-weight:700;font-family:monospace;word-break:break-all;margin:0}
+.qrs{display:flex;gap:2.5rem;flex-wrap:wrap;margin:1.2rem 0;align-items:flex-start}
+.qr{text-align:center}
+.qr svg,.qr img{width:220px;height:220px;display:block}
+.qr p{font-size:.85rem;color:#4a5560;margin:.4rem 0 0}
+.hint{color:#4a5560;font-size:.9rem;margin-top:1.2rem}
+#countdown{font-size:.85rem;color:#4a5560;margin-top:.8rem}
+</style>'''
+
+AP_PAGE_TEMPLATE = (AP_STYLE + '''
+<h1>Connect your phone to the PitchTribe setup Wi-Fi</h1>
+<p>Scan the left QR code with your phone's camera, or enter the details below manually, then open the setup page.</p>
+<dl class="creds"><dt>Wi-Fi name (SSID)</dt><dd id="ssid">{ssid}</dd><dt>Password</dt><dd id="key">{key}</dd></dl>
+<div class="qrs">
+<div class="qr">{qr_wifi}<p>Scan to join setup Wi-Fi</p></div>
+<div class="qr">{qr_url}<p>Then open <strong>{url}</strong></p></div>
+</div>
+<p class="hint">After joining the setup Wi-Fi on your phone, open <strong>{url}</strong> to enter your venue Wi-Fi details.</p>
+<p id="countdown"></p>
+<script>
+(function(){{
+  function fmt(s){{return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}}
+  async function tick(){{
+    try{{
+      var r=await fetch('/ap-status',{{cache:'no-store'}});
+      var d=await r.json();
+      if(!d.active){{location.reload();return}}
+      var c=document.getElementById('countdown');
+      if(c)c.textContent='Setup window: '+fmt(d.seconds_remaining)+' remaining';
+    }}catch(e){{}}
+    setTimeout(tick,5000);
+  }}
+  tick();
+}})();
+</script>
+''')
+
+
 STYLE = '''<style>
 body{font:18px system-ui,sans-serif;max-width:38rem;margin:8vh auto;padding:0 1.2rem;color:#17202a}
 h1{font-size:1.8rem}label{display:block;margin:1.2rem 0 .4rem}select,input,button{font:inherit;padding:.7rem;width:100%;box-sizing:border-box}
@@ -191,6 +277,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == '/':
+            disc = _read_disclosure()
+            if disc is not None:
+                wifi_svg = _make_qr_svg(_wifi_qr_string(disc['ssid'], disc['key']))
+                url_svg = _make_qr_svg(SETUP_URL)
+                body = AP_PAGE_TEMPLATE.format(
+                    ssid=disc['ssid'], key=disc['key'],
+                    qr_wifi=wifi_svg or '<p>(QR unavailable — type credentials above)</p>',
+                    qr_url=url_svg or '', url=SETUP_URL)
+                return self.send(200, body, 'text/html; charset=utf-8')
             if wifi_connected():
                 self.send_response(303)
                 self.send_header('Location', PLAYER)
@@ -198,6 +293,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 return
             return self.send(200, PAGE, 'text/html; charset=utf-8')
+        if self.path == '/ap-status':
+            disc = _read_disclosure()
+            if disc is None:
+                return self.send(200, json.dumps({'active': False}))
+            return self.send(200, json.dumps({
+                'active': True,
+                'ssid': disc['ssid'],
+                'key': disc['key'],
+                'seconds_remaining': max(0, disc.get('deadline', 0) - int(time.time())),
+                'url': SETUP_URL,
+            }))
         if self.path == '/player':
             self.send_response(303)
             self.send_header('Location', PLAYER)
