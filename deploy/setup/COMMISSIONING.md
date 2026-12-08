@@ -14,18 +14,28 @@ not represent Pi 5 compatibility or runtime evidence. The approval is limited
 to the reviewed Pi 4 evidence and the waived Pi 5 gate. Keep any optional Pi 5
 compatibility results separate from the required Pi 4 evidence.
 
-## Wiring and owner retrieval
+## Credential disclosure channels
 
-- Fit a normally-open momentary switch between BCM GPIO17 (header pin 11) and
-  ground (header pin 6). The input uses its internal pull-up. Do not connect 5 V.
-- Attach a **3.3 V** USB UART receiver to GPIO14 TX (pin 8) and ground (pin 6).
-  Leave the adapter TX disconnected. Use 115200 8N1 and keep the serial receiver
-  in the owner's custody; the AP key appears only there. Do not point the
-  receiver at a public screen or capture its output in shared logs.
-- Hold the button continuously for at least three seconds. A 50 ms debounce
-  filters switch bounce. The setup SSID and key are transmitted over UART for
-  the local owner. The UART overlay is removed after 20 seconds, and serial
-  login remains masked. A short hold must produce no output.
+The setup AP SSID and WPA2 key are disclosed through two channels. At least one
+must be available; the AP comes up regardless of whether UART is attached.
+
+**On-screen (primary channel — PIT-389).** When the setup window opens, the TV
+shows the SSID, the 20-character base32 key, a scannable Wi-Fi join QR code,
+and the setup URL `http://10.77.0.1:8088/`. Served by `wifi-startup.py` on the
+loopback listener (firewall-restricted to the kiosk process only); never on a
+LAN-reachable socket, never in the journal. The page disappears when the window
+closes. Keep the TV in the owner's line of sight; do not screen-share or
+photograph the page.
+
+**UART (optional second channel).** A 3.3 V USB UART receiver on GPIO14 TX
+(pin 8) and ground (pin 6), 115200 8N1, receives the SSID and key in plain
+text during the window. The overlay is removed when the window closes. UART
+failure no longer blocks the AP; if the adapter is absent or the overlay fails,
+the AP still comes up and the on-screen channel delivers the credential. Keep
+the serial receiver in the owner's custody and do not capture its output in
+shared logs.
+
+(GPIO17 button: retired in PIT-179; setup opens automatically on service start.)
 - The first boot creates `/var/lib/pitchtribe-setup/identity.json` as root:root
   mode 0600 in a root-owned 0700 directory. The shared image has no key. An
   upgrade preserves it. After a deliberate local rotation, retrieve the new
@@ -203,25 +213,24 @@ still works. Check the kiosk starts if the local helper restarts during boot.
    getty is active. Check key file owner/mode with `stat -c '%U:%G %a'` and
    confirm two separately flashed cards have different identities by comparing
    private digests, not by printing keys.
-2. Reboot. Confirm no setup radio or listener is active and no UART key appears.
-   The button-hold and timed UART checks below are N/A for the d79b615 gate
-   (the GPIO button was removed in PIT-179; setup opens automatically on service
-   start). Legacy record only: press for two seconds; confirm no UART output.
-   Hold for three seconds; confirm one owner-only UART disclosure, then no
-   output after 20 seconds.
-3. Verify `dtoverlay -l` has no setup UART overlay by default. The timeout
-   and service-stop overlay checks are N/A for the d79b615 gate. Legacy check:
-   verify no overlay after timeout and after
-   `systemctl stop pitchtribe-setup-network.service`. Confirm no key in
-   `journalctl -u pitchtribe-setup-network.service`, HDMI, kiosk, or tty1/tty3.
-4. With guest Wi-Fi disabled, start the setup service. The setup window opens
-   automatically on service start. Join the unique WPA2 setup AP from a phone
-   and open `http://10.77.0.1:8088/`. Confirm a fresh nonce form and nearby
-   SSID choices. Submit a club SSID and password; confirm `wlan0` gets a club
-   DHCP address and both the AP and listener stop. Confirm the new
-   `.nmconnection` is root:root mode 0600. Repeat with a wrong password; confirm
-   the previous working profile remains and a service restart is required for
-   another attempt. Do not record either password.
+2. Reboot with **no UART adapter attached**. Confirm no setup radio or listener
+   is active before the service starts. The on-screen and UART checks below are
+   for the PIT-389 gate. Legacy record only (GPIO button, retired PIT-179): N/A.
+3. Verify `dtoverlay -l` has no setup UART overlay at idle. After the window
+   closes (timeout or successful connection), verify the overlay is removed.
+   Confirm no key in `journalctl -u pitchtribe-setup-network.service`,
+   tty1/tty3, or any world-readable file. The key must appear only on HDMI (via
+   kiosk loopback, nftables-restricted) and optionally on UART if attached.
+4. With guest Wi-Fi disabled and **no UART adapter**, start the setup service.
+   The setup window opens automatically. Confirm the TV shows the SSID, key,
+   Wi-Fi join QR, and setup URL `http://10.77.0.1:8088/`. Scan the Wi-Fi QR
+   with a phone; confirm the phone joins the AP. Open `http://10.77.0.1:8088/`
+   on the phone; confirm a fresh nonce form and nearby SSID choices. Submit a
+   club SSID and password; confirm `wlan0` gets a club DHCP address and both
+   the AP and TV credential page disappear. Confirm the new `.nmconnection` is
+   root:root mode 0600. Repeat with a wrong password; confirm the previous
+   working profile remains and a service restart is required. Do not record
+   either password.
 5. Open the setup window and leave the form untouched for over five minutes.
    Confirm AP, listener, nonce, and `/run/pitchtribe-setup/active` disappear. A
    browser refresh must fail until the service is restarted. Stop and restart

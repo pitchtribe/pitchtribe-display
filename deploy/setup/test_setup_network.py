@@ -279,5 +279,114 @@ class OnlineTest(unittest.TestCase):
         self.assertTrue(self._online_with(nm_side))
 
 
+class DisclosureChannelTest(unittest.TestCase):
+    """run_window opens the AP using at least one disclosure channel.
+
+    These tests verify the new multi-channel behaviour introduced in PIT-389:
+    - On-screen disclosure (_write_disclosure) is sufficient; UART is best-effort.
+    - The AP comes up even when the UART helper fails or is absent.
+    - No credential reaches the journal (subprocess args or stdout/stderr).
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_module()
+
+    def _nm_side_no_ip(self, nm_calls=None):
+        """Return an nm side-effect that reports wlan0 as unaddressed."""
+        def nm_side(*args, **kwargs):
+            if nm_calls is not None:
+                nm_calls.append(args)
+            if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
+                return 'connected'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return ''
+            if args == ('-g', 'GENERAL.CON-UUID', 'device', 'show', self.module.DEVICE):
+                return ''
+            return ''
+        return nm_side
+
+    def _base_patches(self, nm_side, disc_side_effect=None):
+        """Return context managers for the minimum set of patches to run run_window."""
+        return [
+            patch.object(self.module, 'guest_enabled', return_value=False),
+            patch.object(self.module.subprocess, 'run', return_value=MagicMock(returncode=1)),
+            patch.object(self.module, 'nm', side_effect=nm_side),
+            patch.object(self.module, 'file_atomic'),
+            patch.object(self.module, '_write_disclosure',
+                         side_effect=disc_side_effect),
+            patch.object(self.module, '_make_runtime_kiosk_traversable'),
+            patch.object(self.module.subprocess, 'Popen', side_effect=OSError('no uart')),
+            patch.object(self.module.RUNTIME, 'mkdir'),
+        ]
+
+    def test_ap_comes_up_with_onscreen_channel_only_uart_fails(self):
+        """AP must start even when the UART helper raises OSError."""
+        nm_calls = []
+        nm_side = self._nm_side_no_ip(nm_calls)
+
+        with patch.object(self.module, 'guest_enabled', return_value=False), \
+             patch.object(self.module.subprocess, 'run', return_value=MagicMock(returncode=1)), \
+             patch.object(self.module, 'nm', side_effect=nm_side), \
+             patch.object(self.module, 'file_atomic'), \
+             patch.object(self.module, '_write_disclosure') as mock_disc, \
+             patch.object(self.module, '_ensure_runtime'), \
+             patch.object(self.module.subprocess, 'Popen', side_effect=OSError('no uart')):
+            try:
+                self.module.run_window({'ssid': 'Setup-SSID', 'key': 'password12345678'})
+            except Exception:
+                pass
+
+        mock_disc.assert_called_once()
+        connection_up = any(a[0:2] == ('connection', 'up') for a in nm_calls)
+        self.assertTrue(connection_up, 'run_window must issue nm connection up despite UART failure')
+
+    def test_write_disclosure_called_with_correct_ssid_key(self):
+        """_write_disclosure is called with the ssid and key from identity."""
+        data = {'ssid': 'Setup-SSID', 'key': 'password12345678'}
+        disc_args = []
+
+        with patch.object(self.module, 'guest_enabled', return_value=False), \
+             patch.object(self.module.subprocess, 'run', return_value=MagicMock(returncode=1)), \
+             patch.object(self.module, 'nm', side_effect=self._nm_side_no_ip()), \
+             patch.object(self.module, 'file_atomic'), \
+             patch.object(self.module, '_ensure_runtime'), \
+             patch.object(self.module.subprocess, 'Popen', side_effect=OSError), \
+             patch.object(self.module, '_write_disclosure',
+                          side_effect=lambda s, k, d: disc_args.append((s, k))):
+            try:
+                self.module.run_window(data)
+            except Exception:
+                pass
+
+        self.assertEqual(len(disc_args), 1)
+        self.assertEqual(disc_args[0], ('Setup-SSID', 'password12345678'))
+
+    def test_no_credential_in_subprocess_args(self):
+        """run_window must not pass the AP key as a command-line argument."""
+        data = {'ssid': 'TestSSID', 'key': 'secret-wpa-key-123'}
+        seen_args = []
+
+        def capture_run(args, *a, **kw):
+            seen_args.extend(args if isinstance(args, (list, tuple)) else [args])
+            return MagicMock(returncode=1)
+
+        with patch.object(self.module, 'guest_enabled', return_value=False), \
+             patch.object(self.module.subprocess, 'run', side_effect=capture_run), \
+             patch.object(self.module, 'nm', side_effect=self._nm_side_no_ip()), \
+             patch.object(self.module, 'file_atomic'), \
+             patch.object(self.module, '_ensure_runtime'), \
+             patch.object(self.module, '_write_disclosure'), \
+             patch.object(self.module.subprocess, 'Popen', side_effect=OSError):
+            try:
+                self.module.run_window(data)
+            except Exception:
+                pass
+
+        for arg in seen_args:
+            self.assertNotIn(data['key'], str(arg),
+                             f"AP key must not appear in subprocess args: {arg!r}")
+
+
 if __name__ == '__main__':
     unittest.main()

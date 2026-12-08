@@ -20,6 +20,7 @@ import uuid
 
 RUNTIME = Path('/run/pitchtribe-setup')
 ACTIVE = RUNTIME / 'active'
+DISCLOSURE = RUNTIME / 'ap-disclosure.json'
 LOCK = Path('/run/pitchtribe-radio.lock')
 NM_DIR = Path('/etc/NetworkManager/system-connections')
 GUEST = Path('/var/lib/pitchtribe/portal-network.json')
@@ -78,6 +79,44 @@ def keyfile(profile_id, profile_uuid, ssid, key, ap):
              f'psk={key}', '', '[ipv4]', 'method=shared' if ap else 'method=auto',
              f'address1={ADDR}/24' if ap else '', '', '[ipv6]', 'method=disabled' if ap else 'method=auto', '']
     return '\n'.join(lines) + '\n'
+
+
+def _ensure_runtime():
+    """Create RUNTIME dir and make it traversable by the kiosk group."""
+    RUNTIME.mkdir(mode=0o700, exist_ok=True)
+    _make_runtime_kiosk_traversable()
+
+
+def _make_runtime_kiosk_traversable():
+    """Allow the pitchtribe-wifi group (kiosk user) to traverse RUNTIME."""
+    try:
+        import grp
+        gid = grp.getgrnam('pitchtribe-wifi').gr_gid
+        os.lchown(RUNTIME, 0, gid)
+        os.chmod(RUNTIME, 0o710)
+    except (KeyError, OSError):
+        pass  # Group absent in dev/CI; UART-only still works, on-screen unavailable
+
+
+def _write_disclosure(ssid, key, deadline):
+    """Write group-readable credential file for the on-screen disclosure channel."""
+    try:
+        import grp
+        gid = grp.getgrnam('pitchtribe-wifi').gr_gid
+    except (ImportError, KeyError):
+        return  # Group absent in dev/CI; on-screen channel unavailable
+    content = json.dumps({'ssid': ssid, 'key': key, 'deadline': deadline}, separators=(',', ':'))
+    tmp = DISCLOSURE.with_name('.' + DISCLOSURE.name + '-' + uuid.uuid4().hex)
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o640)
+    try:
+        os.fchown(fd, 0, gid)
+        with os.fdopen(fd, 'w', encoding='utf-8') as out:
+            out.write(content)
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(tmp, DISCLOSURE)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def station_ready(profile_uuid):
@@ -202,7 +241,7 @@ def run_window(data):
         return
     if online():
         return
-    RUNTIME.mkdir(mode=0o700, exist_ok=True)
+    _ensure_runtime()
     previous_uuid = nm('-g', 'GENERAL.CON-UUID', 'device', 'show', DEVICE).strip()
     try:
         scan = nm('-t', '-f', 'SSID', 'device', 'wifi', 'list', 'ifname', DEVICE, timeout=12)
@@ -219,24 +258,32 @@ def run_window(data):
     connected = False
     file_atomic(ap_file, keyfile('PitchTribe Temporary Setup', ap_uuid, data['ssid'], data['key'], True))
     file_atomic(ACTIVE, 'active\n')
+    _write_disclosure(data['ssid'], data['key'], int(time.time()) + WINDOW)
     server = None
     serial = None
     try:
-        ready_r, ready_w = os.pipe2(os.O_CLOEXEC)
-        try:
-            serial = subprocess.Popen(('/usr/local/lib/pitchtribe/setup-serial.py',),
-                                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                      stderr=subprocess.DEVNULL, pass_fds=(ready_w,),
-                                      env={**os.environ, 'PITCHTRIBE_READY_FD': str(ready_w)})
-        finally:
-            os.close(ready_w)
-        try:
-            if not select.select((ready_r,), (), (), 5)[0] or os.read(ready_r, 1) != b'1':
-                raise RuntimeError('owner UART unavailable')
-        finally:
-            os.close(ready_r)
         nm('connection', 'load', str(ap_file))
         nm('connection', 'up', 'uuid', ap_uuid, 'ifname', DEVICE, timeout=35)
+        # Start UART disclosure as best-effort second channel; AP comes up regardless
+        ready_r = -1
+        try:
+            ready_r, ready_w = os.pipe2(os.O_CLOEXEC)
+            try:
+                serial = subprocess.Popen(('/usr/local/lib/pitchtribe/setup-serial.py',),
+                                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                          stderr=subprocess.DEVNULL, pass_fds=(ready_w,),
+                                          env={**os.environ, 'PITCHTRIBE_READY_FD': str(ready_w)})
+            finally:
+                os.close(ready_w)
+            select.select((ready_r,), (), (), 5)
+        except OSError:
+            pass
+        finally:
+            if ready_r >= 0:
+                try:
+                    os.close(ready_r)
+                except OSError:
+                    pass
         server = Server(controller)
         while time.monotonic() < controller.deadline and controller.pending is None:
             server.handle_request()
@@ -269,6 +316,7 @@ def run_window(data):
         subprocess.run(('nmcli', 'connection', 'delete', 'uuid', ap_uuid), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         ap_file.unlink(missing_ok=True)
         ACTIVE.unlink(missing_ok=True)
+        DISCLOSURE.unlink(missing_ok=True)
         if serial and serial.poll() is None:
             serial.terminate()
             try:
@@ -316,6 +364,7 @@ def cleanup_stale():
             subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         (RUNTIME / 'setup.nmconnection').unlink(missing_ok=True)
         ACTIVE.unlink(missing_ok=True)
+        DISCLOSURE.unlink(missing_ok=True)
 
 
 if __name__ == '__main__':

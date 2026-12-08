@@ -452,7 +452,7 @@ if [[ "$IMAGE_BUILD" == 1 || -f /proc/device-tree/model ]]; then
   log "Installing physical-button offline Wi-Fi setup"
   WIFI_SETUP=1
   getent group pitchtribe-wifi >/dev/null || groupadd --system pitchtribe-wifi
-  apt-get install -y -q python3-gpiozero python3-lgpio nftables
+  apt-get install -y -q python3-gpiozero python3-lgpio python3-qrcode nftables
   install -d -o root -g root -m 0755 /usr/local/lib/pitchtribe
   install -m 0755 "$SRC_DIR/deploy/setup/setup-identity.py" /usr/local/lib/pitchtribe/
   install -m 0755 "$SRC_DIR/deploy/setup/setup-serial.py" /usr/local/lib/pitchtribe/
