@@ -89,14 +89,30 @@ def station_ready(profile_uuid):
         return False
 
 
+def _routable(line):
+    """Return True only for a valid, globally-routable IP address string.
+
+    Any output shape we do not recognise (placeholder '--', header, device
+    name, IPv6 address in a future nmcli build) must return False so that
+    online() degrades to 'offline → open the AP' rather than 'online → stay
+    dark'. Fail closed: an unexpected line is never evidence of connectivity.
+    """
+    try:
+        addr = ipaddress.ip_interface(line.strip()).ip
+    except ValueError:
+        return False
+    return not (addr.is_loopback or addr.is_link_local or addr.is_unspecified)
+
+
 def online():
     # True when the device is already on a network and the setup AP must not
     # open. 'limited' counts as online because NM only reports it once a device
     # holds an address and a default route (just no internet reachability), and
     # a box already on a club LAN must not steal its own radio for setup. The
     # CONNECTIVITY signal also covers a Pi commissioned over Ethernet, which
-    # never has a wlan0 address. The wait is bounded so a genuinely offline
-    # card still reaches the setup window, just ONLINE_WAIT seconds later.
+    # never has a wlan0 address. The wait is bounded: worst case is roughly
+    # ONLINE_WAIT plus one more poll cycle (three nm() calls at timeout=25
+    # each), so about 120 s total before the setup AP opens on an offline card.
     deadline = time.monotonic() + ONLINE_WAIT
     while True:
         try:
@@ -108,14 +124,10 @@ def online():
             # enabled and its check URI is reachable, and this image configures
             # neither; a venue firewall is enough to report 'none' on an online
             # box. So also ask every NM device for an address, which catches
-            # eth0 without depending on the check. Loopback is skipped because
-            # NM lists lo (127.0.0.1/8) among its devices, and link-local
-            # because a device holding only an IPv4LL address is not online by
-            # any definition we care about and still needs the setup window:
-            # eth0 cabled to a switch with no DHCP server must not suppress the
-            # AP forever and leave the box with no radio path in.
-            if any(x.strip() and not x.strip().startswith(('127.', '169.254.'))
-                   for x in nm('-g', 'IP4.ADDRESS', 'device', 'show').splitlines()):
+            # eth0 without depending on the check. Use _routable() to parse each
+            # line so an unexpected output shape (placeholder '--', header, IPv6
+            # line) fails closed: unrecognised → not online → AP opens.
+            if any(_routable(x) for x in nm('-g', 'IP4.ADDRESS', 'device', 'show').splitlines()):
                 return True
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
             pass  # No answer yet; NM may still be settling. Keep polling.

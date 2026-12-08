@@ -278,6 +278,63 @@ class OnlineTest(unittest.TestCase):
 
         self.assertTrue(self._online_with(nm_side))
 
+    def test_nmcli_placeholder_dash_dash_does_not_count_as_online(self):
+        # nmcli outputs '--' when a device has no address. An unrecognised
+        # output shape must fail closed: not online -> AP opens.
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return ''
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return '--\n--\n\n'
+            raise AssertionError(f'unexpected nm call: {args}')
+
+        self.assertFalse(self._online_with(nm_side))
+
+    def test_non_address_string_does_not_count_as_online(self):
+        # A header line or device name in nmcli output must not be treated as
+        # an address. Fail closed: unrecognised output -> not online -> AP opens.
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return ''
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return 'wlan0\neth0\nIP4.ADDRESS[1]\n\n'
+            raise AssertionError(f'unexpected nm call: {args}')
+
+        self.assertFalse(self._online_with(nm_side))
+
+    def test_global_address_on_non_wlan0_device_counts_as_online(self):
+        # Regression guard: a valid routable address on eth0 (or any device)
+        # must still be detected as online. This exercises the Ethernet fix
+        # from the all-devices query path.
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return ''
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return '10.0.1.100/24\n127.0.0.1/8\n\n'  # eth0, lo
+            raise AssertionError(f'unexpected nm call: {args}')
+
+        self.assertTrue(self._online_with(nm_side))
+
+    def test_ipv6_loopback_and_link_local_do_not_count_as_online(self):
+        # IPv6 loopback (::1) and link-local (fe80::) addresses must not be
+        # treated as evidence of connectivity.
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return ''
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return '::1/128\nfe80::1/64\n169.254.1.2/16\n\n'
+            raise AssertionError(f'unexpected nm call: {args}')
+
+        self.assertFalse(self._online_with(nm_side))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -215,7 +215,13 @@ still works. Check the kiosk starts if the local helper restarts during boot.
    `systemctl stop pitchtribe-setup-network.service`. Confirm no key in
    `journalctl -u pitchtribe-setup-network.service`, HDMI, kiosk, or tty1/tty3.
 4. With guest Wi-Fi disabled, start the setup service. The setup window opens
-   automatically on service start. Join the unique WPA2 setup AP from a phone
+   automatically on service start. **On a first boot (no saved profile),
+   `pitchtribe-setup-network.service` waits for `network-online.target` before
+   it starts, which adds roughly 30 s before the setup SSID appears; then
+   `online()` polls for up to a further 45 s before opening the AP — so the
+   SSID can take up to ~75 s to become visible. Between consecutive 300 s
+   windows it disappears for ~48 s. This is expected; wait the full 75 s before
+   concluding the card is broken.** Join the unique WPA2 setup AP from a phone
    and open `http://10.77.0.1:8088/`. Confirm a fresh nonce form and nearby
    SSID choices. Submit a club SSID and password; confirm `wlan0` gets a club
    DHCP address and both the AP and listener stop. Confirm the new
