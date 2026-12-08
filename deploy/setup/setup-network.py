@@ -249,9 +249,21 @@ def run_window(data):
         return
     if 'unmanaged' in nm('-g', 'GENERAL.STATE', 'device', 'show', DEVICE).lower():
         return
-    if online():
-        return
+    # Ensure the radio is on so the online() check reflects Wi-Fi state and
+    # the scan below sees results. Best-effort: a hardware block fails closed
+    # and surfaces through the connection-up failure that follows.
+    try:
+        nm('radio', 'wifi', 'on')
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        pass
     _ensure_runtime()
+    # Write ACTIVE before online() so wifi-privileged.py can preempt this
+    # service via systemctl stop during the connectivity wait, not only after
+    # the AP is up.
+    file_atomic(ACTIVE, 'active\n')
+    if online():
+        ACTIVE.unlink(missing_ok=True)
+        return
     previous_uuid = nm('-g', 'GENERAL.CON-UUID', 'device', 'show', DEVICE).strip()
     try:
         scan = nm('-t', '-f', 'SSID', 'device', 'wifi', 'list', 'ifname', DEVICE, timeout=12)
@@ -267,7 +279,6 @@ def run_window(data):
     controller.nearby = nearby
     connected = False
     file_atomic(ap_file, keyfile('PitchTribe Temporary Setup', ap_uuid, data['ssid'], data['key'], True))
-    file_atomic(ACTIVE, 'active\n')
     _write_disclosure(data['ssid'], data['key'], int(time.time()) + WINDOW)
     server = None
     serial = None

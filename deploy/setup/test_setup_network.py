@@ -149,6 +149,7 @@ class RunWindowStationGuardTest(unittest.TestCase):
              patch.object(self.module, 'ONLINE_WAIT', wait), \
              patch.object(self.module.time, 'monotonic', lambda: clock[0]), \
              patch.object(self.module.time, 'sleep', lambda seconds: clock.__setitem__(0, clock[0] + seconds)), \
+             patch.object(self.module, '_ensure_runtime'), \
              patch.object(self.module, 'file_atomic') as mock_file_atomic:
             self.module.run_window(self.DATA)
         return mock_file_atomic
@@ -156,6 +157,8 @@ class RunWindowStationGuardTest(unittest.TestCase):
     def test_skips_when_station_is_addressed(self):
         """run_window returns without opening the setup AP when wlan0 already has an IP address."""
         def nm_side(*args, **kwargs):
+            if args == ('radio', 'wifi', 'on'):
+                return ''
             if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
                 return 'connected'
             if args == ('-g', 'CONNECTIVITY', 'general'):
@@ -164,7 +167,10 @@ class RunWindowStationGuardTest(unittest.TestCase):
                 return '10.0.0.5/24\n'
             raise AssertionError(f'unexpected nm call: {args}')
 
-        self._run_window_with(nm_side).assert_not_called()
+        # ACTIVE sentinel is written before the online() check, AP profile is not.
+        mock = self._run_window_with(nm_side)
+        self.assertEqual(mock.call_count, 1,
+                         'Only the ACTIVE sentinel should be written when already online')
 
     def test_skips_when_lease_arrives_late(self):
         # Regression: the guard read IP4.ADDRESS exactly once, so on a card with
@@ -174,6 +180,8 @@ class RunWindowStationGuardTest(unittest.TestCase):
         polls = []
 
         def nm_side(*args, **kwargs):
+            if args == ('radio', 'wifi', 'on'):
+                return ''
             if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
                 return 'connected'
             if args == ('-g', 'CONNECTIVITY', 'general'):
@@ -185,7 +193,10 @@ class RunWindowStationGuardTest(unittest.TestCase):
                 return '127.0.0.1/8\n\n'  # lo only: nothing else is addressed yet.
             raise AssertionError(f'unexpected nm call: {args}')
 
-        self._run_window_with(nm_side).assert_not_called()
+        # ACTIVE sentinel is written before the online() check, AP profile is not.
+        mock = self._run_window_with(nm_side)
+        self.assertEqual(mock.call_count, 1,
+                         'Only the ACTIVE sentinel should be written when already online')
         self.assertGreater(len(polls), 1)
 
     def test_skips_when_online_over_ethernet(self):
@@ -193,6 +204,8 @@ class RunWindowStationGuardTest(unittest.TestCase):
         # wlan0-only guard opened the setup AP on every boot forever even though
         # the device was already on the LAN.
         def nm_side(*args, **kwargs):
+            if args == ('radio', 'wifi', 'on'):
+                return ''
             if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
                 return 'disconnected'
             if args == ('-g', 'CONNECTIVITY', 'general'):
@@ -201,7 +214,56 @@ class RunWindowStationGuardTest(unittest.TestCase):
                 return ''
             raise AssertionError(f'unexpected nm call: {args}')
 
-        self._run_window_with(nm_side).assert_not_called()
+        # ACTIVE sentinel is written before the online() check, AP profile is not.
+        mock = self._run_window_with(nm_side)
+        self.assertEqual(mock.call_count, 1,
+                         'Only the ACTIVE sentinel should be written when already online')
+
+
+class ActiveSentinelTimingTest(unittest.TestCase):
+    """ACTIVE must be written before online() returns so that wifi-privileged.py
+    can preempt this service during the connectivity wait (not only after the AP
+    is up). Regression test for PIT-396."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_module()
+
+    DATA = {'ssid': 'Setup-SSID', 'key': 'password12'}
+
+    def test_active_written_before_online_check_completes(self):
+        """file_atomic(ACTIVE, ...) is called before online() returns True."""
+        active_written_at = []
+        online_returned_at = []
+        order = []
+
+        original_file_atomic = self.module.file_atomic
+        active_path = self.module.ACTIVE
+
+        def tracking_file_atomic(path, content):
+            if path == active_path:
+                order.append('active_write')
+            return MagicMock()
+
+        def tracking_online():
+            order.append('online_returned')
+            return True
+
+        clock = [0.0]
+        with patch.object(self.module, 'guest_enabled', return_value=False), \
+             patch.object(self.module.subprocess, 'run', return_value=MagicMock(returncode=1)), \
+             patch.object(self.module, 'nm', return_value=''), \
+             patch.object(self.module, '_ensure_runtime'), \
+             patch.object(self.module, 'online', side_effect=tracking_online), \
+             patch.object(self.module, 'file_atomic', side_effect=tracking_file_atomic):
+            self.module.run_window(self.DATA)
+
+        self.assertIn('active_write', order, 'ACTIVE must be written')
+        self.assertIn('online_returned', order, 'online() must be called')
+        active_idx = order.index('active_write')
+        online_idx = order.index('online_returned')
+        self.assertLess(active_idx, online_idx,
+                        'ACTIVE must be written before online() returns')
 
 
 class OnlineTest(unittest.TestCase):

@@ -55,11 +55,58 @@ class ConnectPreemptionTest(unittest.TestCase):
 
         with patch.object(module, 'RADIO_LOCK', radio_lock), \
              patch.object(module, 'SETUP_ACTIVE', setup_active), \
-             patch.object(module.fcntl, 'flock', side_effect=flock_raises_nb):
+             patch.object(module.fcntl, 'flock', side_effect=flock_raises_nb), \
+             patch.object(module.subprocess, 'run', return_value=MagicMock(returncode=1)):
             result = module.dispatch(self.VALID_REQUEST)
 
         self.assertEqual(result.get('status'), 409)
         self.assertIn('busy', result.get('error', '').lower())
+
+    def test_stops_service_during_online_wait(self):
+        """Lock held by setup-network during the online() wait (before ACTIVE is written)
+        → service is stopped and lock acquired, not 'radio busy'."""
+        module = self.module
+        radio_lock, _ = self._make_lock_context()
+        flock_calls = []
+        systemctl_calls = []
+        setup_active = MagicMock()
+        setup_active.exists.return_value = False  # ACTIVE not written yet
+
+        def fake_flock(fd, op):
+            flock_calls.append(op)
+            if op == fcntl.LOCK_EX | fcntl.LOCK_NB:
+                raise BlockingIOError()
+            # Blocking LOCK_EX succeeds
+
+        def fake_systemctl(*args, **kwargs):
+            systemctl_calls.append(list(args))
+            return MagicMock(returncode=0)
+
+        def fake_subprocess_run(args, **kwargs):
+            if 'is-active' in args:
+                return MagicMock(returncode=0)  # setup-network IS running
+            return MagicMock(returncode=1)      # hostapd inactive
+
+        with patch.object(module, 'RADIO_LOCK', radio_lock), \
+             patch.object(module, 'SETUP_ACTIVE', setup_active), \
+             patch.object(module.fcntl, 'flock', side_effect=fake_flock), \
+             patch.object(module, 'systemctl', side_effect=fake_systemctl), \
+             patch.object(module.subprocess, 'run', side_effect=fake_subprocess_run), \
+             patch.object(module, 'guest_enabled', return_value=False), \
+             patch.object(module.os, 'open', side_effect=PermissionError()):
+            result = module.dispatch(self.VALID_REQUEST)
+
+        self.assertTrue(
+            any('stop' in call_args and 'pitchtribe-setup-network.service' in call_args
+                for call_args in systemctl_calls),
+            f'Expected stop of pitchtribe-setup-network.service, got: {systemctl_calls}')
+        self.assertGreaterEqual(len(flock_calls), 2,
+                                'Must attempt non-blocking then blocking acquire')
+        nb_idx = next(i for i, op in enumerate(flock_calls)
+                      if op == fcntl.LOCK_EX | fcntl.LOCK_NB)
+        ex_idx = next(i for i, op in enumerate(flock_calls) if op == fcntl.LOCK_EX)
+        self.assertLess(nb_idx, ex_idx,
+                        'Non-blocking attempt must precede blocking acquire')
 
     def test_returns_busy_when_stop_times_out(self):
         """systemctl stop times out → 'radio busy' (not a hang)."""
