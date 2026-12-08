@@ -63,6 +63,9 @@ class KeyfileValidationTest(unittest.TestCase):
         self.assertIn('mode=ap', text)
         self.assertIn('autoconnect=false', text)
         self.assertIn('address1=10.77.0.1/24', text)
+        self.assertIn('channel=6', text, 'AP profile must pin channel=6 for RPi5 firmware')
+        self.assertNotIn('channel=', self.module.keyfile('id', 'uuid-3', 'Club', 'longenoughpass', False),
+                         'Station profile must not carry channel= key')
 
     def test_ssid_too_long_rejected(self):
         with self.assertRaises(ValueError):
@@ -264,6 +267,49 @@ class ActiveSentinelTimingTest(unittest.TestCase):
         online_idx = order.index('online_returned')
         self.assertLess(active_idx, online_idx,
                         'ACTIVE must be written before online() returns')
+
+
+class Rpi5RegDomainTest(unittest.TestCase):
+    """run_window() must call 'iw reg set GB' before AP mode so brcmfmac firmware accepts it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_module()
+
+    DATA = {'ssid': 'Setup-SSID', 'key': 'password12'}
+
+    def test_iw_reg_set_called_on_ap_path(self):
+        """subprocess.run(('iw', 'reg', 'set', WIFI_COUNTRY)) must be called during run_window()."""
+        run_calls = []
+
+        def fake_run(args, *a, **kw):
+            run_calls.append(tuple(args) if isinstance(args, (list, tuple)) else (args,))
+            return MagicMock(returncode=1)
+
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
+                return 'disconnected'
+            return ''
+
+        clock = [0.0]
+        with patch.object(self.module, 'guest_enabled', return_value=False), \
+             patch.object(self.module.subprocess, 'run', side_effect=fake_run), \
+             patch.object(self.module, 'nm', side_effect=nm_side), \
+             patch.object(self.module, 'ONLINE_WAIT', 0), \
+             patch.object(self.module.time, 'monotonic', lambda: clock[0]), \
+             patch.object(self.module.time, 'sleep', lambda _s: None), \
+             patch.object(self.module, '_ensure_runtime'), \
+             patch.object(self.module, 'file_atomic'), \
+             patch.object(self.module, '_write_disclosure'), \
+             patch.object(self.module.subprocess, 'Popen', side_effect=OSError):
+            try:
+                self.module.run_window(self.DATA)
+            except Exception:
+                pass
+
+        expected = ('iw', 'reg', 'set', self.module.WIFI_COUNTRY)
+        self.assertIn(expected, run_calls,
+                      f"'iw reg set {self.module.WIFI_COUNTRY}' must be called; got: {run_calls!r}")
 
 
 class OnlineTest(unittest.TestCase):

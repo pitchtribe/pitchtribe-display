@@ -28,6 +28,9 @@ ADDR = '10.77.0.1'
 DEVICE = 'wlan0'
 WINDOW = 300
 ONLINE_WAIT = 45  # Seconds to wait for a lease before opening the setup AP.
+# brcmfmac on RPi5 (and newer kernels) refuses AP mode without a country code.
+# Must match PORTAL_COUNTRY in portal-apply.sh.
+WIFI_COUNTRY = 'GB'
 ONLINE_STATES = ('full', 'limited')
 
 
@@ -75,7 +78,7 @@ def keyfile(profile_id, profile_uuid, ssid, key, ap):
              'autoconnect=false' if ap else 'autoconnect=true',
              '' if ap else 'autoconnect-priority=100', '',
              '[wifi]', f'ssid={ssid}', f'mode={"ap" if ap else "infrastructure"}',
-             'band=bg' if ap else '', '', '[wifi-security]', 'key-mgmt=wpa-psk',
+             'band=bg' if ap else '', 'channel=6' if ap else '', '', '[wifi-security]', 'key-mgmt=wpa-psk',
              f'psk={key}', '', '[ipv4]', 'method=shared' if ap else 'method=auto',
              f'address1={ADDR}/24' if ap else '', '', '[ipv6]', 'method=disabled' if ap else 'method=auto', '']
     return '\n'.join(lines) + '\n'
@@ -256,6 +259,13 @@ def run_window(data):
         nm('radio', 'wifi', 'on')
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         pass
+    # Set the regulatory domain so brcmfmac firmware accepts AP mode on RPi5.
+    # Best-effort: a hard block or missing 'iw' still surfaces through connection-up.
+    try:
+        subprocess.run(('iw', 'reg', 'set', WIFI_COUNTRY), check=False,
+                       capture_output=True, timeout=5)
+    except (FileNotFoundError, OSError, subprocess.TimeoutExpired):
+        pass
     _ensure_runtime()
     # Write ACTIVE before online() so wifi-privileged.py can preempt this
     # service via systemctl stop during the connectivity wait, not only after
@@ -284,7 +294,15 @@ def run_window(data):
     serial = None
     try:
         nm('connection', 'load', str(ap_file))
-        nm('connection', 'up', 'uuid', ap_uuid, 'ifname', DEVICE, timeout=35)
+        try:
+            nm('connection', 'up', 'uuid', ap_uuid, 'ifname', DEVICE, timeout=35)
+        except subprocess.CalledProcessError as e:
+            print(f'setup-network: AP activate failed ({WIFI_COUNTRY}): {e.stderr.strip()!r}',
+                  file=sys.stderr)
+            raise
+        except subprocess.TimeoutExpired:
+            print('setup-network: AP activate timed out after 35 s', file=sys.stderr)
+            raise
         # Start UART disclosure as best-effort second channel; AP comes up regardless
         ready_r = -1
         try:
