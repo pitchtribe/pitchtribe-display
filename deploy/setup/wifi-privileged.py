@@ -303,7 +303,15 @@ def dispatch(request):
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
-                return {'error': 'The Wi-Fi radio is busy. Try again shortly.', 'status': 409}
+                if not SETUP_ACTIVE.exists():
+                    return {'error': 'The Wi-Fi radio is busy. Try again shortly.', 'status': 409}
+                # Physical presence beats the unattended AP window; stop it and
+                # wait for cleanup_stale() to release the lock.
+                try:
+                    systemctl('stop', 'pitchtribe-setup-network.service', timeout=30)
+                    fcntl.flock(lock, fcntl.LOCK_EX)
+                except subprocess.TimeoutExpired:
+                    return {'error': 'The Wi-Fi radio is busy. Try again shortly.', 'status': 409}
             if guest_enabled() or SETUP_ACTIVE.exists() or subprocess.run(
                     ('systemctl', 'is-active', '--quiet', 'hostapd.service')).returncode == 0:
                 return {'error': 'Wi-Fi setup is unavailable while Guest Wi-Fi or setup mode is active.', 'status': 409}
