@@ -256,11 +256,26 @@ def run_window(data):
     # Set the regulatory domain BEFORE turning the radio on.  On RPi5 the
     # brcmfmac firmware reads the kernel country code at the moment the driver
     # initialises (nmcli radio wifi on); a later iw reg set has no effect on
-    # the already-running firmware.  Best-effort: missing iw still surfaces
-    # through the connection-up failure below.
+    # the already-running firmware.  The more reliable fix is to set
+    # cfg80211.ieee80211_regdom=GB in the kernel cmdline (install.sh) so the
+    # domain is GB before brcmfmac loads at boot.  This call is belt-and-
+    # suspenders and also surfaces any unexpected failure in the journal.
     try:
-        subprocess.run(('iw', 'reg', 'set', WIFI_COUNTRY), check=False,
-                       capture_output=True, timeout=5)
+        reg_result = subprocess.run(('iw', 'reg', 'set', WIFI_COUNTRY), check=False,
+                                    capture_output=True, text=True, timeout=5)
+        if reg_result.returncode != 0:
+            print(f'setup-network: iw reg set {WIFI_COUNTRY} returned {reg_result.returncode}: '
+                  f'{reg_result.stderr.strip()!r}', file=sys.stderr)
+    except FileNotFoundError:
+        print('setup-network: iw not found — country must be set via cmdline', file=sys.stderr)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f'setup-network: iw reg set {WIFI_COUNTRY} error: {e}', file=sys.stderr)
+    # Log actual regulatory domain so bench failures are diagnosable from journal.
+    try:
+        reg_get = subprocess.run(('iw', 'reg', 'get'), capture_output=True, text=True, timeout=5)
+        country_line = next((ln.strip() for ln in reg_get.stdout.splitlines()
+                             if ln.strip().lower().startswith('country')), 'unknown')
+        print(f'setup-network: regulatory domain: {country_line!r}', file=sys.stderr)
     except (FileNotFoundError, OSError, subprocess.TimeoutExpired):
         pass
     # Ensure the radio is on so the online() check reflects Wi-Fi state and
