@@ -78,7 +78,8 @@ def keyfile(profile_id, profile_uuid, ssid, key, ap):
              'autoconnect=false' if ap else 'autoconnect=true',
              '' if ap else 'autoconnect-priority=100', '',
              '[wifi]', f'ssid={ssid}', f'mode={"ap" if ap else "infrastructure"}',
-             'band=bg' if ap else '', 'channel=6' if ap else '', '', '[wifi-security]', 'key-mgmt=wpa-psk',
+             'band=bg' if ap else '', 'channel=6' if ap else '',
+             f'country-code={WIFI_COUNTRY}' if ap else '', '', '[wifi-security]', 'key-mgmt=wpa-psk',
              f'psk={key}', '', '[ipv4]', 'method=shared' if ap else 'method=auto',
              f'address1={ADDR}/24' if ap else '', '', '[ipv6]', 'method=disabled' if ap else 'method=auto', '']
     return '\n'.join(lines) + '\n'
@@ -252,19 +253,21 @@ def run_window(data):
         return
     if 'unmanaged' in nm('-g', 'GENERAL.STATE', 'device', 'show', DEVICE).lower():
         return
-    # Ensure the radio is on so the online() check reflects Wi-Fi state and
-    # the scan below sees results. Best-effort: a hardware block fails closed
-    # and surfaces through the connection-up failure that follows.
-    try:
-        nm('radio', 'wifi', 'on')
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-        pass
-    # Set the regulatory domain so brcmfmac firmware accepts AP mode on RPi5.
-    # Best-effort: a hard block or missing 'iw' still surfaces through connection-up.
+    # Set the regulatory domain BEFORE turning the radio on.  On RPi5 the
+    # brcmfmac firmware reads the kernel country code at the moment the driver
+    # initialises (nmcli radio wifi on); a later iw reg set has no effect on
+    # the already-running firmware.  Best-effort: missing iw still surfaces
+    # through the connection-up failure below.
     try:
         subprocess.run(('iw', 'reg', 'set', WIFI_COUNTRY), check=False,
                        capture_output=True, timeout=5)
     except (FileNotFoundError, OSError, subprocess.TimeoutExpired):
+        pass
+    # Ensure the radio is on so the online() check reflects Wi-Fi state and
+    # the scan below sees results.  Best-effort: hardware block fails closed.
+    try:
+        nm('radio', 'wifi', 'on')
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         pass
     _ensure_runtime()
     # Write ACTIVE before online() so wifi-privileged.py can preempt this

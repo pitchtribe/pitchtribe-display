@@ -64,8 +64,12 @@ class KeyfileValidationTest(unittest.TestCase):
         self.assertIn('autoconnect=false', text)
         self.assertIn('address1=10.77.0.1/24', text)
         self.assertIn('channel=6', text, 'AP profile must pin channel=6 for RPi5 firmware')
-        self.assertNotIn('channel=', self.module.keyfile('id', 'uuid-3', 'Club', 'longenoughpass', False),
-                         'Station profile must not carry channel= key')
+        country = self.module.WIFI_COUNTRY
+        self.assertIn(f'country-code={country}', text,
+                      'AP profile must set country-code for NM to enforce GB reg domain')
+        station = self.module.keyfile('id', 'uuid-3', 'Club', 'longenoughpass', False)
+        self.assertNotIn('channel=', station, 'Station profile must not carry channel= key')
+        self.assertNotIn('country-code=', station, 'Station profile must not carry country-code=')
 
     def test_ssid_too_long_rejected(self):
         with self.assertRaises(ValueError):
@@ -270,7 +274,12 @@ class ActiveSentinelTimingTest(unittest.TestCase):
 
 
 class Rpi5RegDomainTest(unittest.TestCase):
-    """run_window() must call 'iw reg set GB' before AP mode so brcmfmac firmware accepts it."""
+    """run_window() must call 'iw reg set GB' BEFORE radio-on so brcmfmac firmware accepts AP mode.
+
+    On RPi5 the firmware reads the kernel country code at driver initialisation
+    time (nmcli radio wifi on).  Calling iw reg set after radio-on has no
+    effect on the already-running firmware.
+    """
 
     @classmethod
     def setUpClass(cls):
@@ -278,25 +287,26 @@ class Rpi5RegDomainTest(unittest.TestCase):
 
     DATA = {'ssid': 'Setup-SSID', 'key': 'password12'}
 
-    def test_iw_reg_set_called_on_ap_path(self):
-        """subprocess.run(('iw', 'reg', 'set', WIFI_COUNTRY)) must be called during run_window()."""
-        run_calls = []
+    def _run_capture(self):
+        """Run run_window() and return (subprocess_run_calls, nm_calls) order list."""
+        call_order = []
 
         def fake_run(args, *a, **kw):
-            run_calls.append(tuple(args) if isinstance(args, (list, tuple)) else (args,))
+            t = tuple(args) if isinstance(args, (list, tuple)) else (args,)
+            call_order.append(('run', t))
             return MagicMock(returncode=1)
 
         def nm_side(*args, **kwargs):
+            call_order.append(('nm', args))
             if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
                 return 'disconnected'
             return ''
 
-        clock = [0.0]
         with patch.object(self.module, 'guest_enabled', return_value=False), \
              patch.object(self.module.subprocess, 'run', side_effect=fake_run), \
              patch.object(self.module, 'nm', side_effect=nm_side), \
              patch.object(self.module, 'ONLINE_WAIT', 0), \
-             patch.object(self.module.time, 'monotonic', lambda: clock[0]), \
+             patch.object(self.module.time, 'monotonic', lambda: 0.0), \
              patch.object(self.module.time, 'sleep', lambda _s: None), \
              patch.object(self.module, '_ensure_runtime'), \
              patch.object(self.module, 'file_atomic'), \
@@ -306,10 +316,27 @@ class Rpi5RegDomainTest(unittest.TestCase):
                 self.module.run_window(self.DATA)
             except Exception:
                 pass
+        return call_order
 
+    def test_iw_reg_set_called_on_ap_path(self):
+        """subprocess.run(('iw', 'reg', 'set', WIFI_COUNTRY)) must be called during run_window()."""
+        call_order = self._run_capture()
+        run_calls = [t for kind, t in call_order if kind == 'run']
         expected = ('iw', 'reg', 'set', self.module.WIFI_COUNTRY)
         self.assertIn(expected, run_calls,
                       f"'iw reg set {self.module.WIFI_COUNTRY}' must be called; got: {run_calls!r}")
+
+    def test_iw_reg_set_before_radio_on(self):
+        """iw reg set must precede nmcli radio wifi on so brcmfmac firmware sees GB at init."""
+        call_order = self._run_capture()
+        reg_idx = next((i for i, (kind, t) in enumerate(call_order)
+                        if kind == 'run' and t[:3] == ('iw', 'reg', 'set')), None)
+        radio_idx = next((i for i, (kind, t) in enumerate(call_order)
+                          if kind == 'nm' and t == ('radio', 'wifi', 'on')), None)
+        self.assertIsNotNone(reg_idx, 'iw reg set must be called')
+        self.assertIsNotNone(radio_idx, 'nmcli radio wifi on must be called')
+        self.assertLess(reg_idx, radio_idx,
+                        'iw reg set GB must be called BEFORE nmcli radio wifi on')
 
 
 class OnlineTest(unittest.TestCase):
