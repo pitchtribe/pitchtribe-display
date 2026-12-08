@@ -278,6 +278,50 @@ class OnlineTest(unittest.TestCase):
 
         self.assertTrue(self._online_with(nm_side))
 
+    def test_nmcli_placeholder_does_not_count_as_online(self):
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return ''
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return '--\n--\n'
+            raise AssertionError(f'unexpected nm call: {args}')
+        self.assertFalse(self._online_with(nm_side))
+
+    def test_nmcli_non_address_line_does_not_count_as_online(self):
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return ''
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return 'wlan0\neth0\n'
+            raise AssertionError(f'unexpected nm call: {args}')
+        self.assertFalse(self._online_with(nm_side))
+
+    def test_ipv6_loopback_and_link_local_do_not_count_as_online(self):
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return ''
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return '::1/128\nfe80::1/64\n127.0.0.1/8\n169.254.1.2/16\n'
+            raise AssertionError(f'unexpected nm call: {args}')
+        self.assertFalse(self._online_with(nm_side))
+
+    def test_global_ipv6_address_counts_as_online(self):
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return ''
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return '2001:db8::1/64\n'
+            raise AssertionError(f'unexpected nm call: {args}')
+        self.assertTrue(self._online_with(nm_side))
+
 
 class DisclosureChannelTest(unittest.TestCase):
     """run_window opens the AP using at least one disclosure channel.

@@ -128,6 +128,14 @@ def station_ready(profile_uuid):
         return False
 
 
+def _addressed(line):
+    try:
+        addr = ipaddress.ip_interface(line.strip()).ip
+    except ValueError:
+        return False
+    return not (addr.is_loopback or addr.is_link_local or addr.is_unspecified)
+
+
 def online():
     # True when the device is already on a network and the setup AP must not
     # open. 'limited' counts as online because NM only reports it once a device
@@ -135,7 +143,9 @@ def online():
     # a box already on a club LAN must not steal its own radio for setup. The
     # CONNECTIVITY signal also covers a Pi commissioned over Ethernet, which
     # never has a wlan0 address. The wait is bounded so a genuinely offline
-    # card still reaches the setup window, just ONLINE_WAIT seconds later.
+    # card still reaches the setup window roughly ONLINE_WAIT seconds later
+    # (worst case: ONLINE_WAIT plus up to 3 nmcli calls at timeout=25 each,
+    # so ~120 s total).
     deadline = time.monotonic() + ONLINE_WAIT
     while True:
         try:
@@ -153,7 +163,7 @@ def online():
             # any definition we care about and still needs the setup window:
             # eth0 cabled to a switch with no DHCP server must not suppress the
             # AP forever and leave the box with no radio path in.
-            if any(x.strip() and not x.strip().startswith(('127.', '169.254.'))
+            if any(_addressed(x)
                    for x in nm('-g', 'IP4.ADDRESS', 'device', 'show').splitlines()):
                 return True
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
