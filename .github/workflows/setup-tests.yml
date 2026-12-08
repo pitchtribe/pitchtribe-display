@@ -1,0 +1,25 @@
+name: Setup-AP unit tests
+
+# Runs the deploy/setup Python test suite on every PR. These tests mock nmcli
+# and require no hardware — they are fast and dependency-free.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ['deploy/setup/**', '.github/workflows/setup-tests.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-setup-ap:
+    name: Test setup-AP scripts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Run deploy/setup unit tests
+        run: python3 -m unittest discover -s deploy/setup -p 'test_*.py' -v

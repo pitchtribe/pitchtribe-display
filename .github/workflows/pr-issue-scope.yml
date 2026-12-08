@@ -34,8 +34,9 @@ jobs:
           echo
 
           # Commits with no key (chore/deps bumps, "Update README.md", ...) are
-          # exempt by construction: they simply don't match and add no key.
-          keys="$(printf '%s\n' "$subjects" | grep -ioE 'pit-[0-9]+' | tr '[:upper:]' '[:lower:]' | sort -u)"
+          # exempt: grep exits 1 on no match, so || true keeps the pipeline
+          # from killing the script under set -e / pipefail.
+          keys="$(printf '%s\n' "$subjects" | grep -ioE 'pit-[0-9]+' | tr '[:upper:]' '[:lower:]' | sort -u || true)"
 
           count=0
           if [[ -n "$keys" ]]; then
