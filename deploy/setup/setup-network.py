@@ -26,6 +26,8 @@ GUEST = Path('/var/lib/pitchtribe/portal-network.json')
 ADDR = '10.77.0.1'
 DEVICE = 'wlan0'
 WINDOW = 300
+ONLINE_WAIT = 45  # Seconds to wait for a lease before opening the setup AP.
+ONLINE_STATES = ('full', 'limited')
 
 
 def nm(*args, timeout=25):
@@ -85,6 +87,41 @@ def station_ready(profile_uuid):
         return active and bool(addr)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         return False
+
+
+def online():
+    # True when the device is already on a network and the setup AP must not
+    # open. 'limited' counts as online because NM only reports it once a device
+    # holds an address and a default route (just no internet reachability), and
+    # a box already on a club LAN must not steal its own radio for setup. The
+    # CONNECTIVITY signal also covers a Pi commissioned over Ethernet, which
+    # never has a wlan0 address. The wait is bounded so a genuinely offline
+    # card still reaches the setup window, just ONLINE_WAIT seconds later.
+    deadline = time.monotonic() + ONLINE_WAIT
+    while True:
+        try:
+            if nm('-g', 'CONNECTIVITY', 'general').strip().lower() in ONLINE_STATES:
+                return True
+            if nm('-g', 'IP4.ADDRESS', 'device', 'show', DEVICE).strip():
+                return True
+            # CONNECTIVITY is only meaningful when NM's connectivity checking is
+            # enabled and its check URI is reachable, and this image configures
+            # neither; a venue firewall is enough to report 'none' on an online
+            # box. So also ask every NM device for an address, which catches
+            # eth0 without depending on the check. Loopback is skipped because
+            # NM lists lo (127.0.0.1/8) among its devices, and link-local
+            # because a device holding only an IPv4LL address is not online by
+            # any definition we care about and still needs the setup window:
+            # eth0 cabled to a switch with no DHCP server must not suppress the
+            # AP forever and leave the box with no radio path in.
+            if any(x.strip() and not x.strip().startswith(('127.', '169.254.'))
+                   for x in nm('-g', 'IP4.ADDRESS', 'device', 'show').splitlines()):
+                return True
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            pass  # No answer yet; NM may still be settling. Keep polling.
+        if time.monotonic() >= deadline:
+            return False
+        time.sleep(1)
 
 
 class Server(HTTPServer):
@@ -163,11 +200,8 @@ def run_window(data):
         return
     if 'unmanaged' in nm('-g', 'GENERAL.STATE', 'device', 'show', DEVICE).lower():
         return
-    try:
-        if nm('-g', 'IP4.ADDRESS', 'device', 'show', DEVICE).strip():
-            return
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-        pass
+    if online():
+        return
     RUNTIME.mkdir(mode=0o700, exist_ok=True)
     previous_uuid = nm('-g', 'GENERAL.CON-UUID', 'device', 'show', DEVICE).strip()
     try:

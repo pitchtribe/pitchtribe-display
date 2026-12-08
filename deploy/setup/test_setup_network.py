@@ -132,24 +132,151 @@ class RunWindowStationGuardTest(unittest.TestCase):
     def setUpClass(cls):
         cls.module = load_module()
 
-    def test_skips_when_station_is_addressed(self):
-        """run_window returns without opening the setup AP when wlan0 already has an IP address."""
-        data = {'ssid': 'Setup-SSID', 'key': 'password12'}
+    DATA = {'ssid': 'Setup-SSID', 'key': 'password12'}
 
-        def nm_side(*args, **kwargs):
-            if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
-                return 'connected'
-            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
-                return '10.0.0.5/24\n'
-            raise AssertionError(f'unexpected nm call: {args}')
+    def _run_window_with(self, nm_side, wait=3):
+        """Drive run_window() past the guest/hostapd/unmanaged checks with a fake nmcli.
+
+        ONLINE_WAIT and the clock are faked here too: every case below returns
+        early, but a future case with a fully offline fake would otherwise spin
+        on nm_side for the whole real 45-second budget.
+        """
+        clock = [0.0]
 
         with patch.object(self.module, 'guest_enabled', return_value=False), \
              patch.object(self.module.subprocess, 'run', return_value=MagicMock(returncode=1)), \
              patch.object(self.module, 'nm', side_effect=nm_side), \
+             patch.object(self.module, 'ONLINE_WAIT', wait), \
+             patch.object(self.module.time, 'monotonic', lambda: clock[0]), \
+             patch.object(self.module.time, 'sleep', lambda seconds: clock.__setitem__(0, clock[0] + seconds)), \
              patch.object(self.module, 'file_atomic') as mock_file_atomic:
-            self.module.run_window(data)
+            self.module.run_window(self.DATA)
+        return mock_file_atomic
 
-        mock_file_atomic.assert_not_called()
+    def test_skips_when_station_is_addressed(self):
+        """run_window returns without opening the setup AP when wlan0 already has an IP address."""
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
+                return 'connected'
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return '10.0.0.5/24\n'
+            raise AssertionError(f'unexpected nm call: {args}')
+
+        self._run_window_with(nm_side).assert_not_called()
+
+    def test_skips_when_lease_arrives_late(self):
+        # Regression: the guard read IP4.ADDRESS exactly once, so on a card with
+        # Wi-Fi pre-seeded by Raspberry Pi Imager it saw an empty address before
+        # DHCP landed and then opened the AP on the same radio, dropping the
+        # association it was about to complete.
+        polls = []
+
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
+                return 'connected'
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                polls.append(len(polls))
+                return '' if len(polls) < 4 else '10.0.0.5/24\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return '127.0.0.1/8\n\n'  # lo only: nothing else is addressed yet.
+            raise AssertionError(f'unexpected nm call: {args}')
+
+        self._run_window_with(nm_side).assert_not_called()
+        self.assertGreater(len(polls), 1)
+
+    def test_skips_when_online_over_ethernet(self):
+        # Regression: a Pi commissioned over Ethernet has no wlan0 address, so a
+        # wlan0-only guard opened the setup AP on every boot forever even though
+        # the device was already on the LAN.
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
+                return 'disconnected'
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'full\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return ''
+            raise AssertionError(f'unexpected nm call: {args}')
+
+        self._run_window_with(nm_side).assert_not_called()
+
+
+class OnlineTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_module()
+
+    def _online_with(self, nm_side, wait=3):
+        """Run online() on a virtual clock, so the bounded wait costs no real time."""
+        clock = [0.0]
+
+        with patch.object(self.module, 'ONLINE_WAIT', wait), \
+             patch.object(self.module, 'nm', side_effect=nm_side), \
+             patch.object(self.module.time, 'monotonic', lambda: clock[0]), \
+             patch.object(self.module.time, 'sleep', lambda seconds: clock.__setitem__(0, clock[0] + seconds)):
+            return self.module.online()
+
+    def test_offline_card_exhausts_budget_and_returns_false(self):
+        # The wait must stay bounded: a genuinely offline card has to reach the
+        # setup window, not block on nmcli forever. NM lists lo among its
+        # devices, and an eth0 cabled to a switch with no DHCP server may hold
+        # only an IPv4LL address, so the all-devices read must count neither
+        # 127.0.0.1 nor 169.254.x.y as online.
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return ''
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return '169.254.12.34/16\n127.0.0.1/8\n\n'
+            raise AssertionError(f'unexpected nm call: {args}')
+
+        self.assertFalse(self._online_with(nm_side))
+
+    def test_online_via_ethernet_without_connectivity_check(self):
+        # Regression: CONNECTIVITY only reports full/limited when NM's
+        # connectivity checking is enabled and its check URI is reachable, and
+        # this image configures neither. With the check reporting 'none' on an
+        # online box, a wlan0-only fallback left the Ethernet-commissioned Pi
+        # opening the setup AP on every boot forever.
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return ''
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show'):
+                return '192.168.1.42/24\n\n127.0.0.1/8\n'  # eth0, wlan0, lo
+            raise AssertionError(f'unexpected nm call: {args}')
+
+        self.assertTrue(self._online_with(nm_side))
+
+    def test_limited_connectivity_counts_as_online(self):
+        # NM reports 'limited' once a device holds an address and a default
+        # route but has no internet; that box must not steal its own radio.
+        def nm_side(*args, **kwargs):
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'LIMITED\n'
+            raise AssertionError(f'unexpected nm call: {args}')
+
+        self.assertTrue(self._online_with(nm_side))
+
+    def test_nmcli_errors_do_not_abort_the_poll(self):
+        attempts = []
+
+        def nm_side(*args, **kwargs):
+            attempts.append(args)
+            if len(attempts) <= 2:
+                raise self.module.subprocess.CalledProcessError(1, 'nmcli')
+            if args == ('-g', 'CONNECTIVITY', 'general'):
+                return 'none\n'
+            if args == ('-g', 'IP4.ADDRESS', 'device', 'show', self.module.DEVICE):
+                return '10.0.0.5/24\n'
+            raise AssertionError(f'unexpected nm call: {args}')
+
+        self.assertTrue(self._online_with(nm_side))
 
 
 if __name__ == '__main__':
