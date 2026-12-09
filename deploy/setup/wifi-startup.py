@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import socket
+import sys
 import time
 import uuid
 
@@ -121,6 +122,25 @@ def _read_disclosure():
         return d
     except (OSError, ValueError, TypeError):
         return None
+
+
+_ap_active_state = [False]  # tracks last known AP-active state for logging
+
+
+def _log_ap_state(disc):
+    """Log AP active/inactive transitions to the journal (stderr → systemd)."""
+    was_active = _ap_active_state[0]
+    now_active = disc is not None
+    if now_active and not was_active:
+        print(f'wifi-startup: AP active, ssid={disc["ssid"]!r}', file=sys.stderr)
+        _ap_active_state[0] = True
+    elif not now_active and was_active:
+        try:
+            exists = DISCLOSURE.exists()
+            print(f'wifi-startup: AP no longer active (file_exists={exists})', file=sys.stderr)
+        except OSError:
+            print('wifi-startup: AP no longer active', file=sys.stderr)
+        _ap_active_state[0] = False
 
 
 _qr_cache = {}
@@ -299,6 +319,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, PAGE, 'text/html; charset=utf-8')
         if self.path == '/ap-status':
             disc = _read_disclosure()
+            _log_ap_state(disc)
             if disc is None:
                 return self.send(200, json.dumps({'active': False}))
             return self.send(200, json.dumps({

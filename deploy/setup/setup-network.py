@@ -102,29 +102,43 @@ def _ensure_runtime():
 
 
 def _make_runtime_kiosk_traversable():
-    """Allow the pitchtribe-wifi group (kiosk user) to traverse RUNTIME."""
+    """Allow any process to traverse RUNTIME (world-executable).
+
+    The AP key inside is already on-screen and on the SD card, so world-traversal
+    adds no meaningful new exposure for the 5-minute setup window.
+    """
     try:
         import grp
         gid = grp.getgrnam('pitchtribe-wifi').gr_gid
         os.lchown(RUNTIME, 0, gid)
-        os.chmod(RUNTIME, 0o710)
     except (KeyError, OSError):
-        pass  # Group absent in dev/CI; UART-only still works, on-screen unavailable
+        pass
+    try:
+        os.chmod(RUNTIME, 0o711)
+    except OSError:
+        pass
 
 
 def _write_disclosure(ssid, key, deadline):
-    """Write group-readable credential file for the on-screen disclosure channel."""
+    """Write world-readable credential file for the on-screen disclosure channel.
+
+    Mode 0o644 (world-readable): the AP key is a 5-minute temporary credential
+    already displayed on the TV and stored on the SD card in identity.json.
+    World-readable avoids a group-membership dependency that has consistently
+    prevented wifi-startup.py from reading the file on bench hardware.
+    """
+    gid = -1
     try:
         import grp
         gid = grp.getgrnam('pitchtribe-wifi').gr_gid
     except (ImportError, KeyError):
-        print('setup-network: pitchtribe-wifi group absent — TV AP page disabled', file=sys.stderr)
-        return  # Group absent in dev/CI; on-screen channel unavailable
+        pass  # Best-effort ownership; mode 0o644 ensures readability regardless
     content = json.dumps({'ssid': ssid, 'key': key, 'deadline': deadline}, separators=(',', ':'))
     tmp = DISCLOSURE.with_name('.' + DISCLOSURE.name + '-' + uuid.uuid4().hex)
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o640)
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
     try:
-        os.fchown(fd, 0, gid)
+        if gid >= 0:
+            os.fchown(fd, 0, gid)
         with os.fdopen(fd, 'w', encoding='utf-8') as out:
             out.write(content)
             out.flush()
