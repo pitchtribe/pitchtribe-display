@@ -246,6 +246,10 @@ async function refresh(){status.textContent='Searching for nearby networks…';t
 document.querySelector('#wifi').addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;status.textContent='Connecting…';try{const r=await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssid:select.value,password:document.querySelector('#password').value})});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not connect. Check the password and try again.');status.textContent='Connected. Opening PitchTribe…';location.href='/player'}catch(err){status.textContent=err.message}finally{button.disabled=false}});
 refresh();
 document.querySelector('#rescan').addEventListener('click',refresh);
+// The setup AP opens about a minute after boot, after this page has loaded.
+// Reload into the AP page (SSID, key, QR) as soon as it is up, unless someone
+// at the keyboard has already started typing a password here.
+(function apWatch(){fetch('/ap-status',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d.active&&!document.querySelector('#password').value)return location.reload();setTimeout(apWatch,5000)}).catch(()=>setTimeout(apWatch,5000))})();
 </script>''' + REMOTE_SECTION + '''</html>'''
 
 # The same section on a route of its own. '/' is only served while wlan0 is

@@ -11,6 +11,7 @@ import re
 import socket
 import socketserver
 import subprocess
+import sys
 import time
 import urllib.request
 import uuid
@@ -341,7 +342,12 @@ def dispatch(request):
             nm('connection', 'load', str(profile), timeout=15)
             nm('connection', 'up', 'uuid', profile_uuid, 'ifname', DEVICE, timeout=45)
         return {'connected': True}
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as e:
+        # Journal the NetworkManager reason; it names the failure (secrets
+        # required, SSID not found, timeout) without echoing the password,
+        # which only travels in the keyfile, never on a command line.
+        detail = e.stderr.strip() if isinstance(e, subprocess.CalledProcessError) and e.stderr else type(e).__name__
+        print(f'wifi-privileged: station connect failed: {detail!r}', file=sys.stderr, flush=True)
         if profile_uuid:
             subprocess.run(('nmcli', 'connection', 'delete', 'uuid', profile_uuid),
                            capture_output=True, timeout=10)

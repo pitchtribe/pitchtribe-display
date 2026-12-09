@@ -566,6 +566,32 @@ class DisclosureChannelTest(unittest.TestCase):
             self.assertNotIn(data['key'], str(arg),
                              f"AP key must not appear in subprocess args: {arg!r}")
 
+    def test_ap_profile_loaded_from_nm_keyfile_dir(self):
+        """PIT-396: nmcli connection load ignores files outside NM's keyfile
+        directories, so the AP profile must be written and loaded from one."""
+        nm_calls = []
+        written = []
+        with patch.object(self.module, 'guest_enabled', return_value=False), \
+             patch.object(self.module.subprocess, 'run', return_value=MagicMock(returncode=1)), \
+             patch.object(self.module, 'nm', side_effect=self._nm_side_no_ip(nm_calls)), \
+             patch.object(self.module, 'file_atomic', side_effect=lambda p, c: written.append(p)), \
+             patch.object(self.module, '_ensure_runtime'), \
+             patch.object(self.module, '_write_disclosure'), \
+             patch.object(self.module.subprocess, 'Popen', side_effect=OSError):
+            try:
+                self.module.run_window({'ssid': 'Setup-SSID', 'key': 'password12345678'})
+            except Exception:
+                pass
+
+        loads = [a[2] for a in nm_calls if a[0:2] == ('connection', 'load')]
+        self.assertEqual(len(loads), 1)
+        ap_path = Path(loads[0])
+        self.assertIn(ap_path, written)
+        self.assertIn(str(ap_path.parent), ('/run/NetworkManager/system-connections',
+                                            '/etc/NetworkManager/system-connections'))
+        self.assertTrue(str(ap_path).startswith('/run/'),
+                        'AP key must stay in volatile storage, not on the SD card')
+
 
 if __name__ == '__main__':
     unittest.main()

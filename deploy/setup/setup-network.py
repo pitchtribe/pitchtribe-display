@@ -23,6 +23,12 @@ ACTIVE = RUNTIME / 'active'
 DISCLOSURE = RUNTIME / 'ap-disclosure.json'
 LOCK = Path('/run/pitchtribe-radio.lock')
 NM_DIR = Path('/etc/NetworkManager/system-connections')
+# The AP profile must live in one of NetworkManager's keyfile directories:
+# `nmcli connection load` silently skips any file outside them (keyfile
+# plugin load_connections()), so a profile under RUNTIME never existed in NM
+# and the AP could not come up. /run keeps the per-device key off the SD card.
+NM_RUN_DIR = Path('/run/NetworkManager/system-connections')
+AP_FILE = NM_RUN_DIR / 'pitchtribe-setup-ap.nmconnection'
 GUEST = Path('/var/lib/pitchtribe/portal-network.json')
 ADDR = '10.77.0.1'
 DEVICE = 'wlan0'
@@ -299,7 +305,7 @@ def run_window(data):
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         nearby = []
     ap_uuid = str(uuid.uuid4())
-    ap_file = RUNTIME / 'setup.nmconnection'
+    ap_file = AP_FILE
     controller = type('Controller', (), {})()
     controller.nonce = secrets.token_urlsafe(32)
     controller.deadline = time.monotonic() + WINDOW
@@ -419,7 +425,8 @@ def cleanup_stale():
                      ('nmcli', 'connection', 'delete', 'id', 'PitchTribe Temporary Setup'),
                      ('dtoverlay', '-r', 'uart0')):
             subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        (RUNTIME / 'setup.nmconnection').unlink(missing_ok=True)
+        AP_FILE.unlink(missing_ok=True)
+        (RUNTIME / 'setup.nmconnection').unlink(missing_ok=True)  # Pre-PIT-396 location.
         ACTIVE.unlink(missing_ok=True)
         DISCLOSURE.unlink(missing_ok=True)
 
