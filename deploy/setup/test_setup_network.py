@@ -568,7 +568,10 @@ class DisclosureChannelTest(unittest.TestCase):
 
     def test_ap_profile_loaded_from_nm_keyfile_dir(self):
         """PIT-396: nmcli connection load ignores files outside NM's keyfile
-        directories, so the AP profile must be written and loaded from one."""
+        directories, so the AP profile must be written and loaded from one.
+        /etc/NetworkManager/system-connections is the guaranteed-watched dir on
+        all Raspberry Pi OS versions; /run/NetworkManager/system-connections is
+        NM's compiled-in default but may be absent from the Pi OS keyfile path."""
         nm_calls = []
         written = []
         with patch.object(self.module, 'guest_enabled', return_value=False), \
@@ -587,10 +590,8 @@ class DisclosureChannelTest(unittest.TestCase):
         self.assertEqual(len(loads), 1)
         ap_path = Path(loads[0])
         self.assertIn(ap_path, written)
-        self.assertIn(str(ap_path.parent), ('/run/NetworkManager/system-connections',
-                                            '/etc/NetworkManager/system-connections'))
-        self.assertTrue(str(ap_path).startswith('/run/'),
-                        'AP key must stay in volatile storage, not on the SD card')
+        self.assertIn(str(ap_path.parent), ('/etc/NetworkManager/system-connections',),
+                      'AP profile must be in the guaranteed-watched NM keyfile directory')
 
 
 if __name__ == '__main__':

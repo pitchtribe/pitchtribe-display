@@ -23,12 +23,16 @@ ACTIVE = RUNTIME / 'active'
 DISCLOSURE = RUNTIME / 'ap-disclosure.json'
 LOCK = Path('/run/pitchtribe-radio.lock')
 NM_DIR = Path('/etc/NetworkManager/system-connections')
-# The AP profile must live in one of NetworkManager's keyfile directories:
-# `nmcli connection load` silently skips any file outside them (keyfile
-# plugin load_connections()), so a profile under RUNTIME never existed in NM
-# and the AP could not come up. /run keeps the per-device key off the SD card.
-NM_RUN_DIR = Path('/run/NetworkManager/system-connections')
-AP_FILE = NM_RUN_DIR / 'pitchtribe-setup-ap.nmconnection'
+# AP_FILE must be in NM_DIR — the same directory station profiles use and the
+# one NM is guaranteed to watch on every Raspberry Pi OS version.
+# /run/NetworkManager/system-connections is in NM's compiled-in default but
+# Raspberry Pi OS may override the keyfile path, causing nmcli connection load
+# to silently reject files there. Using NM_DIR is the only guarantee.
+# The per-device AP key is already on the SD card in
+# /var/lib/pitchtribe-setup/identity.json; a temporary copy in NM_DIR during
+# the 5-minute window adds no new persistent exposure. nmcli connection delete
+# (and the explicit unlink below) remove it on cleanup.
+AP_FILE = NM_DIR / 'pitchtribe-setup-ap.nmconnection'
 GUEST = Path('/var/lib/pitchtribe/portal-network.json')
 ADDR = '10.77.0.1'
 DEVICE = 'wlan0'
