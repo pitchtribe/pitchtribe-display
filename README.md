@@ -5,7 +5,8 @@
 
 The site for **PitchTribe** — open-source digital signage for sports and social clubs,
 running on a Raspberry Pi 4 or 5. Noticeboards, fixtures, bar menus and a guest Wi-Fi portal, managed
-from any device on the club's own network.
+from any device on the club's own network. A **Raspberry Pi Zero 2 W** can run the player only —
+no dashboard — as a cheaper option for extra screens, once a Pi 4 or 5 is in place as the server.
 
 **Live at [pitchtribe.media](https://pitchtribe.media).**
 
