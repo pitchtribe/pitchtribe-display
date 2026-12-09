@@ -4,7 +4,7 @@
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-2ce6a8.svg)](LICENSE)
 
 The site for **PitchTribe** — open-source digital signage for sports and social clubs,
-running on a Raspberry Pi 5. Noticeboards, fixtures, bar menus and a guest Wi-Fi portal, managed
+running on a Raspberry Pi 4 or 5. Noticeboards, fixtures, bar menus and a guest Wi-Fi portal, managed
 from any device on the club's own network.
 
 **Live at [pitchtribe.media](https://pitchtribe.media).**
@@ -26,6 +26,8 @@ with `deploy/install.sh`:
 | `pitchtribe.co.uk` | 301 → `pitchtribe.media` |
 | `www.pitchtribe.co.uk` | 301 → `pitchtribe.media` |
 | `pitchtribe-website.pages.dev` | Pages default domain; serves the same build. |
+| `bingo.pitchtribe.co.uk` | Bingo event-calendar holding page (`bingo/`; `pitchtribe-bingo` Pages project). |
+| `bingo.cpfa.pitchtribe.co.uk` | CPFA Bingo holding page (`cpfa-bingo/`; `pitchtribe-bingo-cpfa` Pages project). |
 
 The three redirects are Cloudflare **Single Redirect** rules in each zone's
 `http_request_dynamic_redirect` phase, not DNS changes — they fire at the edge, so each zone keeps
@@ -44,13 +46,23 @@ its own apex record and its email routing (MX/SPF/DKIM) untouched.
 | `src/styles.css` | Tailwind v4 entry point: design tokens, component classes |
 | `scripts/fingerprint.mjs` | Content-hashes built assets and rewrites HTML references |
 | `scripts/i18n-build.mjs`, `i18n/` | Builds `/fr/`, `/es/`, `/de/`, `/it/`, `/pt/`, `/pl/`, `/ru/`, `/zh/`, `/ja/` from the English pages and `i18n/<lang>.json`, plus hreflang tags and the sitemap |
-| `wrangler.toml` | Pages project config (`pages_build_output_dir = "./dist"`) |
-| `.github/workflows/deploy.yml` | CI: build on pull requests, build and deploy on push to `main` |
+| `wrangler.toml` | Pages project config for the main site (`pages_build_output_dir = "./dist"`) |
+| `wrangler.bingo.toml` | Pages project config for the Bingo holding page (`pitchtribe-bingo`) |
+| `wrangler.cpfa-bingo.toml` | Pages project config for CPFA Bingo (`pitchtribe-bingo-cpfa`) |
+| `.github/workflows/deploy.yml` | CI: build on pull requests, build and deploy on push to `main` (covers main site, bingo, and CPFA bingo) |
+| `.github/workflows/release.yml` | Release workflow: tags `main`, builds the SD card image and flips the GitHub release to latest once all assets are uploaded |
+| `.github/workflows/pr-issue-scope.yml` | CI: fails any PR whose commits reference more than one issue key (enforces the branch-per-issue rule) |
+| `.github/workflows/setup-tests.yml` | CI: runs `deploy/setup/` unit tests on every PR |
 | `signage-server/` | Sports fixtures/scores server: display page, JSON API, webhook push, MCP. Not part of the site build |
 | `dist/` | Build output (git-ignored) |
 | `app/` | Signage app: dashboard, player and server — see [`app/README.md`](app/README.md) |
 | `deploy/` | Raspberry Pi installer, systemd units and kiosk launcher for the app |
+| `deploy/setup/` | Python scripts for Wi-Fi commissioning: `setup-network.py` runs first on a fresh card, creates an AP and shows credentials on the TV screen so the club can connect their router without a keyboard |
 | `deploy/ssh/` | sshd drop-in that hardens remote access — see [Device hardening](#device-hardening) |
+| `bingo/` | Bingo event-calendar holding page (plain HTML/CSS, no build step; deployed to `pitchtribe-bingo` Pages) |
+| `bingo-shared/` | Shared CSS injected into `bingo/` and `cpfa-bingo/` at build time |
+| `cpfa-bingo/` | CPFA Bingo holding page (deployed to `pitchtribe-bingo-cpfa` Pages) |
+| `home-assistant/` | Home Assistant integration package for PitchTribe |
 | `.github/workflows/app.yml` | CI: tests the signage app when `app/` or `deploy/` change |
 
 ## Languages
@@ -115,16 +127,22 @@ is safe and changes land immediately.
 
 ## Deployment
 
-Pushing to `main` builds the site and runs:
+Pushing to `main` builds the site and deploys three separate Cloudflare Pages projects:
+
+| Project | Pages project | Config |
+| --- | --- | --- |
+| Main site | `pitchtribe-website` | `wrangler.toml` |
+| Bingo holding page | `pitchtribe-bingo` | `wrangler.bingo.toml` |
+| CPFA Bingo holding page | `pitchtribe-bingo-cpfa` | `wrangler.cpfa-bingo.toml` |
+
+Each uses **Direct Upload** rather than a Git integration — CI owns the build. The main site's
+deploy command is:
 
 ```
 wrangler pages deploy dist --project-name=pitchtribe-website --branch=main
 ```
 
-The Pages project uses **Direct Upload** rather than a Git integration — CI owns the build, and a
-Git integration would build the site a second time and fight it.
-
-The deploy job runs in the **`cloudflare_api`** GitHub environment, because that is where
+All three deploy jobs run in the **`cloudflare_api`** GitHub environment, because that is where
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are scoped. A job can only read repository-level
 secrets plus secrets scoped to its own environment, so moving those secrets to repository level
 means changing `environment:` in `deploy.yml` to match. The job fails fast and names the missing
@@ -177,6 +195,17 @@ Four things are deliberately **not** done, each because it breaks the product:
 
 `PasswordAuthentication` stays enabled and SSH stays on port 22 for the same reason: Remote access
 works by setting a password for the login, and the setup docs tell people to use the default port.
+
+### First-boot Wi-Fi commissioning
+
+A fresh card has no Wi-Fi credentials and no way for a club volunteer to supply them without a keyboard.
+`deploy/setup/setup-network.py` solves this: on first boot it brings the Pi up as a temporary access point,
+displays the AP name, password and a QR code directly on the connected TV, and waits for someone to
+join that AP and open the setup page in a browser to enter the club's Wi-Fi password. Once the Pi
+connects to the club network it tears down the AP and hands off to the main app.
+
+The setup services are tested without hardware by `deploy/setup/test_setup_network.py` and
+`deploy/setup/test_wifi_privileged.py` (run via `.github/workflows/setup-tests.yml`).
 
 ### Guest Wi-Fi on the card
 
@@ -241,14 +270,22 @@ running cost, not a device change, and the TLS plumbing here is what it would pl
 
 ## Releases
 
-A release is a tag on `main` plus the SD card image attached to it, which the website's download links fetch from the latest release.
+A release is a tag on `main` plus the SD card images attached to it, which the website's download links fetch from the latest release. Each release ships two images:
 
-- **To release:** open **Actions → Release → Run workflow** and enter the version (e.g. `v0.2.0`, matching `app/package.json`). The workflow tags `main`, creates the release and builds the image. That build runs `.github/workflows/image.yml` as a reusable workflow, and takes about 15 minutes.
+| Asset | Target hardware | Contents |
+| --- | --- | --- |
+| `pitchtribe-rpi-arm64.img.xz` | Pi 4 and Pi 5 | Full system: dashboard, player, sports engine, installer |
+| `pitchtribe-rpi-player-arm64.img.xz` | Raspberry Pi Zero 2 W | Player only: kiosk and sports engine, no dashboard |
+
+Corresponding `.json` files (`pitchtribe-imager.json`, `pitchtribe-player-imager.json`) describe each image for Raspberry Pi Imager.
+
+- **To release:** open **Actions → Release → Run workflow** and enter the version (e.g. `v0.2.0`, matching `app/package.json`). The workflow tags `main`, creates the release and builds both images. That build runs `.github/workflows/image.yml` as a reusable workflow, and takes about 15 minutes.
 - **To redo a release that went wrong** (for example one whose tag points at the wrong commit): run it again with **replace** ticked. It deletes the old release and tag first.
 
-**It publishes second.** The release is created as a *prerelease*, the image is attached over the following
-quarter of an hour, and a last job flips it to the latest release only once `pitchtribe-rpi-arm64.img.xz`
-and `pitchtribe-imager.json` are both downloadable from it. That ordering is the point: `/releases/latest`
+**It publishes second.** The release is created as a *prerelease*, the images are attached over the following
+quarter of an hour, and a last job flips it to the latest release only once all four assets
+(`pitchtribe-rpi-arm64.img.xz`, `pitchtribe-imager.json`, `pitchtribe-rpi-player-arm64.img.xz`, `pitchtribe-player-imager.json`)
+are downloadable from it. That ordering is the point: `/releases/latest`
 is the download button on the site and the Imager repository in the docs, so it must not answer a version
 before there is an image behind it — and a build that fails leaves a prerelease nobody is pointed at
 instead of a public download that 404s. If a release is still marked *pre-release* after a run, read the
