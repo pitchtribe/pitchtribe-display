@@ -118,6 +118,7 @@ def _write_disclosure(ssid, key, deadline):
         import grp
         gid = grp.getgrnam('pitchtribe-wifi').gr_gid
     except (ImportError, KeyError):
+        print('setup-network: pitchtribe-wifi group absent — TV AP page disabled', file=sys.stderr)
         return  # Group absent in dev/CI; on-screen channel unavailable
     content = json.dumps({'ssid': ssid, 'key': key, 'deadline': deadline}, separators=(',', ':'))
     tmp = DISCLOSURE.with_name('.' + DISCLOSURE.name + '-' + uuid.uuid4().hex)
@@ -318,6 +319,10 @@ def run_window(data):
     connected = False
     file_atomic(ap_file, keyfile('PitchTribe Temporary Setup', ap_uuid, data['ssid'], data['key'], True))
     _write_disclosure(data['ssid'], data['key'], int(time.time()) + WINDOW)
+    if DISCLOSURE.exists():
+        print(f'setup-network: disclosure written — ssid={data["ssid"]!r}', file=sys.stderr)
+    else:
+        print('setup-network: disclosure not written (group absent or write failed)', file=sys.stderr)
     server = None
     serial = None
     try:
@@ -351,7 +356,17 @@ def run_window(data):
                     os.close(ready_r)
                 except OSError:
                     pass
-        server = Server(controller)
+        # Retry binding to 10.77.0.1 for up to 5 s: NM may finish configuring
+        # the AP interface a moment after reporting connection up.
+        for _bind_attempt in range(10):
+            try:
+                server = Server(controller)
+                break
+            except OSError as _e:
+                if _bind_attempt == 9:
+                    print(f'setup-network: AP HTTP bind failed after retries: {_e}', file=sys.stderr)
+                    raise
+                time.sleep(0.5)
         while time.monotonic() < controller.deadline and controller.pending is None:
             server.handle_request()
         if controller.pending is not None:
@@ -383,6 +398,7 @@ def run_window(data):
         subprocess.run(('nmcli', 'connection', 'delete', 'uuid', ap_uuid), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         ap_file.unlink(missing_ok=True)
         ACTIVE.unlink(missing_ok=True)
+        print('setup-network: disclosure removed', file=sys.stderr)
         DISCLOSURE.unlink(missing_ok=True)
         if serial and serial.poll() is None:
             serial.terminate()
