@@ -624,5 +624,90 @@ class DisclosureFileModeTest(unittest.TestCase):
                 self.module.DISCLOSURE = orig_disclosure
 
 
+class PostHandlerOriginTest(unittest.TestCase):
+    """PIT-396: do_POST must accept Origin: null (iOS/Android captive portal browsers)
+    and Content-Type with charset suffix (some mobile browsers append '; charset=UTF-8')."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_module()
+
+    def _make_handler(self, headers, body=b''):
+        from io import BytesIO
+        mod = self.module
+        handler = mod.Handler.__new__(mod.Handler)
+        handler.client_address = ('10.77.0.2', 55000)
+        handler.server = type('S', (), {'controller': type('C', (), {
+            'deadline': float('inf'), 'nonce': 'TEST_NONCE', 'pending': None,
+        })()})()
+        raw = (b'POST /connect HTTP/1.1\r\n' +
+               b''.join(f'{k}: {v}\r\n'.encode() for k, v in headers.items()) +
+               b'\r\n' + body)
+        handler.rfile = BytesIO(raw)
+        out = BytesIO()
+        handler.wfile = out
+        handler.path = '/connect'
+        handler.headers = {k: v for k, v in headers.items()}
+        # Minimal stubs so allowed() and do_POST() can run
+        handler.send_response = lambda code, msg=None: None
+        handler.send_header = lambda k, v: None
+        handler.end_headers = lambda: None
+        handler._responses = {}
+        handler._status = None
+        handler._body = None
+
+        def send_page(code, body_str):
+            handler._status = code
+            handler._body = body_str
+        handler.send_page = send_page
+        return handler
+
+    def _post_body(self, nonce='TEST_NONCE', ssid='TestSSID', password='password12'):
+        import urllib.parse
+        return urllib.parse.urlencode({'nonce': nonce, 'ssid': ssid, 'password': password}).encode()
+
+    def test_null_origin_accepted_captive_portal(self):
+        """Origin: null must pass the check — iOS/Android captive-portal browsers send this."""
+        body = self._post_body()
+        headers = {
+            'Host': '10.77.0.1:8088',
+            'Origin': 'null',
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Length': str(len(body)),
+        }
+        handler = self._make_handler(headers, body)
+        handler.do_POST()
+        self.assertNotEqual(handler._status, 404,
+                            'Origin: null should not be rejected with 404 (captive portal browsers use this)')
+
+    def test_content_type_with_charset_accepted(self):
+        """Content-Type: application/x-www-form-urlencoded; charset=UTF-8 must be accepted."""
+        body = self._post_body()
+        headers = {
+            'Host': '10.77.0.1:8088',
+            'Origin': 'http://10.77.0.1:8088',
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            'Content-Length': str(len(body)),
+        }
+        handler = self._make_handler(headers, body)
+        handler.do_POST()
+        self.assertNotEqual(handler._status, 415,
+                            'Content-Type with charset suffix should not be rejected with 415')
+
+    def test_foreign_origin_rejected(self):
+        """Origin from a different host must be rejected."""
+        body = self._post_body()
+        headers = {
+            'Host': '10.77.0.1:8088',
+            'Origin': 'http://evil.example.com',
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Length': str(len(body)),
+        }
+        handler = self._make_handler(headers, body)
+        handler.do_POST()
+        self.assertEqual(handler._status, 404,
+                         'Foreign Origin must be rejected')
+
+
 if __name__ == '__main__':
     unittest.main()

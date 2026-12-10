@@ -237,6 +237,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'")
         self.end_headers()
         self.wfile.write(data)
+        self.wfile.flush()
 
     def do_GET(self):
         if not self.allowed() or self.path != '/':
@@ -255,9 +256,20 @@ class Handler(BaseHTTPRequestHandler):
                        '<p>If connection fails, reopen Wi-Fi setup and try again.</p>')
 
     def do_POST(self):
-        if not self.allowed() or self.path != '/connect' or self.headers.get('Origin') not in (None, f'http://{ADDR}:8088'):
+        # Allow Origin: null — iOS/Android captive portal browsers send 'null'
+        # when the page was opened via the "Sign in to network" prompt. The
+        # nonce provides the actual CSRF protection; Origin is defence-in-depth
+        # but must not block legitimate captive-portal submissions.
+        origin = self.headers.get('Origin')
+        origin_ok = origin in (None, 'null', f'http://{ADDR}:8088')
+        if not self.allowed() or self.path != '/connect' or not origin_ok:
+            print(f'setup-network: POST rejected: allowed={self.allowed()} '
+                  f'path={self.path!r} origin={origin!r}', file=sys.stderr)
             return self.send_page(404, 'Unavailable')
-        if self.headers.get('Content-Type') != 'application/x-www-form-urlencoded':
+        content_type = self.headers.get('Content-Type', '').split(';')[0].strip()
+        if content_type != 'application/x-www-form-urlencoded':
+            print(f'setup-network: POST rejected: content-type={self.headers.get("Content-Type")!r}',
+                  file=sys.stderr)
             return self.send_page(415, 'Unsupported form')
         try:
             size = int(self.headers.get('Content-Length', '-1'))
