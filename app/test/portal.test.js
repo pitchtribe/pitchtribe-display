@@ -53,7 +53,9 @@ test('captive-portal probes for other hosts are redirected to the portal', async
   for (const [host, url] of [['captive.apple.com', '/hotspot-detect.html'], ['connectivitycheck.gstatic.com', '/generate_204'], ['www.msftconnecttest.com', '/connecttest.txt'], ['example.com', '/']]) {
     const r = await request(p.port, { host, path: url });
     assert.equal(r.status, 302, host);
-    assert.equal(r.headers.location, 'http://10.42.0.1/');
+    assert.ok(r.headers.location.startsWith('http://10.42.0.1/'), `location for ${host}${url} should start with portal base`);
+    const loc = new URL(r.headers.location);
+    if (loc.search) assert.equal(decodeURIComponent(loc.searchParams.get('next')), `http://${host}${url}`, `next param for ${host}`);
   }
 });
 
@@ -108,6 +110,33 @@ test('email collection: optional, required, consent recorded, validation', async
   assert.equal(r.status, 200);
   const lines = fs.readFileSync(portalFileIn(p.dataDir, 'portal-guests.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   assert.deepEqual(lines.map((g) => [g.email, g.consent]), [['jo@example.com', true]]);
+});
+test('original destination is preserved via ?next= and shown as Continue button', async (t) => {
+  const p = await startPortal({ enabled: true, collectEmail: 'off' });
+  t.after(p.stop);
+  const dest = 'http://example.com/sports?page=1';
+
+  // GET /?next=... shows splash with form action pointing back to /accept?next=...
+  let r = await request(p.port, { path: '/?next=' + encodeURIComponent(dest) });
+  assert.equal(r.status, 200);
+  assert.match(r.text, new RegExp('action="[^"]*next=' + encodeURIComponent(dest)), 'splash form action carries next');
+
+  // POST /accept?next=... shows Continue link pointing at original destination
+  r = await request(p.port, { method: 'POST', path: '/accept?next=' + encodeURIComponent(dest), body: 'terms=yes' });
+  assert.equal(r.status, 200);
+  assert.match(r.text, /You’re online/);
+  assert.ok(r.text.includes('href="' + dest + '"'), 'Continue link points to original destination');
+
+  // Dangerous ?next= values are rejected
+  r = await request(p.port, { method: 'POST', path: '/accept?next=' + encodeURIComponent('javascript:alert(1)'), body: 'terms=yes' });
+  assert.equal(r.status, 200);
+  assert.ok(!r.text.includes('javascript:'), 'dangerous next= is not reflected');
+
+  // redirectUrl setting still works without a ?next= param
+  publish(p.dataDir, { enabled: true, redirectUrl: 'https://club.example.com/' });
+  fs.utimesSync(portalFileIn(p.dataDir, 'settings.json'), new Date(), new Date(Date.now() + 5000));
+  r = await request(p.port, { method: 'POST', path: '/accept', body: 'terms=yes' });
+  assert.match(r.text, /href="https:\/\/club\.example\.com\/"/);
 });
 
 test('switched off, outside the guest network, and rate limiting', async (t) => {
