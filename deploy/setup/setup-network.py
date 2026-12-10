@@ -402,7 +402,21 @@ def run_window(data):
                     print('setup-network: AP down before station connect', file=sys.stderr)
                 except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as _e:
                     print(f'setup-network: AP down warning: {_e}', file=sys.stderr)
-                time.sleep(2)
+                # Poll until wlan0 leaves AP mode before attempting station
+                # connect. brcmfmac on RPi5 can take several seconds to exit AP
+                # mode; active polling is more reliable than a fixed sleep.
+                for _wait in range(10):
+                    try:
+                        state = nm('-g', 'GENERAL.STATE', 'device', 'show', DEVICE).strip().lower()
+                        if any(s in state for s in ('disconnected', 'unavailable', 'unmanaged')):
+                            print(f'setup-network: wlan0 left AP mode (state={state!r})', file=sys.stderr)
+                            break
+                    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                        pass
+                    time.sleep(1)
+                else:
+                    print('setup-network: wlan0 still active after 10 s — continuing', file=sys.stderr)
+                time.sleep(1)
                 file_atomic(profile_file, controller.pending)
                 nm('connection', 'load', str(profile_file))
                 try:
