@@ -1,6 +1,6 @@
 {
   "name": "pitchtribe-signage-server",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Collects sports fixtures, live scores and results and serves them to PitchTribe signage screens via HTTP API, live display page, webhooks and MCP.",
   "license": "MIT",
