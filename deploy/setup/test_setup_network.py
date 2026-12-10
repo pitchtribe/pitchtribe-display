@@ -594,5 +594,35 @@ class DisclosureChannelTest(unittest.TestCase):
                       'AP profile must be in the guaranteed-watched NM keyfile directory')
 
 
+class DisclosureFileModeTest(unittest.TestCase):
+    """PIT-396: _write_disclosure must create the file world-readable (0o644)
+    even when the process umask is 0o077, as set in the systemd unit."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_module()
+
+    def test_disclosure_mode_ignores_restrictive_umask(self):
+        """DISCLOSURE must be 0o644 regardless of umask=0o077."""
+        import os
+        import stat
+        import tempfile
+        import time
+        with tempfile.TemporaryDirectory() as tmpdir:
+            orig_disclosure = self.module.DISCLOSURE
+            self.module.DISCLOSURE = Path(tmpdir) / 'ap-disclosure.json'
+            old_mask = os.umask(0o077)
+            try:
+                self.module._write_disclosure('PitchTribe-Setup-TEST', 'password12', int(time.time()) + 300)
+                mode = stat.S_IMODE(os.stat(self.module.DISCLOSURE).st_mode)
+                self.assertEqual(mode, 0o644,
+                                 f'DISCLOSURE must be 0o644 but got 0o{mode:o}; '
+                                 'pitchtribe-setup-network.service has UMask=0077 so os.open() mode '
+                                 'must be overridden with os.fchmod()')
+            finally:
+                os.umask(old_mask)
+                self.module.DISCLOSURE = orig_disclosure
+
+
 if __name__ == '__main__':
     unittest.main()

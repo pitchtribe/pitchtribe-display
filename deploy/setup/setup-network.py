@@ -137,6 +137,10 @@ def _write_disclosure(ssid, key, deadline):
     tmp = DISCLOSURE.with_name('.' + DISCLOSURE.name + '-' + uuid.uuid4().hex)
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
     try:
+        # os.open() mode is masked by the process umask (0077 in the systemd
+        # unit), so explicitly fchmod to override it.  os.fchmod is not
+        # affected by umask.
+        os.fchmod(fd, 0o644)
         if gid >= 0:
             os.fchown(fd, 0, gid)
         with os.fdopen(fd, 'w', encoding='utf-8') as out:
