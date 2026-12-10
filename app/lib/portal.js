@@ -25,6 +25,21 @@ const { DEFAULT_PORTAL, renderSplash, renderConnected, renderMessage, themeCss }
 const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
 const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i;
 
+/** Validate and return the original URL to redirect to after sign-in, or null.
+ *  Only http/https are allowed; redirecting back to the portal itself is a no-op
+ *  and is also refused. */
+function sanitizeNext(raw, portalHost) {
+  if (!raw || typeof raw !== 'string') return null;
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+    if (u.hostname.toLowerCase() === portalHost.toLowerCase()) return null;
+    return u.href;
+  } catch {
+    return null;
+  }
+}
+
 const SESSIONS = 'portal-sessions.json';
 const GUESTS = 'portal-guests.jsonl';
 /** The portal's own directory: the only place it may write. */
@@ -133,10 +148,15 @@ function createPortalApp({
 
   // Requests for any other host (captive-portal probes, the page the guest was
   // trying to open) are sent to the portal. That redirect is what triggers the
-  // phone's sign-in sheet.
+  // phone's sign-in sheet. The original URL is preserved so the "you're online"
+  // page can offer a Continue link back to it.
   app.use((req, res, next) => {
     const host = String(req.headers.host || '').replace(/:\d+$/, '').toLowerCase();
-    if (host !== portalHost) return res.redirect(302, `http://${portalHost}/`);
+    if (host !== portalHost) {
+      const original = sanitizeNext(`http://${req.headers.host}${req.url}`, portalHost);
+      const qs = original ? `?next=${encodeURIComponent(original)}` : '';
+      return res.redirect(302, `http://${portalHost}/${qs}`);
+    }
     next();
   });
 
@@ -155,14 +175,15 @@ function createPortalApp({
   app.post('/accept', express.urlencoded({ extended: false, limit: '10kb' }), async (req, res) => {
     const s = state();
     const ip = clientIp(req);
+    const nextUrl = sanitizeNext(req.query.next, portalHost);
     if (!s.portal.enabled) return res.status(503).send(renderMessage({ ...pageOpts(s), title: 'Guest Wi-Fi is switched off', text: 'Please ask at the bar.' }));
     if (limited(ip)) return res.status(429).send(renderMessage({ ...pageOpts(s), title: 'Too many attempts', text: 'Please wait a minute and try again.' }));
     const body = req.body || {}; // no body at all (e.g. an empty POST) is just an unticked form
     const values = { email: String(body.email || '').trim().slice(0, 200), consent: body.consent === 'yes' };
-    const fail = (error) => res.status(400).send(renderSplash({ ...pageOpts(s), error, values }));
+    const fail = (error) => res.status(400).send(renderSplash({ ...pageOpts(s), error, values, nextUrl }));
     if (body.terms !== 'yes') return fail('Please agree to the terms of use to connect.');
     const wantsEmail = s.portal.collectEmail === 'optional' || s.portal.collectEmail === 'required';
-    if (wantsEmail && values.email && !EMAIL.test(values.email)) return fail('That email address doesn’t look right.');
+    if (wantsEmail && values.email && !EMAIL.test(values.email)) return fail('That email address doesn\'t look right.');
     if (s.portal.collectEmail === 'required' && !values.email) return fail('Please enter your email address to connect.');
     const m = IPV4.exec(ip);
     if (!m || !ip.startsWith(subnet) || m.slice(1).some((n) => Number(n) > 255)) {
@@ -184,15 +205,16 @@ function createPortalApp({
       fs.appendFileSync(guestsFile, `${JSON.stringify({ at: new Date(t).toISOString(), email: values.email, consent: values.consent })}\n`, { mode: SHARED_MODE });
     }
     try { persist(); } catch (err) { log('[portal]', err.message); }
-    res.send(renderConnected({ ...pageOpts(s), minutesLeft: minutes }));
+    res.send(renderConnected({ ...pageOpts(s), minutesLeft: minutes, nextUrl }));
   });
 
   app.use((req, res) => {
     const s = state();
     if (!s.portal.enabled) return res.status(503).send(renderMessage({ ...pageOpts(s), title: 'Guest Wi-Fi is switched off', text: 'Please ask at the bar.' }));
+    const nextUrl = sanitizeNext(req.query.next, portalHost);
     const session = active(clientIp(req));
-    if (session) return res.send(renderConnected({ ...pageOpts(s), minutesLeft: Math.ceil((session.expires - now()) / 60_000) }));
-    res.send(renderSplash(pageOpts(s)));
+    if (session) return res.send(renderConnected({ ...pageOpts(s), minutesLeft: Math.ceil((session.expires - now()) / 60_000), nextUrl }));
+    res.send(renderSplash({ ...pageOpts(s), nextUrl }));
   });
 
   const close = () => clearInterval(heartbeat);

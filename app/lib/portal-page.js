@@ -76,12 +76,13 @@ function renderSplash(o) {
   const club = o.club || 'Our club';
   const email = p.collectEmail === 'optional' || p.collectEmail === 'required';
   const v = o.values || {};
+  const nextQs = o.nextUrl ? `?next=${encodeURIComponent(o.nextUrl)}` : '';
   const body = `
 ${header(club, o.logoUrl)}
 <h1>${esc(withClub(p.headline, club))}</h1>
 <div class="message">${paragraphs(withClub(p.message, club))}</div>
 ${o.error ? `<p class="error" role="alert">${esc(o.error)}</p>` : ''}
-<form method="post" action="${esc(o.action || '/accept')}">
+<form method="post" action="${esc(o.action || ('/accept' + nextQs))}">
 ${email ? `
   <label class="field">
     <span>Email address${p.collectEmail === 'optional' ? ' <em>(optional)</em>' : ''}</span>
@@ -108,12 +109,13 @@ ${email ? `
 function renderConnected(o) {
   const p = { ...DEFAULT_PORTAL, ...o.portal };
   const club = o.club || 'Our club';
+  const continueUrl = o.nextUrl || p.redirectUrl || '';
   const body = `
 ${header(club, o.logoUrl)}
 <div class="tick" aria-hidden="true">✓</div>
 <h1>You’re online</h1>
 <div class="message"><p>Enjoy the free Wi-Fi${o.minutesLeft ? ` — your session lasts another ${esc(formatMinutes(o.minutesLeft))}. After that, just connect again` : ''}.</p></div>
-${p.redirectUrl ? `<a class="button" href="${esc(p.redirectUrl)}">Continue</a>` : ''}
+${continueUrl ? `<a class="button" href="${esc(continueUrl)}">Continue</a>` : ''}
 <footer>Free Wi-Fi from ${esc(club)} · Powered by PitchTribe</footer>`;
   return page({ title: `${club} Wi-Fi`, body, css: o.css || [] });
 }
