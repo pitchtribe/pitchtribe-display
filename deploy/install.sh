@@ -452,7 +452,25 @@ if [[ "$IMAGE_BUILD" == 1 || -f /proc/device-tree/model ]]; then
   log "Installing physical-button offline Wi-Fi setup"
   WIFI_SETUP=1
   getent group pitchtribe-wifi >/dev/null || groupadd --system pitchtribe-wifi
-  apt-get install -y -q python3-gpiozero python3-lgpio python3-qrcode nftables
+  apt-get install -y -q python3-gpiozero python3-lgpio python3-qrcode nftables iw
+  # Set the WiFi regulatory domain in the kernel command line.  On RPi5 the
+  # brcmfmac firmware reads the country code when the driver initialises via
+  # udev at boot — before any user-space service runs.  By the time
+  # setup-network.py calls 'iw reg set GB', the firmware has already committed
+  # to world domain (00) and refuses AP mode.  cfg80211.ieee80211_regdom=GB
+  # in cmdline.txt makes cfg80211 hand GB to every WiFi driver at load time
+  # so brcmfmac initialises with GB country rather than world domain.
+  # Bookworm+: /boot/firmware/cmdline.txt; older images: /boot/cmdline.txt.
+  # On a live re-install the change takes effect after the next reboot.
+  for _CMDLINE in /boot/firmware/cmdline.txt /boot/cmdline.txt; do
+    if [[ -f "$_CMDLINE" ]]; then
+      if ! grep -q 'ieee80211_regdom' "$_CMDLINE"; then
+        sed -i '1s/$/ cfg80211.ieee80211_regdom=GB/' "$_CMDLINE"
+        log "WiFi AP (RPi5): added cfg80211.ieee80211_regdom=GB to $_CMDLINE — reboot required"
+      fi
+      break
+    fi
+  done
   install -d -o root -g root -m 0755 /usr/local/lib/pitchtribe
   install -m 0755 "$SRC_DIR/deploy/setup/setup-identity.py" /usr/local/lib/pitchtribe/
   install -m 0755 "$SRC_DIR/deploy/setup/setup-serial.py" /usr/local/lib/pitchtribe/

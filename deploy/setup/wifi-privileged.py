@@ -11,6 +11,7 @@ import re
 import socket
 import socketserver
 import subprocess
+import sys
 import time
 import urllib.request
 import uuid
@@ -304,7 +305,18 @@ def dispatch(request):
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 if not SETUP_ACTIVE.exists():
-                    return {'error': 'The Wi-Fi radio is busy. Try again shortly.', 'status': 409}
+                    # ACTIVE is not written during setup-network's online() wait;
+                    # fall back to checking the service so physical-presence
+                    # preemption still works in that early window.
+                    try:
+                        setup_running = subprocess.run(
+                            ('systemctl', 'is-active', '--quiet',
+                             'pitchtribe-setup-network.service'),
+                            capture_output=True, timeout=5).returncode == 0
+                    except (subprocess.TimeoutExpired, OSError):
+                        setup_running = False
+                    if not setup_running:
+                        return {'error': 'The Wi-Fi radio is busy. Try again shortly.', 'status': 409}
                 # Physical presence beats the unattended AP window; stop it and
                 # wait for cleanup_stale() to release the lock.
                 try:
@@ -330,7 +342,12 @@ def dispatch(request):
             nm('connection', 'load', str(profile), timeout=15)
             nm('connection', 'up', 'uuid', profile_uuid, 'ifname', DEVICE, timeout=45)
         return {'connected': True}
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError):
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as e:
+        # Journal the NetworkManager reason; it names the failure (secrets
+        # required, SSID not found, timeout) without echoing the password,
+        # which only travels in the keyfile, never on a command line.
+        detail = e.stderr.strip() if isinstance(e, subprocess.CalledProcessError) and e.stderr else type(e).__name__
+        print(f'wifi-privileged: station connect failed: {detail!r}', file=sys.stderr, flush=True)
         if profile_uuid:
             subprocess.run(('nmcli', 'connection', 'delete', 'uuid', profile_uuid),
                            capture_output=True, timeout=10)

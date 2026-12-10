@@ -63,6 +63,13 @@ class KeyfileValidationTest(unittest.TestCase):
         self.assertIn('mode=ap', text)
         self.assertIn('autoconnect=false', text)
         self.assertIn('address1=10.77.0.1/24', text)
+        self.assertIn('channel=6', text, 'AP profile must pin channel=6 for RPi5 firmware')
+        country = self.module.WIFI_COUNTRY
+        self.assertIn(f'country-code={country}', text,
+                      'AP profile must set country-code for NM to enforce GB reg domain')
+        station = self.module.keyfile('id', 'uuid-3', 'Club', 'longenoughpass', False)
+        self.assertNotIn('channel=', station, 'Station profile must not carry channel= key')
+        self.assertNotIn('country-code=', station, 'Station profile must not carry country-code=')
 
     def test_ssid_too_long_rejected(self):
         with self.assertRaises(ValueError):
@@ -149,6 +156,7 @@ class RunWindowStationGuardTest(unittest.TestCase):
              patch.object(self.module, 'ONLINE_WAIT', wait), \
              patch.object(self.module.time, 'monotonic', lambda: clock[0]), \
              patch.object(self.module.time, 'sleep', lambda seconds: clock.__setitem__(0, clock[0] + seconds)), \
+             patch.object(self.module, '_ensure_runtime'), \
              patch.object(self.module, 'file_atomic') as mock_file_atomic:
             self.module.run_window(self.DATA)
         return mock_file_atomic
@@ -156,6 +164,8 @@ class RunWindowStationGuardTest(unittest.TestCase):
     def test_skips_when_station_is_addressed(self):
         """run_window returns without opening the setup AP when wlan0 already has an IP address."""
         def nm_side(*args, **kwargs):
+            if args == ('radio', 'wifi', 'on'):
+                return ''
             if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
                 return 'connected'
             if args == ('-g', 'CONNECTIVITY', 'general'):
@@ -164,7 +174,10 @@ class RunWindowStationGuardTest(unittest.TestCase):
                 return '10.0.0.5/24\n'
             raise AssertionError(f'unexpected nm call: {args}')
 
-        self._run_window_with(nm_side).assert_not_called()
+        # ACTIVE sentinel is written before the online() check, AP profile is not.
+        mock = self._run_window_with(nm_side)
+        self.assertEqual(mock.call_count, 1,
+                         'Only the ACTIVE sentinel should be written when already online')
 
     def test_skips_when_lease_arrives_late(self):
         # Regression: the guard read IP4.ADDRESS exactly once, so on a card with
@@ -174,6 +187,8 @@ class RunWindowStationGuardTest(unittest.TestCase):
         polls = []
 
         def nm_side(*args, **kwargs):
+            if args == ('radio', 'wifi', 'on'):
+                return ''
             if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
                 return 'connected'
             if args == ('-g', 'CONNECTIVITY', 'general'):
@@ -185,7 +200,10 @@ class RunWindowStationGuardTest(unittest.TestCase):
                 return '127.0.0.1/8\n\n'  # lo only: nothing else is addressed yet.
             raise AssertionError(f'unexpected nm call: {args}')
 
-        self._run_window_with(nm_side).assert_not_called()
+        # ACTIVE sentinel is written before the online() check, AP profile is not.
+        mock = self._run_window_with(nm_side)
+        self.assertEqual(mock.call_count, 1,
+                         'Only the ACTIVE sentinel should be written when already online')
         self.assertGreater(len(polls), 1)
 
     def test_skips_when_online_over_ethernet(self):
@@ -193,6 +211,8 @@ class RunWindowStationGuardTest(unittest.TestCase):
         # wlan0-only guard opened the setup AP on every boot forever even though
         # the device was already on the LAN.
         def nm_side(*args, **kwargs):
+            if args == ('radio', 'wifi', 'on'):
+                return ''
             if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
                 return 'disconnected'
             if args == ('-g', 'CONNECTIVITY', 'general'):
@@ -201,7 +221,122 @@ class RunWindowStationGuardTest(unittest.TestCase):
                 return ''
             raise AssertionError(f'unexpected nm call: {args}')
 
-        self._run_window_with(nm_side).assert_not_called()
+        # ACTIVE sentinel is written before the online() check, AP profile is not.
+        mock = self._run_window_with(nm_side)
+        self.assertEqual(mock.call_count, 1,
+                         'Only the ACTIVE sentinel should be written when already online')
+
+
+class ActiveSentinelTimingTest(unittest.TestCase):
+    """ACTIVE must be written before online() returns so that wifi-privileged.py
+    can preempt this service during the connectivity wait (not only after the AP
+    is up). Regression test for PIT-396."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_module()
+
+    DATA = {'ssid': 'Setup-SSID', 'key': 'password12'}
+
+    def test_active_written_before_online_check_completes(self):
+        """file_atomic(ACTIVE, ...) is called before online() returns True."""
+        active_written_at = []
+        online_returned_at = []
+        order = []
+
+        original_file_atomic = self.module.file_atomic
+        active_path = self.module.ACTIVE
+
+        def tracking_file_atomic(path, content):
+            if path == active_path:
+                order.append('active_write')
+            return MagicMock()
+
+        def tracking_online():
+            order.append('online_returned')
+            return True
+
+        clock = [0.0]
+        with patch.object(self.module, 'guest_enabled', return_value=False), \
+             patch.object(self.module.subprocess, 'run', return_value=MagicMock(returncode=1)), \
+             patch.object(self.module, 'nm', return_value=''), \
+             patch.object(self.module, '_ensure_runtime'), \
+             patch.object(self.module, 'online', side_effect=tracking_online), \
+             patch.object(self.module, 'file_atomic', side_effect=tracking_file_atomic):
+            self.module.run_window(self.DATA)
+
+        self.assertIn('active_write', order, 'ACTIVE must be written')
+        self.assertIn('online_returned', order, 'online() must be called')
+        active_idx = order.index('active_write')
+        online_idx = order.index('online_returned')
+        self.assertLess(active_idx, online_idx,
+                        'ACTIVE must be written before online() returns')
+
+
+class Rpi5RegDomainTest(unittest.TestCase):
+    """run_window() must call 'iw reg set GB' BEFORE radio-on so brcmfmac firmware accepts AP mode.
+
+    On RPi5 the firmware reads the kernel country code at driver initialisation
+    time (nmcli radio wifi on).  Calling iw reg set after radio-on has no
+    effect on the already-running firmware.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_module()
+
+    DATA = {'ssid': 'Setup-SSID', 'key': 'password12'}
+
+    def _run_capture(self):
+        """Run run_window() and return (subprocess_run_calls, nm_calls) order list."""
+        call_order = []
+
+        def fake_run(args, *a, **kw):
+            t = tuple(args) if isinstance(args, (list, tuple)) else (args,)
+            call_order.append(('run', t))
+            return MagicMock(returncode=1)
+
+        def nm_side(*args, **kwargs):
+            call_order.append(('nm', args))
+            if args == ('-g', 'GENERAL.STATE', 'device', 'show', self.module.DEVICE):
+                return 'disconnected'
+            return ''
+
+        with patch.object(self.module, 'guest_enabled', return_value=False), \
+             patch.object(self.module.subprocess, 'run', side_effect=fake_run), \
+             patch.object(self.module, 'nm', side_effect=nm_side), \
+             patch.object(self.module, 'ONLINE_WAIT', 0), \
+             patch.object(self.module.time, 'monotonic', lambda: 0.0), \
+             patch.object(self.module.time, 'sleep', lambda _s: None), \
+             patch.object(self.module, '_ensure_runtime'), \
+             patch.object(self.module, 'file_atomic'), \
+             patch.object(self.module, '_write_disclosure'), \
+             patch.object(self.module.subprocess, 'Popen', side_effect=OSError):
+            try:
+                self.module.run_window(self.DATA)
+            except Exception:
+                pass
+        return call_order
+
+    def test_iw_reg_set_called_on_ap_path(self):
+        """subprocess.run(('iw', 'reg', 'set', WIFI_COUNTRY)) must be called during run_window()."""
+        call_order = self._run_capture()
+        run_calls = [t for kind, t in call_order if kind == 'run']
+        expected = ('iw', 'reg', 'set', self.module.WIFI_COUNTRY)
+        self.assertIn(expected, run_calls,
+                      f"'iw reg set {self.module.WIFI_COUNTRY}' must be called; got: {run_calls!r}")
+
+    def test_iw_reg_set_before_radio_on(self):
+        """iw reg set must precede nmcli radio wifi on so brcmfmac firmware sees GB at init."""
+        call_order = self._run_capture()
+        reg_idx = next((i for i, (kind, t) in enumerate(call_order)
+                        if kind == 'run' and t[:3] == ('iw', 'reg', 'set')), None)
+        radio_idx = next((i for i, (kind, t) in enumerate(call_order)
+                          if kind == 'nm' and t == ('radio', 'wifi', 'on')), None)
+        self.assertIsNotNone(reg_idx, 'iw reg set must be called')
+        self.assertIsNotNone(radio_idx, 'nmcli radio wifi on must be called')
+        self.assertLess(reg_idx, radio_idx,
+                        'iw reg set GB must be called BEFORE nmcli radio wifi on')
 
 
 class OnlineTest(unittest.TestCase):
@@ -430,6 +565,148 @@ class DisclosureChannelTest(unittest.TestCase):
         for arg in seen_args:
             self.assertNotIn(data['key'], str(arg),
                              f"AP key must not appear in subprocess args: {arg!r}")
+
+    def test_ap_profile_loaded_from_nm_keyfile_dir(self):
+        """PIT-396: nmcli connection load ignores files outside NM's keyfile
+        directories, so the AP profile must be written and loaded from one.
+        /etc/NetworkManager/system-connections is the guaranteed-watched dir on
+        all Raspberry Pi OS versions; /run/NetworkManager/system-connections is
+        NM's compiled-in default but may be absent from the Pi OS keyfile path."""
+        nm_calls = []
+        written = []
+        with patch.object(self.module, 'guest_enabled', return_value=False), \
+             patch.object(self.module.subprocess, 'run', return_value=MagicMock(returncode=1)), \
+             patch.object(self.module, 'nm', side_effect=self._nm_side_no_ip(nm_calls)), \
+             patch.object(self.module, 'file_atomic', side_effect=lambda p, c: written.append(p)), \
+             patch.object(self.module, '_ensure_runtime'), \
+             patch.object(self.module, '_write_disclosure'), \
+             patch.object(self.module.subprocess, 'Popen', side_effect=OSError):
+            try:
+                self.module.run_window({'ssid': 'Setup-SSID', 'key': 'password12345678'})
+            except Exception:
+                pass
+
+        loads = [a[2] for a in nm_calls if a[0:2] == ('connection', 'load')]
+        self.assertEqual(len(loads), 1)
+        ap_path = Path(loads[0])
+        self.assertIn(ap_path, written)
+        self.assertIn(str(ap_path.parent), ('/etc/NetworkManager/system-connections',),
+                      'AP profile must be in the guaranteed-watched NM keyfile directory')
+
+
+class DisclosureFileModeTest(unittest.TestCase):
+    """PIT-396: _write_disclosure must create the file world-readable (0o644)
+    even when the process umask is 0o077, as set in the systemd unit."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_module()
+
+    def test_disclosure_mode_ignores_restrictive_umask(self):
+        """DISCLOSURE must be 0o644 regardless of umask=0o077."""
+        import os
+        import stat
+        import tempfile
+        import time
+        with tempfile.TemporaryDirectory() as tmpdir:
+            orig_disclosure = self.module.DISCLOSURE
+            self.module.DISCLOSURE = Path(tmpdir) / 'ap-disclosure.json'
+            old_mask = os.umask(0o077)
+            try:
+                self.module._write_disclosure('PitchTribe-Setup-TEST', 'password12', int(time.time()) + 300)
+                mode = stat.S_IMODE(os.stat(self.module.DISCLOSURE).st_mode)
+                self.assertEqual(mode, 0o644,
+                                 f'DISCLOSURE must be 0o644 but got 0o{mode:o}; '
+                                 'pitchtribe-setup-network.service has UMask=0077 so os.open() mode '
+                                 'must be overridden with os.fchmod()')
+            finally:
+                os.umask(old_mask)
+                self.module.DISCLOSURE = orig_disclosure
+
+
+class PostHandlerOriginTest(unittest.TestCase):
+    """PIT-396: do_POST must accept Origin: null (iOS/Android captive portal browsers)
+    and Content-Type with charset suffix (some mobile browsers append '; charset=UTF-8')."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.module = load_module()
+
+    def _make_handler(self, headers, body=b''):
+        from io import BytesIO
+        mod = self.module
+        handler = mod.Handler.__new__(mod.Handler)
+        handler.client_address = ('10.77.0.2', 55000)
+        handler.server = type('S', (), {'controller': type('C', (), {
+            'deadline': float('inf'), 'nonce': 'TEST_NONCE', 'pending': None,
+        })()})()
+        raw = (b'POST /connect HTTP/1.1\r\n' +
+               b''.join(f'{k}: {v}\r\n'.encode() for k, v in headers.items()) +
+               b'\r\n' + body)
+        handler.rfile = BytesIO(raw)
+        out = BytesIO()
+        handler.wfile = out
+        handler.path = '/connect'
+        handler.headers = {k: v for k, v in headers.items()}
+        # Minimal stubs so allowed() and do_POST() can run
+        handler.send_response = lambda code, msg=None: None
+        handler.send_header = lambda k, v: None
+        handler.end_headers = lambda: None
+        handler._responses = {}
+        handler._status = None
+        handler._body = None
+
+        def send_page(code, body_str):
+            handler._status = code
+            handler._body = body_str
+        handler.send_page = send_page
+        return handler
+
+    def _post_body(self, nonce='TEST_NONCE', ssid='TestSSID', password='password12'):
+        import urllib.parse
+        return urllib.parse.urlencode({'nonce': nonce, 'ssid': ssid, 'password': password}).encode()
+
+    def test_null_origin_accepted_captive_portal(self):
+        """Origin: null must pass the check — iOS/Android captive-portal browsers send this."""
+        body = self._post_body()
+        headers = {
+            'Host': '10.77.0.1:8088',
+            'Origin': 'null',
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Length': str(len(body)),
+        }
+        handler = self._make_handler(headers, body)
+        handler.do_POST()
+        self.assertNotEqual(handler._status, 404,
+                            'Origin: null should not be rejected with 404 (captive portal browsers use this)')
+
+    def test_content_type_with_charset_accepted(self):
+        """Content-Type: application/x-www-form-urlencoded; charset=UTF-8 must be accepted."""
+        body = self._post_body()
+        headers = {
+            'Host': '10.77.0.1:8088',
+            'Origin': 'http://10.77.0.1:8088',
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            'Content-Length': str(len(body)),
+        }
+        handler = self._make_handler(headers, body)
+        handler.do_POST()
+        self.assertNotEqual(handler._status, 415,
+                            'Content-Type with charset suffix should not be rejected with 415')
+
+    def test_foreign_origin_rejected(self):
+        """Origin from a different host must be rejected."""
+        body = self._post_body()
+        headers = {
+            'Host': '10.77.0.1:8088',
+            'Origin': 'http://evil.example.com',
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Length': str(len(body)),
+        }
+        handler = self._make_handler(headers, body)
+        handler.do_POST()
+        self.assertEqual(handler._status, 404,
+                         'Foreign Origin must be rejected')
 
 
 if __name__ == '__main__':

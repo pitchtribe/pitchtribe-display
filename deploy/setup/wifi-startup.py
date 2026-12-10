@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import socket
+import sys
 import time
 import uuid
 
@@ -123,6 +124,25 @@ def _read_disclosure():
         return None
 
 
+_ap_active_state = [False]  # tracks last known AP-active state for logging
+
+
+def _log_ap_state(disc):
+    """Log AP active/inactive transitions to the journal (stderr → systemd)."""
+    was_active = _ap_active_state[0]
+    now_active = disc is not None
+    if now_active and not was_active:
+        print(f'wifi-startup: AP active, ssid={disc["ssid"]!r}', file=sys.stderr)
+        _ap_active_state[0] = True
+    elif not now_active and was_active:
+        try:
+            exists = DISCLOSURE.exists()
+            print(f'wifi-startup: AP no longer active (file_exists={exists})', file=sys.stderr)
+        except OSError:
+            print('wifi-startup: AP no longer active', file=sys.stderr)
+        _ap_active_state[0] = False
+
+
 _qr_cache = {}
 
 
@@ -152,17 +172,17 @@ def _wifi_qr_string(ssid, key):
 
 
 AP_STYLE = '''<style>
-body{font:20px system-ui,sans-serif;max-width:62rem;margin:4vh auto;padding:0 1.5rem;color:#17202a;background:#fff}
-h1{font-size:1.6rem;margin-bottom:.3rem}
-.creds{background:#f4f7fa;border-radius:.6rem;padding:.8rem 1.2rem;margin:1rem 0}
-.creds dt{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:#4a5560;margin:.6rem 0 .1rem}
-.creds dd{font-size:1.5rem;font-weight:700;font-family:monospace;word-break:break-all;margin:0}
-.qrs{display:flex;gap:2.5rem;flex-wrap:wrap;margin:1.2rem 0;align-items:flex-start}
-.qr{text-align:center}
-.qr svg,.qr img{width:220px;height:220px;display:block}
-.qr p{font-size:.85rem;color:#4a5560;margin:.4rem 0 0}
-.hint{color:#4a5560;font-size:.9rem;margin-top:1.2rem}
-#countdown{font-size:.85rem;color:#4a5560;margin-top:.8rem}
+body{{font:20px system-ui,sans-serif;max-width:62rem;margin:4vh auto;padding:0 1.5rem;color:#17202a;background:#fff}}
+h1{{font-size:1.6rem;margin-bottom:.3rem}}
+.creds{{background:#f4f7fa;border-radius:.6rem;padding:.8rem 1.2rem;margin:1rem 0}}
+.creds dt{{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:#4a5560;margin:.6rem 0 .1rem}}
+.creds dd{{font-size:1.5rem;font-weight:700;font-family:monospace;word-break:break-all;margin:0}}
+.qrs{{display:flex;gap:2.5rem;flex-wrap:wrap;margin:1.2rem 0;align-items:flex-start}}
+.qr{{text-align:center}}
+.qr svg,.qr img{{width:220px;height:220px;display:block}}
+.qr p{{font-size:.85rem;color:#4a5560;margin:.4rem 0 0}}
+.hint{{color:#4a5560;font-size:.9rem;margin-top:1.2rem}}
+#countdown{{font-size:.85rem;color:#4a5560;margin-top:.8rem}}
 </style>'''
 
 AP_PAGE_TEMPLATE = (AP_STYLE + '''
@@ -246,6 +266,10 @@ async function refresh(){status.textContent='Searching for nearby networks…';t
 document.querySelector('#wifi').addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;status.textContent='Connecting…';try{const r=await fetch('/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssid:select.value,password:document.querySelector('#password').value})});const d=await r.json();if(!r.ok)throw Error(d.error||'Could not connect. Check the password and try again.');status.textContent='Connected. Opening PitchTribe…';location.href='/player'}catch(err){status.textContent=err.message}finally{button.disabled=false}});
 refresh();
 document.querySelector('#rescan').addEventListener('click',refresh);
+// The setup AP opens about a minute after boot, after this page has loaded.
+// Reload into the AP page (SSID, key, QR) as soon as it is up, unless someone
+// at the keyboard has already started typing a password here.
+(function apWatch(){fetch('/ap-status',{cache:'no-store'}).then(r=>r.json()).then(d=>{if(d.active&&!document.querySelector('#password').value)location.reload();setTimeout(apWatch,5000)}).catch(()=>setTimeout(apWatch,5000))})();
 </script>''' + REMOTE_SECTION + '''</html>'''
 
 # The same section on a route of its own. '/' is only served while wlan0 is
@@ -295,6 +319,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, PAGE, 'text/html; charset=utf-8')
         if self.path == '/ap-status':
             disc = _read_disclosure()
+            _log_ap_state(disc)
             if disc is None:
                 return self.send(200, json.dumps({'active': False}))
             return self.send(200, json.dumps({

@@ -23,11 +23,24 @@ ACTIVE = RUNTIME / 'active'
 DISCLOSURE = RUNTIME / 'ap-disclosure.json'
 LOCK = Path('/run/pitchtribe-radio.lock')
 NM_DIR = Path('/etc/NetworkManager/system-connections')
+# AP_FILE must be in NM_DIR — the same directory station profiles use and the
+# one NM is guaranteed to watch on every Raspberry Pi OS version.
+# /run/NetworkManager/system-connections is in NM's compiled-in default but
+# Raspberry Pi OS may override the keyfile path, causing nmcli connection load
+# to silently reject files there. Using NM_DIR is the only guarantee.
+# The per-device AP key is already on the SD card in
+# /var/lib/pitchtribe-setup/identity.json; a temporary copy in NM_DIR during
+# the 5-minute window adds no new persistent exposure. nmcli connection delete
+# (and the explicit unlink below) remove it on cleanup.
+AP_FILE = NM_DIR / 'pitchtribe-setup-ap.nmconnection'
 GUEST = Path('/var/lib/pitchtribe/portal-network.json')
 ADDR = '10.77.0.1'
 DEVICE = 'wlan0'
 WINDOW = 300
 ONLINE_WAIT = 45  # Seconds to wait for a lease before opening the setup AP.
+# brcmfmac on RPi5 (and newer kernels) refuses AP mode without a country code.
+# Must match PORTAL_COUNTRY in portal-apply.sh.
+WIFI_COUNTRY = 'GB'
 ONLINE_STATES = ('full', 'limited')
 
 
@@ -75,7 +88,8 @@ def keyfile(profile_id, profile_uuid, ssid, key, ap):
              'autoconnect=false' if ap else 'autoconnect=true',
              '' if ap else 'autoconnect-priority=100', '',
              '[wifi]', f'ssid={ssid}', f'mode={"ap" if ap else "infrastructure"}',
-             'band=bg' if ap else '', '', '[wifi-security]', 'key-mgmt=wpa-psk',
+             'band=bg' if ap else '', 'channel=6' if ap else '',
+             f'country-code={WIFI_COUNTRY}' if ap else '', '', '[wifi-security]', 'key-mgmt=wpa-psk',
              f'psk={key}', '', '[ipv4]', 'method=shared' if ap else 'method=auto',
              f'address1={ADDR}/24' if ap else '', '', '[ipv6]', 'method=disabled' if ap else 'method=auto', '']
     return '\n'.join(lines) + '\n'
@@ -88,28 +102,47 @@ def _ensure_runtime():
 
 
 def _make_runtime_kiosk_traversable():
-    """Allow the pitchtribe-wifi group (kiosk user) to traverse RUNTIME."""
+    """Allow any process to traverse RUNTIME (world-executable).
+
+    The AP key inside is already on-screen and on the SD card, so world-traversal
+    adds no meaningful new exposure for the 5-minute setup window.
+    """
     try:
         import grp
         gid = grp.getgrnam('pitchtribe-wifi').gr_gid
         os.lchown(RUNTIME, 0, gid)
-        os.chmod(RUNTIME, 0o710)
     except (KeyError, OSError):
-        pass  # Group absent in dev/CI; UART-only still works, on-screen unavailable
+        pass
+    try:
+        os.chmod(RUNTIME, 0o711)
+    except OSError:
+        pass
 
 
 def _write_disclosure(ssid, key, deadline):
-    """Write group-readable credential file for the on-screen disclosure channel."""
+    """Write world-readable credential file for the on-screen disclosure channel.
+
+    Mode 0o644 (world-readable): the AP key is a 5-minute temporary credential
+    already displayed on the TV and stored on the SD card in identity.json.
+    World-readable avoids a group-membership dependency that has consistently
+    prevented wifi-startup.py from reading the file on bench hardware.
+    """
+    gid = -1
     try:
         import grp
         gid = grp.getgrnam('pitchtribe-wifi').gr_gid
     except (ImportError, KeyError):
-        return  # Group absent in dev/CI; on-screen channel unavailable
+        pass  # Best-effort ownership; mode 0o644 ensures readability regardless
     content = json.dumps({'ssid': ssid, 'key': key, 'deadline': deadline}, separators=(',', ':'))
     tmp = DISCLOSURE.with_name('.' + DISCLOSURE.name + '-' + uuid.uuid4().hex)
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o640)
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
     try:
-        os.fchown(fd, 0, gid)
+        # os.open() mode is masked by the process umask (0077 in the systemd
+        # unit), so explicitly fchmod to override it.  os.fchmod is not
+        # affected by umask.
+        os.fchmod(fd, 0o644)
+        if gid >= 0:
+            os.fchown(fd, 0, gid)
         with os.fdopen(fd, 'w', encoding='utf-8') as out:
             out.write(content)
             out.flush()
@@ -204,6 +237,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'")
         self.end_headers()
         self.wfile.write(data)
+        self.wfile.flush()
 
     def do_GET(self):
         if not self.allowed() or self.path != '/':
@@ -222,9 +256,20 @@ class Handler(BaseHTTPRequestHandler):
                        '<p>If connection fails, reopen Wi-Fi setup and try again.</p>')
 
     def do_POST(self):
-        if not self.allowed() or self.path != '/connect' or self.headers.get('Origin') not in (None, f'http://{ADDR}:8088'):
+        # Allow Origin: null — iOS/Android captive portal browsers send 'null'
+        # when the page was opened via the "Sign in to network" prompt. The
+        # nonce provides the actual CSRF protection; Origin is defence-in-depth
+        # but must not block legitimate captive-portal submissions.
+        origin = self.headers.get('Origin')
+        origin_ok = origin in (None, 'null', f'http://{ADDR}:8088')
+        if not self.allowed() or self.path != '/connect' or not origin_ok:
+            print(f'setup-network: POST rejected: allowed={self.allowed()} '
+                  f'path={self.path!r} origin={origin!r}', file=sys.stderr)
             return self.send_page(404, 'Unavailable')
-        if self.headers.get('Content-Type') != 'application/x-www-form-urlencoded':
+        content_type = self.headers.get('Content-Type', '').split(';')[0].strip()
+        if content_type != 'application/x-www-form-urlencoded':
+            print(f'setup-network: POST rejected: content-type={self.headers.get("Content-Type")!r}',
+                  file=sys.stderr)
             return self.send_page(415, 'Unsupported form')
         try:
             size = int(self.headers.get('Content-Length', '-1'))
@@ -249,9 +294,45 @@ def run_window(data):
         return
     if 'unmanaged' in nm('-g', 'GENERAL.STATE', 'device', 'show', DEVICE).lower():
         return
-    if online():
-        return
+    # Set the regulatory domain BEFORE turning the radio on.  On RPi5 the
+    # brcmfmac firmware reads the kernel country code at the moment the driver
+    # initialises (nmcli radio wifi on); a later iw reg set has no effect on
+    # the already-running firmware.  The more reliable fix is to set
+    # cfg80211.ieee80211_regdom=GB in the kernel cmdline (install.sh) so the
+    # domain is GB before brcmfmac loads at boot.  This call is belt-and-
+    # suspenders and also surfaces any unexpected failure in the journal.
+    try:
+        reg_result = subprocess.run(('iw', 'reg', 'set', WIFI_COUNTRY), check=False,
+                                    capture_output=True, text=True, timeout=5)
+        if reg_result.returncode != 0:
+            print(f'setup-network: iw reg set {WIFI_COUNTRY} returned {reg_result.returncode}: '
+                  f'{reg_result.stderr.strip()!r}', file=sys.stderr)
+    except FileNotFoundError:
+        print('setup-network: iw not found — country must be set via cmdline', file=sys.stderr)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f'setup-network: iw reg set {WIFI_COUNTRY} error: {e}', file=sys.stderr)
+    # Log actual regulatory domain so bench failures are diagnosable from journal.
+    try:
+        reg_get = subprocess.run(('iw', 'reg', 'get'), capture_output=True, text=True, timeout=5)
+        country_line = next((ln.strip() for ln in reg_get.stdout.splitlines()
+                             if ln.strip().lower().startswith('country')), 'unknown')
+        print(f'setup-network: regulatory domain: {country_line!r}', file=sys.stderr)
+    except (FileNotFoundError, OSError, subprocess.TimeoutExpired):
+        pass
+    # Ensure the radio is on so the online() check reflects Wi-Fi state and
+    # the scan below sees results.  Best-effort: hardware block fails closed.
+    try:
+        nm('radio', 'wifi', 'on')
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        pass
     _ensure_runtime()
+    # Write ACTIVE before online() so wifi-privileged.py can preempt this
+    # service via systemctl stop during the connectivity wait, not only after
+    # the AP is up.
+    file_atomic(ACTIVE, 'active\n')
+    if online():
+        ACTIVE.unlink(missing_ok=True)
+        return
     previous_uuid = nm('-g', 'GENERAL.CON-UUID', 'device', 'show', DEVICE).strip()
     try:
         scan = nm('-t', '-f', 'SSID', 'device', 'wifi', 'list', 'ifname', DEVICE, timeout=12)
@@ -259,7 +340,7 @@ def run_window(data):
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         nearby = []
     ap_uuid = str(uuid.uuid4())
-    ap_file = RUNTIME / 'setup.nmconnection'
+    ap_file = AP_FILE
     controller = type('Controller', (), {})()
     controller.nonce = secrets.token_urlsafe(32)
     controller.deadline = time.monotonic() + WINDOW
@@ -267,13 +348,24 @@ def run_window(data):
     controller.nearby = nearby
     connected = False
     file_atomic(ap_file, keyfile('PitchTribe Temporary Setup', ap_uuid, data['ssid'], data['key'], True))
-    file_atomic(ACTIVE, 'active\n')
     _write_disclosure(data['ssid'], data['key'], int(time.time()) + WINDOW)
+    if DISCLOSURE.exists():
+        print(f'setup-network: disclosure written — ssid={data["ssid"]!r}', file=sys.stderr)
+    else:
+        print('setup-network: disclosure not written (group absent or write failed)', file=sys.stderr)
     server = None
     serial = None
     try:
         nm('connection', 'load', str(ap_file))
-        nm('connection', 'up', 'uuid', ap_uuid, 'ifname', DEVICE, timeout=35)
+        try:
+            nm('connection', 'up', 'uuid', ap_uuid, 'ifname', DEVICE, timeout=35)
+        except subprocess.CalledProcessError as e:
+            print(f'setup-network: AP activate failed ({WIFI_COUNTRY}): {e.stderr.strip()!r}',
+                  file=sys.stderr)
+            raise
+        except subprocess.TimeoutExpired:
+            print('setup-network: AP activate timed out after 35 s', file=sys.stderr)
+            raise
         # Start UART disclosure as best-effort second channel; AP comes up regardless
         ready_r = -1
         try:
@@ -294,7 +386,17 @@ def run_window(data):
                     os.close(ready_r)
                 except OSError:
                     pass
-        server = Server(controller)
+        # Retry binding to 10.77.0.1 for up to 5 s: NM may finish configuring
+        # the AP interface a moment after reporting connection up.
+        for _bind_attempt in range(10):
+            try:
+                server = Server(controller)
+                break
+            except OSError as _e:
+                if _bind_attempt == 9:
+                    print(f'setup-network: AP HTTP bind failed after retries: {_e}', file=sys.stderr)
+                    raise
+                time.sleep(0.5)
         while time.monotonic() < controller.deadline and controller.pending is None:
             server.handle_request()
         if controller.pending is not None:
@@ -303,16 +405,50 @@ def run_window(data):
             station_uuid = re.search(r'^uuid=(.+)$', controller.pending, re.M).group(1)
             profile_file = NM_DIR / ('pitchtribe-club-' + station_uuid + '.nmconnection')
             try:
+                # Explicitly tear down the AP before switching to station mode.
+                # brcmfmac on RPi5 sometimes fails to auto-switch when NM
+                # implicitly deactivates the AP; an explicit down first lets the
+                # driver exit AP mode cleanly before the station connect starts.
+                try:
+                    nm('connection', 'down', 'uuid', ap_uuid)
+                    print('setup-network: AP down before station connect', file=sys.stderr)
+                except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as _e:
+                    print(f'setup-network: AP down warning: {_e}', file=sys.stderr)
+                # Poll until wlan0 leaves AP mode before attempting station
+                # connect. brcmfmac on RPi5 can take several seconds to exit AP
+                # mode; active polling is more reliable than a fixed sleep.
+                for _wait in range(10):
+                    try:
+                        state = nm('-g', 'GENERAL.STATE', 'device', 'show', DEVICE).strip().lower()
+                        if any(s in state for s in ('disconnected', 'unavailable', 'unmanaged')):
+                            print(f'setup-network: wlan0 left AP mode (state={state!r})', file=sys.stderr)
+                            break
+                    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                        pass
+                    time.sleep(1)
+                else:
+                    print('setup-network: wlan0 still active after 10 s — continuing', file=sys.stderr)
+                time.sleep(1)
                 file_atomic(profile_file, controller.pending)
                 nm('connection', 'load', str(profile_file))
-                nm('connection', 'up', 'uuid', station_uuid, 'ifname', DEVICE, timeout=45)
-                for _ in range(20):
+                try:
+                    nm('connection', 'up', 'uuid', station_uuid, 'ifname', DEVICE, timeout=60)
+                except subprocess.CalledProcessError as _e:
+                    print(f'setup-network: station connect failed: {_e.stderr.strip()!r}',
+                          file=sys.stderr)
+                    raise
+                except subprocess.TimeoutExpired:
+                    print('setup-network: station connect timed out after 60 s', file=sys.stderr)
+                    raise
+                for _ in range(40):
                     if station_ready(station_uuid):
                         break
                     time.sleep(1)
                 else:
+                    print('setup-network: station connect: IP not assigned after 40 s', file=sys.stderr)
                     raise RuntimeError('station did not acquire address')
                 connected = True
+                print('setup-network: station connected', file=sys.stderr)
                 # An existing valid profile is retained until the new one succeeds.
             except Exception:
                 if profile_file.exists():
@@ -326,6 +462,7 @@ def run_window(data):
         subprocess.run(('nmcli', 'connection', 'delete', 'uuid', ap_uuid), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         ap_file.unlink(missing_ok=True)
         ACTIVE.unlink(missing_ok=True)
+        print('setup-network: disclosure removed', file=sys.stderr)
         DISCLOSURE.unlink(missing_ok=True)
         if serial and serial.poll() is None:
             serial.terminate()
@@ -372,7 +509,8 @@ def cleanup_stale():
                      ('nmcli', 'connection', 'delete', 'id', 'PitchTribe Temporary Setup'),
                      ('dtoverlay', '-r', 'uart0')):
             subprocess.run(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        (RUNTIME / 'setup.nmconnection').unlink(missing_ok=True)
+        AP_FILE.unlink(missing_ok=True)
+        (RUNTIME / 'setup.nmconnection').unlink(missing_ok=True)  # Pre-PIT-396 location.
         ACTIVE.unlink(missing_ok=True)
         DISCLOSURE.unlink(missing_ok=True)
 
