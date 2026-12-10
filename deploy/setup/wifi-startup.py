@@ -172,17 +172,17 @@ def _wifi_qr_string(ssid, key):
 
 
 AP_STYLE = '''<style>
-body{font:20px system-ui,sans-serif;max-width:62rem;margin:4vh auto;padding:0 1.5rem;color:#17202a;background:#fff}
-h1{font-size:1.6rem;margin-bottom:.3rem}
-.creds{background:#f4f7fa;border-radius:.6rem;padding:.8rem 1.2rem;margin:1rem 0}
-.creds dt{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:#4a5560;margin:.6rem 0 .1rem}
-.creds dd{font-size:1.5rem;font-weight:700;font-family:monospace;word-break:break-all;margin:0}
-.qrs{display:flex;gap:2.5rem;flex-wrap:wrap;margin:1.2rem 0;align-items:flex-start}
-.qr{text-align:center}
-.qr svg,.qr img{width:220px;height:220px;display:block}
-.qr p{font-size:.85rem;color:#4a5560;margin:.4rem 0 0}
-.hint{color:#4a5560;font-size:.9rem;margin-top:1.2rem}
-#countdown{font-size:.85rem;color:#4a5560;margin-top:.8rem}
+body{{font:20px system-ui,sans-serif;max-width:62rem;margin:4vh auto;padding:0 1.5rem;color:#17202a;background:#fff}}
+h1{{font-size:1.6rem;margin-bottom:.3rem}}
+.creds{{background:#f4f7fa;border-radius:.6rem;padding:.8rem 1.2rem;margin:1rem 0}}
+.creds dt{{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:#4a5560;margin:.6rem 0 .1rem}}
+.creds dd{{font-size:1.5rem;font-weight:700;font-family:monospace;word-break:break-all;margin:0}}
+.qrs{{display:flex;gap:2.5rem;flex-wrap:wrap;margin:1.2rem 0;align-items:flex-start}}
+.qr{{text-align:center}}
+.qr svg,.qr img{{width:220px;height:220px;display:block}}
+.qr p{{font-size:.85rem;color:#4a5560;margin:.4rem 0 0}}
+.hint{{color:#4a5560;font-size:.9rem;margin-top:1.2rem}}
+#countdown{{font-size:.85rem;color:#4a5560;margin-top:.8rem}}
 </style>'''
 
 AP_PAGE_TEMPLATE = (AP_STYLE + '''
