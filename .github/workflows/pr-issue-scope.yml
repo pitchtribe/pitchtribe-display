@@ -28,7 +28,16 @@ jobs:
         run: |
           set -uo pipefail
 
-          subjects="$(git log "${BASE_SHA}..HEAD" --format=%s)"
+          # HEAD is the synthetic merge commit (refs/pull/N/merge): HEAD^1 is the
+          # current main tip, HEAD^2 is the actual PR branch tip.  Use merge-base
+          # so BASE_SHA drifting (when an unrelated PR merges to main after the
+          # last synchronize event) can't pull foreign commits into the range.
+          if git rev-parse -q --verify HEAD^2 >/dev/null 2>&1; then
+            base="$(git merge-base HEAD^1 HEAD^2)"
+            subjects="$(git log "${base}..HEAD^2" --format=%s)"
+          else
+            subjects="$(git log "${BASE_SHA}..HEAD" --format=%s)"
+          fi
           echo "Commits in this PR:"
           printf '%s\n' "$subjects"
           echo
