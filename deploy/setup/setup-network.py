@@ -393,16 +393,36 @@ def run_window(data):
             station_uuid = re.search(r'^uuid=(.+)$', controller.pending, re.M).group(1)
             profile_file = NM_DIR / ('pitchtribe-club-' + station_uuid + '.nmconnection')
             try:
+                # Explicitly tear down the AP before switching to station mode.
+                # brcmfmac on RPi5 sometimes fails to auto-switch when NM
+                # implicitly deactivates the AP; an explicit down first lets the
+                # driver exit AP mode cleanly before the station connect starts.
+                try:
+                    nm('connection', 'down', 'uuid', ap_uuid)
+                    print('setup-network: AP down before station connect', file=sys.stderr)
+                except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as _e:
+                    print(f'setup-network: AP down warning: {_e}', file=sys.stderr)
+                time.sleep(2)
                 file_atomic(profile_file, controller.pending)
                 nm('connection', 'load', str(profile_file))
-                nm('connection', 'up', 'uuid', station_uuid, 'ifname', DEVICE, timeout=45)
-                for _ in range(20):
+                try:
+                    nm('connection', 'up', 'uuid', station_uuid, 'ifname', DEVICE, timeout=60)
+                except subprocess.CalledProcessError as _e:
+                    print(f'setup-network: station connect failed: {_e.stderr.strip()!r}',
+                          file=sys.stderr)
+                    raise
+                except subprocess.TimeoutExpired:
+                    print('setup-network: station connect timed out after 60 s', file=sys.stderr)
+                    raise
+                for _ in range(40):
                     if station_ready(station_uuid):
                         break
                     time.sleep(1)
                 else:
+                    print('setup-network: station connect: IP not assigned after 40 s', file=sys.stderr)
                     raise RuntimeError('station did not acquire address')
                 connected = True
+                print('setup-network: station connected', file=sys.stderr)
                 # An existing valid profile is retained until the new one succeeds.
             except Exception:
                 if profile_file.exists():
