@@ -73,3 +73,10 @@ jobs:
         # (PIT-402: on a Pi 4 it was speaking into the headphone socket).
         working-directory: .
         run: bash deploy/test-audio-sink.sh
+
+      - name: Test following the TV (deploy/audio-watch.sh)
+        # The same decision, taken again after the screen has started: a
+        # clubhouse leaves the card on and switches the TV on in the evening, so
+        # the output chosen at boot is the output for a TV that was not there.
+        working-directory: .
+        run: bash deploy/test-audio-watch.sh

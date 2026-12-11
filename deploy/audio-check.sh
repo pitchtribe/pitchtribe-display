@@ -52,6 +52,34 @@ else
   echo "headphone jack. Restart it: systemctl restart pitchtribe-kiosk"
 fi
 
+say "Is the kiosk still on the output the TV is on"
+in_use="$(cat /run/pitchtribe-kiosk/audio-sink 2>/dev/null || true)"
+tv_on=""
+have pitchtribe-audio-sink \
+  && tv_on="$(HDMI_ONLY=1 WAIT=0 pitchtribe-audio-sink 2>/dev/null || true)"
+if ! have pitchtribe-audio-sink; then
+  echo "pitchtribe-audio-sink is not installed, so this card predates PIT-402:"
+  echo "update it (deploy/install.sh) before reading anything else here."
+elif [[ -z "$in_use" ]]; then
+  echo "the kiosk is not running, so it has recorded no output"
+elif [[ -z "$tv_on" ]]; then
+  echo "kiosk output: card $in_use. No HDMI socket reports a TV with audio, so"
+  echo "there is nothing to follow — switch the TV on and run this again."
+elif [[ "$tv_on" == "$in_use" ]]; then
+  echo "kiosk output: card $in_use, which is the socket the TV is on. Correct."
+else
+  if [[ "$in_use" == none ]]; then
+    echo "the kiosk started with no audio output at all (the TV was off then),"
+    echo "and the TV is now on card $tv_on."
+  else
+    echo "kiosk output: card $in_use, but the TV is on card $tv_on."
+  fi
+  echo "pitchtribe-audio-watch should have caught this within a minute:"
+  echo "  systemctl status pitchtribe-audio-watch"
+  echo "Restarting the kiosk picks the TV up straight away:"
+  echo "  systemctl restart pitchtribe-kiosk"
+fi
+
 say "speech-dispatcher's output method"
 grep -E '^(AudioOutputMethod|AudioALSADevice|DefaultModule)' /etc/speech-dispatcher/speechd.conf 2>/dev/null \
   || echo "not set in /etc/speech-dispatcher/speechd.conf — it will try PulseAudio, which this card has not got"

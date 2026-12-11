@@ -12,6 +12,10 @@
 # prefer that. kiosk.sh runs this on every start, because the TV may be on the
 # other HDMI socket, or on none, by the time the card next boots.
 #
+# HDMI_ONLY=1 asks the narrower question — which socket has the TV on it, with
+# no fallback — which is what pitchtribe-audio-watch needs to tell "the TV just
+# came on" from "there is still no TV".
+#
 # PITCHTRIBE_ASOUND repoints /proc/asound so this can be tested off a Pi; see
 # deploy/test-audio-sink.sh.
 set -uo pipefail
@@ -60,6 +64,6 @@ for _ in $(seq 1 "${WAIT:-10}"); do
   sleep 1
 done
 [[ -n "$sink" ]] || sink="$(hdmi_sink || true)"
-[[ -n "$sink" ]] || sink="$(jack_sink || true)"
+[[ -n "$sink" || "${HDMI_ONLY:-0}" == 1 ]] || sink="$(jack_sink || true)"
 [[ -n "$sink" ]] || exit 1
 printf '%s\n' "$sink"

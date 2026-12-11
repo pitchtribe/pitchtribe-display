@@ -11,6 +11,13 @@ ExecStart=/usr/local/bin/pitchtribe-kiosk
 Restart=always
 RestartSec=5
 
+# /run/pitchtribe-kiosk, owned by the kiosk user and removed when the kiosk
+# stops. kiosk.sh records the audio output it chose there, so
+# pitchtribe-audio-watch can see when the TV has moved since - and sees nothing
+# at all, rather than a stale card number, while the kiosk is down.
+RuntimeDirectory=pitchtribe-kiosk
+RuntimeDirectoryMode=0755
+
 # Give the kiosk a real logind seat session on tty1 so cage can use the
 # display, GPU and input devices.
 PAMName=login

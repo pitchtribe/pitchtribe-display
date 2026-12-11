@@ -106,6 +106,8 @@ sudo pitchtribe/deploy/install.sh
 
 This installs Node 22, the server as `pitchtribe.service` on port 80 (data in `/var/lib/pitchtribe`),
 and `pitchtribe-kiosk.service`, which is Chromium inside the `cage` Wayland kiosk on HDMI.
+`pitchtribe-audio-watch.service` comes with it: Bingo reads the numbers out, so when a TV is
+switched on hours after the Pi it restarts the kiosk onto the socket that TV is on.
 It also sets up mDNS so the dashboard is at `http://<hostname>.local`. Each Pi's screen id is
 its hostname.
 

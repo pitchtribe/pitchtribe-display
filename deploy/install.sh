@@ -547,6 +547,11 @@ if [[ "${PITCHTRIBE_NO_KIOSK:-0}" != 1 ]]; then
   # nobody calls them".
   install -m 0755 "$SRC_DIR/deploy/audio-sink.sh" /usr/local/bin/pitchtribe-audio-sink
   install -m 0755 "$SRC_DIR/deploy/audio-check.sh" /usr/local/bin/pitchtribe-audio-check
+  # The kiosk picks its output when it starts; a clubhouse switches the TV on
+  # hours later. This watches for that and restarts the kiosk so the caller
+  # follows the TV instead of staying with whatever was there at boot.
+  install -m 0755 "$SRC_DIR/deploy/audio-watch.sh" /usr/local/bin/pitchtribe-audio-watch
+  install -m 0644 "$SRC_DIR/deploy/pitchtribe-audio-watch.service" /etc/systemd/system/pitchtribe-audio-watch.service
   cat >/etc/default/pitchtribe-kiosk <<EOF
 # Read by pitchtribe-kiosk.service. @HOSTNAME@ becomes this Pi's hostname when the
 # kiosk starts, so each Pi shows its own screen (and an SD card image works on any Pi).
@@ -566,11 +571,12 @@ EOF
   # The kiosk takes over the first console; boot to the console, not a desktop.
   systemctl set-default multi-user.target
   systemctl disable getty@tty1.service 2>/dev/null || true
-  systemctl enable pitchtribe-kiosk.service
+  systemctl enable pitchtribe-kiosk.service pitchtribe-audio-watch.service
   if [[ "$WIFI_SETUP" == 1 ]]; then
     start_now start pitchtribe-wifi-startup.service || true
   fi
   start_now restart pitchtribe-kiosk.service || true
+  start_now restart pitchtribe-audio-watch.service || true
   KIOSK_ENV_FILE=/etc/default/pitchtribe-kiosk
 fi
 

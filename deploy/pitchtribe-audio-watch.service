@@ -1,0 +1,30 @@
+[Unit]
+Description=PitchTribe: follow the TV when it is switched on after the screen
+Documentation=file:/usr/local/bin/pitchtribe-audio-watch
+After=pitchtribe-kiosk.service
+# Not Requires=: the kiosk restarting is this unit's whole job, so it must not
+# be dragged down with it.
+Wants=pitchtribe-kiosk.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/pitchtribe-audio-watch
+Restart=always
+RestartSec=10
+# Root, because it restarts a system unit. Everything else it does is reading
+# two files in /proc and /run.
+ProtectHome=true
+ProtectSystem=full
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target
