@@ -150,11 +150,19 @@ function createPortalApp({
   // trying to open) are sent to the portal. That redirect is what triggers the
   // phone's sign-in sheet. The original URL is preserved so the "you're online"
   // page can offer a Continue link back to it.
+  //
+  // The connection is closed after the redirect. The phone opened it to the
+  // outside host and nftables NATed it here; conntrack keeps that mapping for
+  // the life of the connection. Left open (keep-alive), the phone reuses it
+  // after the guest accepts, so its connectivity probe and the Continue link
+  // land back on the portal instead of the internet, and the sign-in sheet
+  // never sees it is online. A fresh connection skips the redirect.
   app.use((req, res, next) => {
     const host = String(req.headers.host || '').replace(/:\d+$/, '').toLowerCase();
     if (host !== portalHost) {
       const original = sanitizeNext(`http://${req.headers.host}${req.url}`, portalHost);
       const qs = original ? `?next=${encodeURIComponent(original)}` : '';
+      res.set('Connection', 'close');
       return res.redirect(302, `http://${portalHost}/${qs}`);
     }
     next();
