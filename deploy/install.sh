@@ -506,7 +506,9 @@ fi
 if [[ "${PITCHTRIBE_NO_KIOSK:-0}" != 1 ]]; then
   # ----------------------------------------------------------------- kiosk
   log "Installing the kiosk display (cage + Chromium)"
-  apt-get install -y -q cage fonts-noto-color-emoji
+  # speech-dispatcher + espeak-ng give Chromium an offline voice, so a screen
+  # showing Bingo can read the numbers out (kiosk.sh turns it on).
+  apt-get install -y -q cage fonts-noto-color-emoji speech-dispatcher espeak-ng
   if ! command -v chromium >/dev/null && ! command -v chromium-browser >/dev/null; then
     apt-get install -y -q chromium || apt-get install -y -q chromium-browser
   fi

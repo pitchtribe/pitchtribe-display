@@ -15,7 +15,7 @@ const { mountBackupRoutes } = require('./backup-routes');
 const { mountRemoteAccessRoutes } = require('./remote-access-routes');
 const { mountPowerRoutes } = require('./power-routes');
 const { mountUserRoutes } = require('./user-routes');
-const { mountBingo } = require('./bingo');
+const { mountBingo, screenBingo } = require('./bingo');
 const um = require('./user-model');
 const setup = require('./setup');
 const { AuditLogger } = require('./audit-log');
@@ -689,6 +689,14 @@ function createApp(opts = {}) {
       clubName: d.settings.clubName || 'PitchTribe',
       language: (screen && screen.language) || d.settings.language || 'en',
       screen: screen ? { id: screen.id, name: screen.name, rotation: screen.rotation || 0 } : null,
+      // A live mode that replaces the playlist until cleared. It is in the
+      // manifest (not only pushed) so a screen that reboots or misses a push
+      // still comes back in the right mode, with the game so far.
+      takeover: screen?.takeover?.mode ? {
+        mode: screen.takeover.mode,
+        since: screen.takeover.since,
+        ...(screen.takeover.mode === 'bingo' ? { bingo: screenBingo(store) } : {}),
+      } : null,
       playlist: playlist
         ? { id: playlist.id, name: playlist.name, showClock: playlist.showClock, ticker: playlist.ticker }
         : null,
@@ -913,7 +921,7 @@ function createApp(opts = {}) {
   // ---------- Dashboard API ----------
   const api = express.Router();
   api.use(requireAuth);
-  mountBingo({ app, api, store });
+  mountBingo({ app, api, store, hub });
 
   // Backups: USB stick (via the root helper) and download/restore a file.
   const backups = mountBackupRoutes({
@@ -1447,6 +1455,27 @@ function createApp(opts = {}) {
   }));
 
   // Screens -----------------------------------------------------------------
+  const TAKEOVER_MODES = ['bingo'];
+  const takeoverFrom = (mode) => {
+    if (mode === null || mode === '') return null;
+    if (!TAKEOVER_MODES.includes(mode)) throw v.bad('Unknown screen mode');
+    return { mode, since: new Date().toISOString() };
+  };
+
+  // Put several screens (all of them when no ids are given) into a live mode,
+  // or back to their playlists with mode: null.
+  api.post(
+    '/screens/takeover',
+    route((req, res) => {
+      const takeover = takeoverFrom(req.body.mode ?? null);
+      const ids = req.body.screenIds;
+      if (ids !== undefined && (!Array.isArray(ids) || ids.length > MAX_SCREENS)) throw v.bad('Choose screens from the list');
+      const screens = ids === undefined ? data().screens : ids.map((id) => findOr404(data().screens, String(id), 'Screen'));
+      store.mutate(() => { for (const s of screens) s.takeover = takeover; });
+      res.json({ screens: screens.map(screenView) });
+    })
+  );
+
   api.patch(
     '/screens/:id',
     route((req, res) => {
@@ -1466,6 +1495,10 @@ function createApp(opts = {}) {
       if (req.body.musicSchedule !== undefined) update.musicSchedule = v.schedule(req.body.musicSchedule);
       if (req.body.rotation !== undefined) update.rotation = v.oneOf(Number(req.body.rotation), ROTATIONS, 0);
       if (req.body.language !== undefined) update.language = v.oneOf(req.body.language, i18n.codes, '');
+      if (req.body.takeover !== undefined) {
+        const mode = req.body.takeover && typeof req.body.takeover === 'object' ? req.body.takeover.mode : req.body.takeover;
+        update.takeover = takeoverFrom(mode ?? null);
+      }
       store.mutate(() => Object.assign(screen, update));
       res.json(screenView(screen));
     })

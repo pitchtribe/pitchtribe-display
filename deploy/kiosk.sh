@@ -50,6 +50,7 @@ exec cage -d -s -- "$CHROMIUM" \
   --disable-features=Translate,MediaRouter \
   --check-for-update-interval=31536000 \
   --autoplay-policy=no-user-gesture-required \
+  --enable-speech-dispatcher \
   --password-store=basic \
   --overscroll-history-navigation=0 \
   --enable-gpu-rasterization \
