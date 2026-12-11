@@ -32,6 +32,13 @@
 <h3 id="restarts">The Pi restarts on its own, or shows a lightning bolt</h3>
 <p>That’s nearly always the power supply not providing enough power. Use the official Raspberry Pi supply for your model, plugged straight into the wall rather than an extension with lots of other things on it.</p>
 
+<h3 id="bingo-silent">Bingo shows the numbers but nobody calls them</h3>
+<p>The screen reads the numbers out through the TV, so the TV needs to be getting the sound. Check it isn’t muted, that the volume is up, and that it’s on the HDMI input the Pi is plugged into.</p>
+<p>If it’s still silent, the Pi may be sending the sound somewhere else. Restart the screen: it picks the HDMI socket with a TV on it each time it starts. On a Pi 4 that matters — left to itself, the Pi uses the small round headphone socket, which usually has nothing in it.</p>
+<p>To hear what the Pi can send, turn the TV up and run this over SSH:</p>
+<pre><code>sudo pitchtribe-audio-check</code></pre>
+<p>It plays a test sound and a test call, and says which part is quiet. Most HDMI switches and some adaptors don’t pass sound through, so plug the Pi straight into the TV if you can.</p>
+
 <h3 id="old-content">The TV isn’t showing my latest changes</h3>
 <p>Check the screen shows as <strong>Online</strong> under Screens and that it’s playing the playlist you changed. Check the item’s <strong>Timing</strong> allows it to show now — its badge should say <em>Live now</em>. Then use <strong>Reload</strong> on the Screens page. If the screen is offline, check the Pi’s network connection.</p>
 
@@ -53,6 +60,15 @@
   <li>The setup window opens automatically on service start and stays open for five minutes. If it expires or the connection fails, restart the setup service to try again. This setup is unavailable while Guest Wi-Fi is running.</li>
   <li>Networks with a sign-in page (like many guest networks) won’t work. Use the club’s main network.</li>
   <li>If the router is far away or behind thick walls, use a network cable instead.</li>
+</ul>
+
+<h3 id="bingo-qr-error">The Bingo QR code gives an error on a phone</h3>
+<p>Phones on the guest Wi-Fi reach the Bingo game through the guest sign-in page, which hands it on to the dashboard. If the phone shows <strong>502</strong> or “bad gateway”, that hand-off isn’t finding the dashboard.</p>
+<ul>
+  <li>Check the dashboard itself opens on the club’s own network. If it doesn’t, fix that first — the game is served by the dashboard.</li>
+  <li>Update PitchTribe. Up to and including v1.1.0 the sign-in page looked for the dashboard on the wrong port, so every phone that scanned the code got a 502.</li>
+  <li>If this club’s dashboard was moved to another port, run the installer again so the sign-in page is told the new one.</li>
+  <li>Clubs serving the dashboard over HTTPS only don’t offer Bingo on phones at all.</li>
 </ul>
 
 <h3 id="imager-customise">Imager didn’t offer to customise the card</h3>

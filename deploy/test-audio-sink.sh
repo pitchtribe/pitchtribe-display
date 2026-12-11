@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Tests deploy/audio-sink.sh against faked /proc/asound trees, so the choice
+# that decides whether a club hears the Bingo caller can be checked without a
+# Pi. Run: bash deploy/test-audio-sink.sh
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SINK="$HERE/audio-sink.sh"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+fails=0
+pass() { printf 'ok   %s\n' "$1"; }
+fail() { printf 'FAIL %s: %s\n' "$1" "$2"; fails=$((fails + 1)); }
+
+card() { # $1 tree  $2 card number  $3 id  [$4 monitor_present  $5 eld_valid]
+  local dir="$TMP/$1/card$2"
+  mkdir -p "$dir"
+  printf '%s\n' "$3" >"$dir/id"
+  if [[ $# -ge 5 ]]; then
+    printf 'monitor_present\t\t%s\neld_valid\t\t%s\nmonitor_name\t\tTEST TV\n' "$4" "$5" >"$dir/eld#0.0"
+  fi
+}
+
+check() { # $1 name  $2 tree  $3 expected stdout ("" = expect failure)
+  local got status
+  got="$(PITCHTRIBE_ASOUND="$TMP/$2" WAIT=0 bash "$SINK" 2>/dev/null)"
+  status=$?
+  if [[ -z "$3" ]]; then
+    [[ $status -ne 0 && -z "$got" ]] && pass "$1" || fail "$1" "expected no sink, got '$got' (exit $status)"
+  else
+    [[ "$got" == "$3" ]] && pass "$1" || fail "$1" "expected card $3, got '$got' (exit $status)"
+  fi
+}
+
+# A Pi 4: the headphone jack is card 0, so ALSA's untouched default misses the
+# TV entirely. This is the club's reported fault, and the case that matters.
+card pi4 0 Headphones
+card pi4 1 vc4hdmi0 1 1
+card pi4 2 vc4hdmi1 0 0
+check "Pi 4 with the TV on HDMI0 picks the HDMI card, not card 0" pi4 1
+
+# The same Pi with the TV moved to the second socket.
+card pi4b 0 Headphones
+card pi4b 1 vc4hdmi0 0 0
+card pi4b 2 vc4hdmi1 1 1
+check "Pi 4 with the TV on HDMI1 follows the TV" pi4b 2
+
+# A Pi 5 has no headphone jack at all.
+card pi5 0 vc4hdmi0 0 0
+card pi5 1 vc4hdmi1 1 1
+check "Pi 5 picks the socket with the TV on it" pi5 1
+
+# A monitor that reports no audio (DVI adapter, or an HDMI switch in the way):
+# the jack is worse than the TV but better than certain silence.
+card dvi 0 Headphones
+card dvi 1 vc4hdmi0 1 0
+check "no usable HDMI audio falls back to the headphone jack" dvi 0
+
+# Nothing to fall back to.
+card none 0 vc4hdmi0 0 0
+check "a Pi 5 with no TV audio reports no sink rather than guessing" none ""
+
+mkdir -p "$TMP/empty"
+check "no sound cards at all reports no sink" empty ""
+
+# An unplugged connector keeps its ELD file but clears monitor_present.
+card unplug 0 Headphones
+card unplug 1 vc4hdmi0 0 1
+check "a stale ELD with the TV unplugged is not chosen" unplug 0
+
+printf '\n%s\n' "$([[ $fails -eq 0 ]] && echo 'all audio-sink tests passed' || echo "$fails test(s) failed")"
+exit $((fails > 0))

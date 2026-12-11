@@ -17,6 +17,11 @@ Environment=NODE_ENV=production
 Environment=DATA_DIR=/var/lib/pitchtribe
 Environment=PORTAL_HOST=10.42.0.1
 Environment=PORTAL_PORT=8082
+# The only path forwarded off the guest bridge: /play/ and /api/play/ go to the
+# dashboard on loopback, so a phone can play Bingo without being let onto the
+# club's network. install.sh substitutes the club's real dashboard port, which
+# is 80 on a stock card; 0 switches Bingo on a phone off (HTTPS-only clubs).
+Environment=PLAYER_PORT=@PORT@
 ExecStart=/usr/bin/env node /opt/pitchtribe/app/portal-server.js
 Restart=always
 RestartSec=3

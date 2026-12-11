@@ -1,16 +1,89 @@
-# Guest player commissioning — NOT RUN ON HARDWARE
+# Guest player commissioning
 
-Base: PR #115, 09e6f9fe94812a0d1bb2ead01e363e2b48d6d0e0.
-Proxy patch requires separate Security review before release. No deployment or merge performed.
+Two faults were reported from a club running v1.1.0, and both are fixed on this
+branch:
 
-Host verification: node --test app/test/portal.test.js app/test/play.test.js app/test/portal-play-proxy.test.js — 20 passed (2026-12-11).
-The loopback upstream is port 8080 (standard image app port). Custom app ports require explicit wiring before use.
+1. **A phone on the guest Wi-Fi got a 502 from the Bingo QR.** The portal
+   forwards `/play/` to the dashboard on loopback and was built with a
+   hard-coded port 8080. The dashboard is on **80** on a stock card
+   (`PITCHTRIBE_PORT`, `deploy/install.sh`), so nothing was listening.
+   install.sh now renders the club's real port into
+   `pitchtribe-portal.service` as `PLAYER_PORT`, and `playerProxy()` refuses to
+   start without one rather than guessing. The earlier note in this file
+   claiming 8080 was "the standard image app port" was wrong.
+2. **The numbers were not read out.** The screen reads them through Chromium's
+   speech-dispatcher voice, and nothing in the image ever chose an audio
+   output. A Pi OS Lite card has no PulseAudio, so ALSA's own default applies —
+   card 0, which on a Pi 4 is the 3.5 mm headphone jack, not the TV.
+   `pitchtribe-audio-sink` now picks the HDMI output whose connector reports a
+   monitor, `kiosk.sh` makes that the kiosk user's default on every start, and
+   speech-dispatcher is pointed at ALSA instead of a PulseAudio server that
+   does not exist.
 
-On each Pi 4 and Pi 5, record image revision, hardware model, OS/kernel, app SHA, phone OS/browser versions and redacted evidence:
-1. Boot with WAN unplugged. Verify physical-button-only commissioning and unique device AP credentials using the private operator procedure; never include secrets in photos or logs.
-2. Confirm pitchtribe and pitchtribe-portal service status, portal UID and db.json permission denial. Record redacted systemctl status and nft list ruleset, not environment files or credentials.
-3. Connect two guest phones. Scan TV QR: URL only, http://10.42.0.1/play/. Confirm pages load with no external requests. Confirm independent cards, live calls, refresh/reconnect retention and auto/manual marking.
-4. Submit valid and invalid claims; verify caller accepts/rejects and TV player count. Start new game and verify old cards become invalid.
-5. From guest Wi-Fi verify port 8080 and staff LAN are unreachable. Through port 80 and 8082 verify /admin, /api/auth/me, /api/settings and traversal paths cannot return app/admin data. Verify the portal still handles captive probes and acceptance.
-6. Keep SSE active for five minutes, disconnect/reconnect a phone, restart portal service and repeat. Confirm recovery and no leaked sockets. Check app-unavailable behavior returns 502.
-7. Record mobile and TV screenshots without credentials, redacted service logs and pass/fail for each item. QA reviews user-facing flow; Security reviews proxy isolation. Do not mark hardware acceptance complete without observed evidence.
+## Verified on the host (no hardware)
+
+- `node --test test/portal-play-proxy.test.js test/install-ports.test.js` — 11
+  passed, including the required-port and 502 regressions.
+- `bash deploy/test-audio-sink.sh` — 7 passed: Pi 4 jack-is-card-0, TV on either
+  HDMI socket, Pi 5 with no jack, a monitor that reports no audio, a stale ELD,
+  and no cards at all.
+- `cd app && npm test` — 449/464. The 15 failures are present unchanged on
+  `main` in this sandbox (sports/feed tests that need outbound network).
+- `bash -n` on install.sh, kiosk.sh, audio-sink.sh, audio-check.sh.
+
+Nothing here is hardware evidence. Both fixes were derived from the reported
+symptoms and the code, not observed on a Pi.
+
+## On a Pi 4 and a Pi 5
+
+Record image revision, model, OS/kernel, app SHA, phone OS/browser versions and
+redacted evidence for each step. Never put AP credentials in a photo or a log.
+
+### The 502
+
+1. Install or update from this branch with `PITCHTRIBE_PORTAL=1`, then check the
+   port actually reached the unit:
+   `systemctl show -p Environment pitchtribe-portal.service` shows
+   `PLAYER_PORT=80` on a stock card, matching `PORT` in `pitchtribe.service`.
+2. Join a phone to the guest Wi-Fi, accept the terms, scan the TV's QR. The
+   join page must load from `http://10.42.0.1/play/` with no external requests.
+3. Repeat on a card installed with `PITCHTRIBE_PORT=8080`; the unit must say
+   `PLAYER_PORT=8080` and the phone must still load. The original patch could
+   serve only this case, and no stock card.
+4. Confirm the isolation still holds from the guest bridge: `/admin`,
+   `/api/auth/me`, `/api/settings`, `/play/../admin` and the dashboard port
+   itself all stay unreachable, and the captive-portal probes still work.
+5. Stop `pitchtribe.service` and confirm a phone gets a prompt 502 rather than a
+   hang, then start it again and confirm recovery.
+
+### The spoken calls
+
+6. `sudo pitchtribe-audio-check` with the TV volume up. Record its output: the
+   card list, which HDMI connector reports a monitor, the chosen sink from the
+   kiosk user's `~/.asoundrc`, the test sound and the test call.
+7. Start a game and confirm each new number is spoken once, in step with the
+   board, and that an undo, a new game and a screen joining mid-game speak
+   nothing.
+8. Move the TV to the other HDMI socket, restart `pitchtribe-kiosk`, and confirm
+   the calls follow it
+   (`journalctl -u pitchtribe-kiosk -b | grep 'audio out'`).
+9. On a Pi 4 with the TV on HDMI and nothing in the headphone socket, confirm
+   the calls come out of the TV. This is the reported fault.
+10. If every step in 6 passes and the page is still silent, Chromium itself has
+    no voice to offer. Record that on PIT-402: the page then needs a fallback
+    that does not depend on the browser's speech support, which is a change to
+    the player page rather than to the image.
+
+### The rest of the feature
+
+11. Two guest phones: independent cards, live calls, auto and manual marking,
+    retention across a refresh and a reconnect.
+12. Valid and invalid claims, caller accept/reject, TV player count, and old
+    cards invalidated by a new game.
+13. Keep SSE open for five minutes, reconnect a phone, restart
+    `pitchtribe-portal.service`, repeat. No leaked sockets.
+14. Mobile and TV screenshots with no credentials in them, plus pass/fail per
+    item. QA reviews the user-facing flow; Security owns the proxy boundary — it
+    cleared the forwarding logic at SHA-256
+    `135025541b11c312ec38e6a492c0649c22de50b4e5a538527d1fed8e9f9b7c3a`, and the
+    port wiring and audio changes are new since that review.

@@ -65,3 +65,11 @@ jobs:
           node --check app/lib/portal-hw.js
           node --check app/bin/backup.js
           node --check app/bin/remote-access.js
+
+      - name: Test the audio output choice (deploy/audio-sink.sh)
+        # Which output the Bingo caller comes out of, checked against faked
+        # /proc/asound trees. The step above only parses the script, and this is
+        # the decision that settles whether a clubhouse hears its caller at all
+        # (PIT-402: on a Pi 4 it was speaking into the headphone socket).
+        working-directory: .
+        run: bash deploy/test-audio-sink.sh

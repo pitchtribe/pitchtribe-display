@@ -32,6 +32,41 @@ else
   done
 fi
 
+# ------------------------------------------------------------------- audio
+# Bingo reads the numbers out, so point this user's ALSA default at the output
+# the TV is actually on before Chromium starts: both its media playback and the
+# speech-dispatcher voice follow that default. pitchtribe-audio-sink explains
+# why the card cannot be left to choose. Redone on every start, because the TV
+# may be on the other HDMI socket by the time the card next boots.
+SINK_PICKER="$(command -v pitchtribe-audio-sink || echo "$(dirname "$0")/audio-sink.sh")"
+SINK="$("$SINK_PICKER" 2>/dev/null || true)"
+if [[ -n "$SINK" ]]; then
+  echo "pitchtribe-kiosk: audio out on card $SINK ($(cat "/proc/asound/card$SINK/id" 2>/dev/null))"
+  # "plug" first: espeak-ng speaks 22 kHz mono and HDMI takes neither, so
+  # without it the voice is a failed open rather than a quiet one.
+  cat >"$HOME/.asoundrc" <<EOF
+# Written by pitchtribe-kiosk on every start - edit deploy/kiosk.sh, not this.
+pcm.!default {
+    type plug
+    slave.pcm {
+        type hw
+        card $SINK
+        device 0
+    }
+}
+ctl.!default {
+    type hw
+    card $SINK
+}
+EOF
+  # HDMI has no mixer; the headphone jack can come up muted. Best effort.
+  for control in Master PCM Headphone; do
+    amixer -c "$SINK" sset "$control" 100% unmute >/dev/null 2>&1 || true
+  done
+else
+  echo "pitchtribe-kiosk: no audio output found; Bingo will show the numbers in silence" >&2
+fi
+
 # Clear "Chromium didn't shut down correctly" after a power cut.
 prefs="$PROFILE/Default/Preferences"
 if [[ -f "$prefs" ]]; then

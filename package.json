@@ -1,6 +1,6 @@
 {
   "name": "pitchtribe-website",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "private": true,
   "description": "PitchTribe landing page — open-source Raspberry Pi 5 digital signage for clubs. Deployed to Cloudflare Pages.",
   "license": "MIT",
