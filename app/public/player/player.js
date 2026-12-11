@@ -1318,7 +1318,7 @@
     return { el: view, cells, number, count };
   }
 
-  function showBingo({ game, voice }) {
+  function showBingo({ game, voice, calls }) {
     if (!bingoView || !game || !Array.isArray(game.called)) return;
     const called = new Set(game.called);
     bingoView.cells.forEach((cell, i) => cell.classList.toggle('called', called.has(i + 1)));
@@ -1333,15 +1333,15 @@
       cell.classList.remove('fresh');
       void cell.offsetWidth;
       cell.classList.add('fresh');
-      if (voice !== false) callOut(game.current);
+      if (voice !== false) callOut(game.current, calls);
     }
     bingoGame = game;
   }
 
-  function callOut(n) {
+  function callOut(n, calls) {
     if (!('speechSynthesis' in window) || !window.PTBingoCalls) return;
     const lang = t.locale;
-    const words = new SpeechSynthesisUtterance(PTBingoCalls.phrase(n, lang));
+    const words = new SpeechSynthesisUtterance(PTBingoCalls.phrase(n, lang, calls));
     words.lang = lang;
     words.rate = 0.85;
     const voices = speechSynthesis.getVoices();

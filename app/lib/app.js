@@ -15,7 +15,7 @@ const { mountBackupRoutes } = require('./backup-routes');
 const { mountRemoteAccessRoutes } = require('./remote-access-routes');
 const { mountPowerRoutes } = require('./power-routes');
 const { mountUserRoutes } = require('./user-routes');
-const { mountBingo, publicGame, voiceOn } = require('./bingo');
+const { mountBingo, screenBingo } = require('./bingo');
 const um = require('./user-model');
 const setup = require('./setup');
 const { AuditLogger } = require('./audit-log');
@@ -695,7 +695,7 @@ function createApp(opts = {}) {
       takeover: screen?.takeover?.mode ? {
         mode: screen.takeover.mode,
         since: screen.takeover.since,
-        ...(screen.takeover.mode === 'bingo' ? { bingo: { game: publicGame(store), voice: voiceOn(store) } } : {}),
+        ...(screen.takeover.mode === 'bingo' ? { bingo: screenBingo(store) } : {}),
       } : null,
       playlist: playlist
         ? { id: playlist.id, name: playlist.name, showClock: playlist.showClock, ticker: playlist.ticker }

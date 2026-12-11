@@ -6,6 +6,10 @@ const emptyGame = () => ({ called: [], current: null });
 const bingo = (store) => store.data.bingo || { events: [], game: emptyGame() };
 // Screens read each called number out loud unless a club turns it off.
 const voiceOn = (store) => bingo(store).voice !== false;
+// Family-friendly calls unless a club picks the cheeky ones (adults-only bars).
+const callStyle = (store) => bingo(store).calls === 'cheeky' ? 'cheeky' : 'clean';
+// What a screen in Bingo mode needs: the game and how to read it out.
+const screenBingo = (store) => ({ game: publicGame(store), voice: voiceOn(store), calls: callStyle(store) });
 const publicGame = (store) => bingo(store).game;
 const isValidDate = (value) => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -19,12 +23,18 @@ function mountBingo({ app, api, store, hub }) {
   // dashboard session, event editor, or unpublished calendar details.
   app.get('/api/bingo/game', (_req, res) => res.set('Cache-Control', 'no-store').json(publicGame(store)));
 
-  api.get('/bingo', (_req, res) => res.json({ ...bingo(store), voice: voiceOn(store) }));
+  api.get('/bingo', (_req, res) => res.json({ ...bingo(store), voice: voiceOn(store), calls: callStyle(store) }));
   api.put('/bingo/voice', (req, res) => {
     if (typeof req.body?.voice !== 'boolean') return res.status(400).json({ error: 'Voice must be on or off' });
     const voice = req.body.voice;
     store.mutate((data) => { data.bingo = { ...bingo(store), voice }; });
     res.json({ voice });
+  });
+  api.put('/bingo/calls', (req, res) => {
+    const calls = req.body?.calls;
+    if (!['clean', 'cheeky'].includes(calls)) return res.status(400).json({ error: 'Calls must be clean or cheeky' });
+    store.mutate((data) => { data.bingo = { ...bingo(store), calls }; });
+    res.json({ calls });
   });
   api.put('/bingo/events', (req, res) => {
     const input = req.body?.events;
@@ -67,10 +77,10 @@ function mountBingo({ app, api, store, hub }) {
     // Push the number straight to screens showing Bingo so it appears (and is
     // read out) at once, without waiting for a manifest refetch.
     for (const screen of store.data.screens) {
-      if (screen.takeover?.mode === 'bingo') hub.send(screen.id, 'bingo', { game, voice: voiceOn(store) });
+      if (screen.takeover?.mode === 'bingo') hub.send(screen.id, 'bingo', screenBingo(store));
     }
     res.json(game);
   });
 }
 
-module.exports = { mountBingo, publicGame, voiceOn };
+module.exports = { mountBingo, publicGame, screenBingo };

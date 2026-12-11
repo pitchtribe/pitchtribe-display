@@ -1,9 +1,10 @@
 /* PitchTribe — what a screen says out loud when a Bingo number is called.
    Shared by the server (Node `require`, for tests) and the browser
    (window.PTBingoCalls). English gets the old-school British caller — "11.
-   Legs. 11." — using the traditional calls, cheeky ones included (club bars
-   are adults-only). Other languages just hear the number twice in the
-   screen's own language. */
+   Legs. 11." Each club picks the style: 'clean' for family venues (the
+   default) or 'cheeky' for adults-only bars, which uses the traditional
+   saucy calls. Other languages just hear the number twice in the screen's
+   own language. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -11,7 +12,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  // The traditional British calls, one for every number.
+  // The traditional British calls, one for every number, cheeky ones included.
   const NICKNAMES = {
     1: "Kelly's eye", 2: 'One little duck', 3: 'Cup of tea', 4: 'Knock at the door', 5: 'Man alive',
     6: 'Half a dozen', 7: 'Lucky', 8: 'Garden gate', 9: "Doctor's orders", 10: 'Cock and hen',
@@ -36,12 +37,21 @@
     90: 'Top of the shop',
   };
 
-  /** The words to speak for number n (1–90) in a screen language. */
-  function phrase(n, lang) {
+  // Family-friendly calls that replace the cheeky ones in the 'clean' style.
+  const CLEAN = {
+    10: 'Downing Street', 16: 'Sweet sixteen', 28: 'In a state', 30: 'Burlington Bertie',
+    33: 'All the threes', 40: 'Life begins', 43: 'Four and three', 44: 'All the fours',
+    63: 'Six and three', 69: 'Either way up', 76: 'Trombones', 88: 'All the eights',
+  };
+
+  const STYLES = ['clean', 'cheeky'];
+
+  /** The words to speak for number n (1–90) in a screen language and call style. */
+  function phrase(n, lang, style) {
     if (!(lang || 'en').toLowerCase().startsWith('en')) return `${n}. ${n}.`;
-    const nick = NICKNAMES[n];
+    const nick = (style === 'cheeky' ? undefined : CLEAN[n]) || NICKNAMES[n];
     return nick ? `${n}. ${nick}. ${n}.` : `${n}. ${n}.`;
   }
 
-  return { phrase, NICKNAMES };
+  return { phrase, NICKNAMES, CLEAN, STYLES };
 });

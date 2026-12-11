@@ -66,6 +66,7 @@ test('Bingo takeover: set and clear per screen or for all, manifest field, push 
   cookie = '';
   assert.equal((await call('PATCH', '/api/screens/bar', { takeover: 'bingo' })).status, 401);
   assert.equal((await call('POST', '/api/screens/takeover', { mode: 'bingo' })).status, 401);
+  assert.equal((await call('PUT', '/api/bingo/calls', { calls: 'cheeky' })).status, 401);
   cookie = saved;
   assert.equal((await call('PATCH', '/api/screens/bar', { takeover: 'karaoke' })).status, 400);
 
@@ -74,7 +75,7 @@ test('Bingo takeover: set and clear per screen or for all, manifest field, push 
   assert.equal(r.body.takeover.mode, 'bingo');
   let manifest = (await call('GET', '/api/player/bar/manifest')).body;
   assert.equal(manifest.takeover.mode, 'bingo');
-  assert.deepEqual(manifest.takeover.bingo, { game: { called: [], current: null }, voice: true });
+  assert.deepEqual(manifest.takeover.bingo, { game: { called: [], current: null }, voice: true, calls: 'clean' });
   assert.equal((await call('GET', '/api/player/lounge/manifest')).body.takeover, null, 'other screens keep their playlist');
 
   // A screen in Bingo mode is pushed each call, undo and reset.
@@ -92,11 +93,14 @@ test('Bingo takeover: set and clear per screen or for all, manifest field, push 
     }
   };
   await call('POST', '/api/bingo/game', { action: 'call', number: 7 });
-  assert.deepEqual(await nextBingo(), { game: { called: [7], current: 7 }, voice: true });
+  assert.deepEqual(await nextBingo(), { game: { called: [7], current: 7 }, voice: true, calls: 'clean' });
   assert.deepEqual((await call('PUT', '/api/bingo/voice', { voice: false })).body, { voice: false });
   assert.equal((await call('PUT', '/api/bingo/voice', { voice: 'loud' })).status, 400);
+  assert.deepEqual((await call('PUT', '/api/bingo/calls', { calls: 'cheeky' })).body, { calls: 'cheeky' });
+  assert.equal((await call('PUT', '/api/bingo/calls', { calls: 'rude' })).status, 400);
+  assert.equal((await call('GET', '/api/bingo')).body.calls, 'cheeky');
   await call('POST', '/api/bingo/game', { action: 'call', number: 76 });
-  assert.deepEqual(await nextBingo(), { game: { called: [7, 76], current: 76 }, voice: false });
+  assert.deepEqual(await nextBingo(), { game: { called: [7, 76], current: 76 }, voice: false, calls: 'cheeky' });
   await call('POST', '/api/bingo/game', { action: 'undo' });
   assert.deepEqual((await nextBingo()).game, { called: [7], current: 7 });
   await call('POST', '/api/bingo/game', { action: 'reset' });
@@ -117,10 +121,15 @@ test('Bingo takeover: set and clear per screen or for all, manifest field, push 
 
 test('screens read a called number out in the caller\'s style', () => {
   const { phrase, NICKNAMES } = require('../public/shared/bingo-calls.js');
-  assert.equal(phrase(11, 'en-GB'), '11. Legs. 11.');
-  assert.equal(phrase(88, 'en-GB'), '88. Two fat ladies. 88.');
-  assert.equal(phrase(30, 'en-GB'), '30. Dirty Gertie. 30.');
-  assert.equal(phrase(1, 'en-GB'), "1. Kelly's eye. 1.");
+  assert.equal(phrase(11, 'en-GB', 'cheeky'), '11. Legs. 11.');
+  assert.equal(phrase(88, 'en-GB', 'cheeky'), '88. Two fat ladies. 88.');
+  assert.equal(phrase(30, 'en-GB', 'cheeky'), '30. Dirty Gertie. 30.');
+  assert.equal(phrase(1, 'en-GB', 'cheeky'), "1. Kelly's eye. 1.");
   for (let n = 1; n <= 90; n++) assert.ok(NICKNAMES[n], `number ${n} has a call`);
+  // Clean is the default and swaps out every saucy call.
+  assert.equal(phrase(30, 'en-GB'), '30. Burlington Bertie. 30.');
+  assert.equal(phrase(69, 'en-GB', 'clean'), '69. Either way up. 69.');
+  assert.equal(phrase(11, 'en-GB', 'clean'), '11. Legs. 11.', 'calls that are already clean stay the same');
+  for (const n of [10, 28, 30, 33, 40, 43, 44, 63, 69, 76, 88]) assert.notEqual(phrase(n, 'en', 'clean'), phrase(n, 'en', 'cheeky'), `${n} has a clean call`);
   assert.equal(phrase(42, 'fr-FR'), '42. 42.', 'other languages hear the number in their own voice');
 });

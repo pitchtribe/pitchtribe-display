@@ -3240,6 +3240,10 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
       try { bingoData.voice = (await api('PUT', '/bingo/voice', { voice })).voice; toast(voice ? 'Screens will read numbers out loud' : 'Screens will stay quiet'); }
       catch (err) { toast(err.message, 'error'); render(); }
     };
+    const setCalls = async (calls) => {
+      try { bingoData.calls = (await api('PUT', '/bingo/calls', { calls })).calls; toast(calls === 'cheeky' ? 'Screens will use the cheeky calls' : 'Screens will use family-friendly calls'); }
+      catch (err) { toast(err.message, 'error'); render(); }
+    };
     const screenBox = h('section', { class: 'card panel-box' },
       h('h2', {}, 'On the screens'),
       h('p', { class: 'muted' }, 'Show the live board on club screens instead of their playlists. Numbers appear at once and the playlist carries on when you switch back.'),
@@ -3257,6 +3261,11 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
         h('a', { class: 'btn', href: '/bingo-screen/', target: '_blank', rel: 'noopener' }, 'Open board in this browser')),
       h('label', { class: 'field' }, h('input', { type: 'checkbox', checked: bingoData.voice !== false, onchange: (e) => setVoice(e.target.checked) }),
         ' Read each number out loud on the screens'),
+      h('label', { class: 'field' }, 'Bingo calls',
+        h('select', { onchange: (e) => setCalls(e.target.value) },
+          h('option', { value: 'clean', selected: bingoData.calls !== 'cheeky' }, 'Clean - family friendly (e.g. 30 Burlington Bertie)'),
+          h('option', { value: 'cheeky', selected: bingoData.calls === 'cheeky' }, 'Cheeky - adults only (e.g. 30 Dirty Gertie)')),
+        h('span', { class: 'hint' }, 'How the screens read each number out, e.g. "11. Legs. 11."')),
       h('p', { class: 'small muted' }, onBingo.length
         ? `Showing Bingo on: ${onBingo.map((screen) => screen.name).join(', ')}.`
         : 'No screen is showing Bingo.'));
