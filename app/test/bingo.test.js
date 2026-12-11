@@ -116,10 +116,11 @@ test('Bingo takeover: set and clear per screen or for all, manifest field, push 
 });
 
 test('screens read a called number out in the caller\'s style', () => {
-  const { phrase } = require('../public/shared/bingo-calls.js');
-  assert.equal(phrase(76, 'en-GB'), 'Trombones. 7 and 6, 76.');
-  assert.equal(phrase(30, 'en-GB'), '3 oh, 30.');
-  assert.equal(phrase(6, 'en-GB'), 'On its own, number 6.');
-  assert.equal(phrase(1, 'en-GB'), "Kelly's eye, number 1.");
+  const { phrase, NICKNAMES } = require('../public/shared/bingo-calls.js');
+  assert.equal(phrase(11, 'en-GB'), '11. Legs. 11.');
+  assert.equal(phrase(88, 'en-GB'), '88. Two fat ladies. 88.');
+  assert.equal(phrase(30, 'en-GB'), '30. Dirty Gertie. 30.');
+  assert.equal(phrase(1, 'en-GB'), "1. Kelly's eye. 1.");
+  for (let n = 1; n <= 90; n++) assert.ok(NICKNAMES[n], `number ${n} has a call`);
   assert.equal(phrase(42, 'fr-FR'), '42. 42.', 'other languages hear the number in their own voice');
 });
