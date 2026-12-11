@@ -68,5 +68,28 @@ card unplug 0 Headphones
 card unplug 1 vc4hdmi0 0 1
 check "a stale ELD with the TV unplugged is not chosen" unplug 0
 
+# HDMI_ONLY is the question pitchtribe-audio-watch asks: has the TV turned up,
+# with no fallback standing in for an answer. The jack must not be offered here,
+# or the watcher would read "there is a TV on card 0" off a Pi 4 with no TV at
+# all and restart the screen for nothing.
+hdmi_only() { # $1 name  $2 tree  $3 expected stdout ("" = expect failure)
+  local got status
+  got="$(PITCHTRIBE_ASOUND="$TMP/$2" WAIT=0 HDMI_ONLY=1 bash "$SINK" 2>/dev/null)"
+  status=$?
+  if [[ -z "$3" ]]; then
+    [[ $status -ne 0 && -z "$got" ]] && pass "$1" || fail "$1" "expected no sink, got '$got' (exit $status)"
+  else
+    [[ "$got" == "$3" ]] && pass "$1" || fail "$1" "expected card $3, got '$got' (exit $status)"
+  fi
+}
+
+# A Pi 4 with the TV off: a jack to fall back on, and no TV to follow.
+card tv_off_only 0 Headphones
+card tv_off_only 1 vc4hdmi0 0 0
+
+hdmi_only "HDMI_ONLY names the socket the TV is on" pi4 1
+hdmi_only "HDMI_ONLY never answers with the headphone jack" dvi ""
+hdmi_only "HDMI_ONLY with the TV off reports nothing at all" tv_off_only ""
+
 printf '\n%s\n' "$([[ $fails -eq 0 ]] && echo 'all audio-sink tests passed' || echo "$fails test(s) failed")"
 exit $((fails > 0))

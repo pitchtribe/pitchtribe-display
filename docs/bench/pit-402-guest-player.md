@@ -19,14 +19,28 @@ branch:
    monitor, `kiosk.sh` makes that the kiosk user's default on every start, and
    speech-dispatcher is pointed at ALSA instead of a PulseAudio server that
    does not exist.
+3. **The same silence, by switch-on order.** That choice is made once, when
+   Chromium starts, and a clubhouse does not boot in that order: the card is on
+   all day and the TV is switched on in the evening. With the TV off the
+   connector reports no monitor, so a Pi 4 settles for the headphone socket and
+   a Pi 5 finds no output at all — and nothing revisited it, so the evening was
+   called in silence on a card that had been fixed. `pitchtribe-audio-watch`
+   now watches for a TV turning up on a socket the kiosk is not using and
+   restarts the kiosk, which re-takes the decision. A TV being switched *off*
+   is deliberately ignored: the socket still works when it returns, so acting
+   on that would black the screen out every night for nothing.
 
 ## Verified on the host (no hardware)
 
 - `node --test test/portal-play-proxy.test.js test/install-ports.test.js` — 11
   passed, including the required-port and 502 regressions.
-- `bash deploy/test-audio-sink.sh` — 7 passed: Pi 4 jack-is-card-0, TV on either
+- `bash deploy/test-audio-sink.sh` — 10 passed: Pi 4 jack-is-card-0, TV on either
   HDMI socket, Pi 5 with no jack, a monitor that reports no audio, a stale ELD,
-  and no cards at all.
+  no cards at all, and the `HDMI_ONLY` question the watcher asks.
+- `bash deploy/test-audio-watch.sh` — 9 passed: a TV switched on after the
+  screen (Pi 4 and Pi 5), one sighting not being enough, an output already in
+  use left alone, a TV switched off left alone, a stopped kiosk left alone, and
+  the restart floor holding a flapping HDMI switch to one restart.
 - `cd app && npm test` — 449/464. The 15 failures are present unchanged on
   `main` in this sandbox (sports/feed tests that need outbound network).
 - `bash -n` on install.sh, kiosk.sh, audio-sink.sh, audio-check.sh.
@@ -64,25 +78,39 @@ redacted evidence for each step. Never put AP credentials in a photo or a log.
 7. Start a game and confirm each new number is spoken once, in step with the
    board, and that an undo, a new game and a screen joining mid-game speak
    nothing.
-8. Move the TV to the other HDMI socket, restart `pitchtribe-kiosk`, and confirm
-   the calls follow it
-   (`journalctl -u pitchtribe-kiosk -b | grep 'audio out'`).
+8. Move the TV to the other HDMI socket and confirm the calls follow it
+   (`journalctl -u pitchtribe-kiosk -b | grep 'audio out'`). The watcher should
+   do this on its own within a minute; a manual
+   `systemctl restart pitchtribe-kiosk` is the fallback, and needing it is a
+   finding worth recording.
 9. On a Pi 4 with the TV on HDMI and nothing in the headphone socket, confirm
    the calls come out of the TV. This is the reported fault.
-10. If every step in 6 passes and the page is still silent, Chromium itself has
+10. **The clubhouse switch-on order**, which is how the fault comes back. Boot
+    the card with the TV off or unplugged, wait for the screen service to
+    settle, then switch the TV on without touching the Pi. Within about a
+    minute `journalctl -u pitchtribe-audio-watch -b` should say the TV is on
+    card *n* while the kiosk was playing out of something else, the kiosk should
+    restart once, and a called number should then be heard. Repeat on the Pi 5,
+    where the card starts with no audio output at all. Then leave the TV on and
+    confirm the log stays quiet — a card that restarts its screen on a timer is
+    a worse fault than the one being fixed.
+11. Switch the TV off and leave it off for a few minutes: nothing should
+    restart. Switch it back on and confirm the calls are still audible without
+    a restart, because the socket it left is the one still configured.
+12. If every step in 6 passes and the page is still silent, Chromium itself has
     no voice to offer. Record that on PIT-402: the page then needs a fallback
     that does not depend on the browser's speech support, which is a change to
     the player page rather than to the image.
 
 ### The rest of the feature
 
-11. Two guest phones: independent cards, live calls, auto and manual marking,
+13. Two guest phones: independent cards, live calls, auto and manual marking,
     retention across a refresh and a reconnect.
-12. Valid and invalid claims, caller accept/reject, TV player count, and old
+14. Valid and invalid claims, caller accept/reject, TV player count, and old
     cards invalidated by a new game.
-13. Keep SSE open for five minutes, reconnect a phone, restart
+15. Keep SSE open for five minutes, reconnect a phone, restart
     `pitchtribe-portal.service`, repeat. No leaked sockets.
-14. Mobile and TV screenshots with no credentials in them, plus pass/fail per
+16. Mobile and TV screenshots with no credentials in them, plus pass/fail per
     item. QA reviews the user-facing flow; Security owns the proxy boundary — it
     cleared the forwarding logic at SHA-256
     `135025541b11c312ec38e6a492c0649c22de50b4e5a538527d1fed8e9f9b7c3a`, and the

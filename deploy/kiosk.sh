@@ -38,8 +38,18 @@ fi
 # speech-dispatcher voice follow that default. pitchtribe-audio-sink explains
 # why the card cannot be left to choose. Redone on every start, because the TV
 # may be on the other HDMI socket by the time the card next boots.
+#
+# The choice is recorded in the runtime directory because it is made once, here,
+# and a clubhouse does not switch its TV on in that order: pitchtribe-audio-watch
+# compares it with what the kernel can see later on.
 SINK_PICKER="$(command -v pitchtribe-audio-sink || echo "$(dirname "$0")/audio-sink.sh")"
-SINK="$("$SINK_PICKER" 2>/dev/null || true)"
+# Through bash, so that running this from a checkout (where the picker is a
+# 0644 file) chooses an output instead of quietly finding none.
+SINK="$(bash "$SINK_PICKER" 2>/dev/null || true)"
+STATE_DIR="${RUNTIME_DIRECTORY:-/run/pitchtribe-kiosk}"
+# Best effort: running this script by hand, outside systemd, must still start a
+# screen rather than fail on a directory it has no business creating.
+[[ -d "$STATE_DIR" ]] && printf '%s\n' "${SINK:-none}" >"$STATE_DIR/audio-sink" 2>/dev/null || true
 if [[ -n "$SINK" ]]; then
   echo "pitchtribe-kiosk: audio out on card $SINK ($(cat "/proc/asound/card$SINK/id" 2>/dev/null))"
   # "plug" first: espeak-ng speaks 22 kHz mono and HDMI takes neither, so
