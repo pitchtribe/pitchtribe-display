@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#060c16">
+  <title>Bingo</title>
+  <!-- Everything this page loads is under /play/: on the guest Wi-Fi the
+       portal forwards that path and /api/play/, and nothing else. -->
+  <link rel="stylesheet" href="play.css">
+</head>
+<body>
+  <main id="app">
+    <header class="top">
+      <h1>Bingo</h1>
+      <p id="who" class="muted"></p>
+    </header>
+
+    <form id="join" class="panel" hidden>
+      <p id="join-note" class="note" hidden></p>
+      <label for="name">Your first name or nickname</label>
+      <input id="name" name="name" autocomplete="nickname" maxlength="20" required enterkeyhint="go">
+      <p class="muted small">Shown on the club screen if you win. No account and no email.</p>
+      <button class="btn primary" type="submit">Join</button>
+      <p id="join-error" class="error" role="alert"></p>
+    </form>
+
+    <section id="play" hidden>
+      <div class="called">
+        <p class="muted">Last called</p>
+        <strong id="current">–</strong>
+        <p id="count" class="muted small"></p>
+      </div>
+      <div id="card" class="card" role="grid" aria-label="Your bingo card"></div>
+      <label class="toggle"><input id="auto" type="checkbox" checked> Mark called numbers for me</label>
+      <div class="claim">
+        <button class="btn" type="button" data-kind="line">Line!</button>
+        <button class="btn primary" type="button" data-kind="house">Bingo!</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p id="winners" class="muted small"></p>
+    </section>
+
+    <p id="offline" class="offline" hidden>Reconnecting…</p>
+  </main>
+  <script src="play.js"></script>
+</body>
+</html>

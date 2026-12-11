@@ -27,6 +27,7 @@
 
   S.en = {
     bingoLast: 'Last called', bingoCount: '{n} of 90 called',
+    bingoScan: 'Scan to play', bingoPlayers: '{n} playing', bingoClaim: 'Claim from {name}', bingoWinners: 'Winners', bingoLine: 'Line', bingoHouse: 'Full house',
     loading: 'Loading…', connecting: 'Connecting…', waitingServer: 'Waiting for the server. This screen will start automatically.',
     nothingNow: 'Nothing scheduled right now.', noPlaylist: 'This screen has no playlist yet.', screenAt: 'Screen “{name}” · manage at {url}',
     noUpcoming: 'No upcoming fixtures — check back soon.', liveNow: 'Live now', soldOut: 'Sold out',
@@ -67,6 +68,7 @@
 
   S.fr = {
     bingoLast: 'Dernier numéro', bingoCount: '{n} sur 90 tirés',
+    bingoScan: 'Scannez pour jouer', bingoPlayers: '{n} joueurs', bingoClaim: 'Réclamation de {name}', bingoWinners: 'Gagnants', bingoLine: 'Ligne', bingoHouse: 'Carton plein',
     loading: 'Chargement…', connecting: 'Connexion…', waitingServer: 'En attente du serveur. Cet écran démarrera automatiquement.',
     nothingNow: 'Rien de prévu pour le moment.', noPlaylist: 'Cet écran n’a pas encore de playlist.', screenAt: 'Écran « {name} » · gérer sur {url}',
     noUpcoming: 'Aucun match à venir — revenez bientôt.', liveNow: 'En direct', soldOut: 'Épuisé',
@@ -107,6 +109,7 @@
 
   S.es = {
     bingoLast: 'Último número', bingoCount: '{n} de 90 cantados',
+    bingoScan: 'Escanea para jugar', bingoPlayers: '{n} jugando', bingoClaim: 'Reclamación de {name}', bingoWinners: 'Ganadores', bingoLine: 'Línea', bingoHouse: 'Cartón lleno',
     loading: 'Cargando…', connecting: 'Conectando…', waitingServer: 'Esperando al servidor. Esta pantalla se iniciará automáticamente.',
     nothingNow: 'No hay nada programado ahora.', noPlaylist: 'Esta pantalla aún no tiene lista de reproducción.', screenAt: 'Pantalla «{name}» · gestionar en {url}',
     noUpcoming: 'No hay próximos partidos. Vuelve pronto.', liveNow: 'En directo', soldOut: 'Agotado',
@@ -147,6 +150,7 @@
 
   S.de = {
     bingoLast: 'Zuletzt gezogen', bingoCount: '{n} von 90 gezogen',
+    bingoScan: 'Scannen und mitspielen', bingoPlayers: '{n} spielen mit', bingoClaim: 'Meldung von {name}', bingoWinners: 'Gewinner', bingoLine: 'Reihe', bingoHouse: 'Volle Karte',
     loading: 'Wird geladen…', connecting: 'Verbinden…', waitingServer: 'Warte auf den Server. Dieser Bildschirm startet automatisch.',
     nothingNow: 'Gerade ist nichts geplant.', noPlaylist: 'Dieser Bildschirm hat noch keine Playlist.', screenAt: 'Bildschirm „{name}“ · verwalten unter {url}',
     noUpcoming: 'Keine anstehenden Spiele – schau bald wieder vorbei.', liveNow: 'Jetzt live', soldOut: 'Ausverkauft',
@@ -187,6 +191,7 @@
 
   S.it = {
     bingoLast: 'Ultimo estratto', bingoCount: '{n} su 90 estratti',
+    bingoScan: 'Inquadra per giocare', bingoPlayers: '{n} in gioco', bingoClaim: 'Richiesta da {name}', bingoWinners: 'Vincitori', bingoLine: 'Cinquina', bingoHouse: 'Tombola',
     loading: 'Caricamento…', connecting: 'Connessione…', waitingServer: 'In attesa del server. Questo schermo si avvierà automaticamente.',
     nothingNow: 'Niente in programma adesso.', noPlaylist: 'Questo schermo non ha ancora una playlist.', screenAt: 'Schermo «{name}» · gestisci su {url}',
     noUpcoming: 'Nessuna partita in programma: torna presto.', liveNow: 'In diretta', soldOut: 'Esaurito',
@@ -227,6 +232,7 @@
 
   S.pt = {
     bingoLast: 'Último número', bingoCount: '{n} de 90 chamados',
+    bingoScan: 'Leia para jogar', bingoPlayers: '{n} a jogar', bingoClaim: 'Pedido de {name}', bingoWinners: 'Vencedores', bingoLine: 'Linha', bingoHouse: 'Cartão cheio',
     loading: 'A carregar…', connecting: 'A ligar…', waitingServer: 'À espera do servidor. Este ecrã vai iniciar automaticamente.',
     nothingNow: 'Nada agendado de momento.', noPlaylist: 'Este ecrã ainda não tem lista de reprodução.', screenAt: 'Ecrã «{name}» · gerir em {url}',
     noUpcoming: 'Sem jogos agendados — volte em breve.', liveNow: 'Em direto', soldOut: 'Esgotado',
@@ -267,6 +273,7 @@
 
   S.pl = {
     bingoLast: 'Ostatnia liczba', bingoCount: '{n} z 90 wylosowanych',
+    bingoScan: 'Zeskanuj, aby grać', bingoPlayers: 'Graczy: {n}', bingoClaim: 'Zgłoszenie: {name}', bingoWinners: 'Zwycięzcy', bingoLine: 'Linia', bingoHouse: 'Pełna karta',
     loading: 'Ładowanie…', connecting: 'Łączenie…', waitingServer: 'Czekam na serwer. Ten ekran uruchomi się automatycznie.',
     nothingNow: 'Na razie nic nie zaplanowano.', noPlaylist: 'Ten ekran nie ma jeszcze playlisty.', screenAt: 'Ekran „{name}” · zarządzaj na {url}',
     noUpcoming: 'Brak nadchodzących meczów — zajrzyj wkrótce.', liveNow: 'Na żywo', soldOut: 'Wyprzedane',
@@ -307,6 +314,7 @@
 
   S.ru = {
     bingoLast: 'Последний номер', bingoCount: '{n} из 90 выпало',
+    bingoScan: 'Сканируйте, чтобы играть', bingoPlayers: 'Играют: {n}', bingoClaim: 'Заявка от {name}', bingoWinners: 'Победители', bingoLine: 'Линия', bingoHouse: 'Полная карта',
     loading: 'Загрузка…', connecting: 'Подключение…', waitingServer: 'Ожидание сервера. Экран запустится автоматически.',
     nothingNow: 'Сейчас ничего не запланировано.', noPlaylist: 'У этого экрана пока нет плейлиста.', screenAt: 'Экран «{name}» · управление: {url}',
     noUpcoming: 'Ближайших матчей нет — загляните позже.', liveNow: 'Идёт сейчас', soldOut: 'Нет в наличии',
@@ -347,6 +355,7 @@
 
   S.zh = {
     bingoLast: '最新号码', bingoCount: '已叫 {n} / 90',
+    bingoScan: '扫码参与', bingoPlayers: '{n} 人参与', bingoClaim: '{name} 申报中奖', bingoWinners: '获胜者', bingoLine: '一行', bingoHouse: '全满',
     loading: '加载中…', connecting: '正在连接…', waitingServer: '正在等待服务器，此屏幕将自动启动。',
     nothingNow: '目前没有安排内容。', noPlaylist: '此屏幕尚未设置播放列表。', screenAt: '屏幕“{name}”· 管理地址：{url}',
     noUpcoming: '暂无即将进行的比赛，请稍后再来查看。', liveNow: '正在进行', soldOut: '售罄',
@@ -387,6 +396,7 @@
 
   S.ja = {
     bingoLast: '最新の番号', bingoCount: '{n} / 90 コール済み',
+    bingoScan: 'スキャンして参加', bingoPlayers: '{n} 人参加中', bingoClaim: '{name} さんが申告', bingoWinners: '勝者', bingoLine: 'ライン', bingoHouse: 'フルハウス',
     loading: '読み込み中…', connecting: '接続中…', waitingServer: 'サーバーを待っています。この画面は自動的に開始します。',
     nothingNow: '現在予定されている内容はありません。', noPlaylist: 'この画面にはまだプレイリストがありません。', screenAt: '画面「{name}」· 管理：{url}',
     noUpcoming: '今後の試合はありません。また後で確認してください。', liveNow: '試合中', soldOut: '売り切れ',

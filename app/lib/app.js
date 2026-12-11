@@ -15,7 +15,7 @@ const { mountBackupRoutes } = require('./backup-routes');
 const { mountRemoteAccessRoutes } = require('./remote-access-routes');
 const { mountPowerRoutes } = require('./power-routes');
 const { mountUserRoutes } = require('./user-routes');
-const { mountBingo, screenBingo } = require('./bingo');
+const { mountBingo } = require('./bingo');
 const um = require('./user-model');
 const setup = require('./setup');
 const { AuditLogger } = require('./audit-log');
@@ -81,6 +81,10 @@ function createApp(opts = {}) {
 
   const store = new Store(path.join(dataDir, 'db.json'));
   const hub = new Hub();
+  // Phones playing Bingo (lib/play.js) have a stream of their own, so a full
+  // room cannot keep a club screen from reconnecting. Up to 500 players, a
+  // few per address for a reconnect overlapping the stream it replaces.
+  const playHub = new Hub({ maxClients: 600, maxPerScreen: 600, maxPerIp: 4 });
   const limiter = new auth.LoginLimiter();
   const audit = new AuditLogger({ logDir: path.join(dataDir, 'audit') });
   audit.init();
@@ -695,7 +699,7 @@ function createApp(opts = {}) {
       takeover: screen?.takeover?.mode ? {
         mode: screen.takeover.mode,
         since: screen.takeover.since,
-        ...(screen.takeover.mode === 'bingo' ? { bingo: screenBingo(store) } : {}),
+        ...(screen.takeover.mode === 'bingo' ? { bingo: bingoMode.screenBingo() } : {}),
       } : null,
       playlist: playlist
         ? { id: playlist.id, name: playlist.name, showClock: playlist.showClock, ticker: playlist.ticker }
@@ -921,7 +925,16 @@ function createApp(opts = {}) {
   // ---------- Dashboard API ----------
   const api = express.Router();
   api.use(requireAuth);
-  mountBingo({ app, api, store, hub });
+  // The address on the QR the Bingo board shows (an admin can set another on
+  // the Bingo page). A guest on the club Wi-Fi can reach only the guest portal,
+  // which forwards /play/ to here; anyone else uses this Pi's LAN address.
+  const guestPortalHost = opts.portalHost || process.env.PORTAL_HOST || '10.42.0.1';
+  const defaultJoinUrl = () => {
+    if (portalSettings().enabled && portalInstalled()) return `http://${guestPortalHost}/play/`;
+    const lan = lanUrls(port).find((url) => !url.includes(`//${guestPortalHost.replace(/\.\d+$/, '.')}`));
+    return `${lan || `http://${os.hostname()}.local:${port}/`}play/`;
+  };
+  const bingoMode = mountBingo({ app, api, store, hub, playHub, dataDir, joinUrl: defaultJoinUrl, dealRandom: opts.dealRandom });
 
   // Backups: USB stick (via the root helper) and download/restore a file.
   const backups = mountBackupRoutes({
@@ -1592,6 +1605,9 @@ function createApp(opts = {}) {
   );
   app.use('/shared', express.static(path.join(PUBLIC_DIR, 'shared'), { maxAge: 0 }));
   app.use('/player', express.static(path.join(PUBLIC_DIR, 'player'), { maxAge: 0 }));
+  // Bingo on a phone. Everything the page loads lives under /play/: the guest
+  // portal forwards that path and /api/play/, and nothing else.
+  app.use('/play', express.static(path.join(PUBLIC_DIR, 'play'), { maxAge: 0 }));
   app.use('/bingo-screen', express.static(path.join(PUBLIC_DIR, 'bingo-screen'), { maxAge: 0 }));
   app.use('/admin', express.static(path.join(PUBLIC_DIR, 'admin'), { maxAge: 0 }));
   app.use('/portal-assets', express.static(path.join(PUBLIC_DIR, 'portal'), { maxAge: 0 }));
@@ -1649,6 +1665,8 @@ function createApp(opts = {}) {
   const close = () => {
     feeds.close();
     hub.close();
+    playHub.close();
+    bingoMode.close();
     store.flush();
     return audit.close();
   };

@@ -623,3 +623,21 @@ html, body {
   100% { transform: scale(1); }
 }
 .bingo-count { text-align: center; font-size: 2.8vmin; color: var(--muted); }
+/* Phone players: the join code in the top right corner, claims top left. */
+.bingo { position: relative; }
+.bingo-join {
+  position: absolute; top: 3vmin; right: 4vmin; width: 22vmin;
+  display: flex; flex-direction: column; align-items: center; gap: 0.4vmin; text-align: center;
+}
+.bingo-qr { width: 17vmin; height: 17vmin; border-radius: 1vmin; background: #fff; image-rendering: pixelated; }
+.bingo-scan { font-size: 2.6vmin; font-weight: 800; color: var(--fg); }
+.bingo-url { font-size: 2vmin; color: var(--muted); font-family: ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.bingo-players { font-size: 2.2vmin; color: var(--accent); font-weight: 700; }
+.bingo-claims { position: absolute; top: 3vmin; left: 4vmin; width: 36vmin; display: flex; flex-direction: column; gap: 0.8vmin; }
+.bingo-claim {
+  padding: 1vmin 1.6vmin; border-radius: 1vmin; background: var(--amber); color: #1f1704;
+  font-size: 2.6vmin; font-weight: 800; animation: bingo-claim 1.2s ease-in-out 3;
+}
+@keyframes bingo-claim { 50% { transform: scale(1.06); } }
+.bingo-winners { text-align: center; font-size: 2.6vmin; font-weight: 700; color: var(--accent); }
+.bingo-winners:empty { display: none; }

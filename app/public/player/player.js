@@ -1313,13 +1313,39 @@
     const count = el('p', 'bingo-count', '');
     const last = el('div', 'bingo-last');
     last.append(el('p', '', t('bingoLast')), number);
+    // Phones join by scanning the code: it holds the join address and nothing
+    // else (never the Wi-Fi details), and the image is made on the Pi.
+    const qr = el('img', 'bingo-qr');
+    qr.alt = '';
+    const url = el('p', 'bingo-url', '');
+    const players = el('p', 'bingo-players', '');
+    const join = el('aside', 'bingo-join');
+    join.hidden = true;
+    join.append(qr, el('p', 'bingo-scan', t('bingoScan')), url, players);
+    const claims = el('aside', 'bingo-claims');
+    const winners = el('p', 'bingo-winners', '');
     const view = el('div', 'bingo');
-    view.append(el('header', 'bingo-head', `${manifest.clubName || 'PitchTribe'} · Bingo`), last, board, count);
-    return { el: view, cells, number, count };
+    view.append(el('header', 'bingo-head', `${manifest.clubName || 'PitchTribe'} · Bingo`), last, board, count, winners, join, claims);
+    return { el: view, cells, number, count, join, qr, url, players, claims, winners };
   }
 
-  function showBingo({ game, voice, calls }) {
+  function showPlayers(play) {
+    if (!play || typeof play.url !== 'string') { bingoView.join.hidden = true; return; }
+    const src = `/api/play/qr.svg?u=${encodeURIComponent(play.url)}`;
+    if (bingoView.qr.getAttribute('src') !== src) bingoView.qr.src = src;
+    bingoView.url.textContent = play.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    bingoView.players.textContent = play.players ? t('bingoPlayers', { n: play.players }) : '';
+    bingoView.join.hidden = false;
+    const kind = (k) => t(k === 'house' ? 'bingoHouse' : 'bingoLine');
+    bingoView.claims.replaceChildren(...(play.claims || []).slice(0, 4).map((c) =>
+      el('p', 'bingo-claim', `${t('bingoClaim', { name: c.name })} · ${kind(c.kind)}`)));
+    const won = play.winners || [];
+    bingoView.winners.textContent = won.length ? `${t('bingoWinners')}: ${won.map((w) => `${w.name} (${kind(w.kind)})`).join(', ')}` : '';
+  }
+
+  function showBingo({ game, voice, calls, play }) {
     if (!bingoView || !game || !Array.isArray(game.called)) return;
+    showPlayers(play);
     const called = new Set(game.called);
     bingoView.cells.forEach((cell, i) => cell.classList.toggle('called', called.has(i + 1)));
     bingoView.number.textContent = game.current || '–';
