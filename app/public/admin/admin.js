@@ -1905,7 +1905,10 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
       h('div', { class: 'card screen', 'data-screen-id': s.id },
         h('div', { class: 'screen-head' },
           h('span', { class: `dot ${s.online ? 'on' : ''}`, title: s.online ? translate('Online') : translate('Offline') }),
-          h('input', { type: 'text', value: s.name, maxlength: 80, 'aria-label': translate('Screen name'), onchange: (e) => e.target.value.trim() && patch(s, { name: e.target.value }, 'Renamed') })),
+          h('input', { type: 'text', value: s.name, maxlength: 80, 'aria-label': translate('Screen name'), onchange: (e) => e.target.value.trim() && patch(s, { name: e.target.value }, 'Renamed') }),
+          s.takeover?.mode === 'bingo' && h('a', { class: 'badge live', href: '#/bingo', title: 'Showing Bingo instead of the playlist' }, 'Bingo')),
+        s.takeover?.mode === 'bingo' && h('div', { class: 'actions' },
+          h('button', { class: 'btn sm', type: 'button', onclick: () => patch(s, { takeover: null }, 'Back on the playlist') }, 'Back to playlist')),
         h('dl', { class: 'kv' },
           h('dt', {}, translate('Status')), h('dd', { 'data-screen-status': '' }, s.online ? translate('Online') : localize`Offline · last seen ${ago(s.lastSeen)}`),
           h('dt', {}, translate('Screen id')), h('dd', { class: 'mono' }, s.id),
@@ -3197,6 +3200,7 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
   // ================================================================ bingo
   let bingoData = null;
   let bingoLoading = false;
+  let bingoPick = null; // screen ids ticked to show the board on
   async function loadBingo() {
     if (bingoLoading) return;
     bingoLoading = true;
@@ -3220,6 +3224,42 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
       try { bingoData.game = await api('POST', '/bingo/game', { action, number }); render(); }
       catch (err) { toast(err.message, 'error'); }
     };
+    // Screens: put the live board on them, or send them back to their playlists.
+    const screens = state.screens;
+    if (!bingoPick) bingoPick = new Set(screens.map((screen) => screen.id));
+    const onBingo = screens.filter((screen) => screen.takeover?.mode === 'bingo');
+    const takeover = async (mode, screenIds) => {
+      try {
+        await api('POST', '/screens/takeover', { mode, screenIds });
+        await refresh();
+        toast(mode ? 'Bingo is on the screens' : 'Screens are back on their playlists');
+        render();
+      } catch (err) { toast(err.message, 'error'); }
+    };
+    const setVoice = async (voice) => {
+      try { bingoData.voice = (await api('PUT', '/bingo/voice', { voice })).voice; toast(voice ? 'Screens will read numbers out loud' : 'Screens will stay quiet'); }
+      catch (err) { toast(err.message, 'error'); render(); }
+    };
+    const screenBox = h('section', { class: 'card panel-box' },
+      h('h2', {}, 'On the screens'),
+      h('p', { class: 'muted' }, 'Show the live board on club screens instead of their playlists. Numbers appear at once and the playlist carries on when you switch back.'),
+      screens.length
+        ? h('div', { class: 'chips bingo-screens' }, screens.map((screen) => h('button', {
+          class: 'chip', type: 'button', 'aria-pressed': String(bingoPick.has(screen.id)),
+          onclick: () => { if (!bingoPick.delete(screen.id)) bingoPick.add(screen.id); render(); },
+        }, screen.name, screen.takeover?.mode === 'bingo' && h('span', { class: 'badge live' }, 'Bingo'), !screen.online && h('span', { class: 'badge' }, translate('Offline')))))
+        : h('p', { class: 'muted' }, 'No screens yet. Add one on the Screens page.'),
+      h('div', { class: 'actions bingo-actions' },
+        h('button', { class: 'btn primary', type: 'button', disabled: !screens.some((screen) => bingoPick.has(screen.id)),
+          onclick: () => takeover('bingo', screens.filter((screen) => bingoPick.has(screen.id)).map((screen) => screen.id)) }, 'Show on screens'),
+        h('button', { class: 'btn', type: 'button', disabled: !onBingo.length,
+          onclick: () => takeover(null, onBingo.map((screen) => screen.id)) }, 'Back to playlist'),
+        h('a', { class: 'btn', href: '/bingo-screen/', target: '_blank', rel: 'noopener' }, 'Open board in this browser')),
+      h('label', { class: 'field' }, h('input', { type: 'checkbox', checked: bingoData.voice !== false, onchange: (e) => setVoice(e.target.checked) }),
+        ' Read each number out loud on the screens'),
+      h('p', { class: 'small muted' }, onBingo.length
+        ? `Showing Bingo on: ${onBingo.map((screen) => screen.name).join(', ')}.`
+        : 'No screen is showing Bingo.'));
     const eventRows = events.map((event, index) => h('div', { class: 'card bingo-event' },
       h('div', { class: 'row-2' },
         h('label', { class: 'field' }, 'Event title', h('input', { type: 'text', value: event.title, maxlength: 120, oninput: (e) => { event.title = e.target.value; } })),
@@ -3235,11 +3275,11 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
         h('button', { class: 'btn sm', type: 'button', onclick: () => { events.splice(index, 1); render(); } }, 'Remove'))));
     return shell('bingo',
       h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, 'Bingo'), h('p', {}, 'Manage public dates and call numbers for a club screen.'))),
+      screenBox,
       h('section', { class: 'card panel-box' },
         h('h2', {}, 'Live game'),
-        h('p', { class: 'muted' }, 'Use a screen browser to open the board. Only dashboard users can call numbers.'),
+        h('p', { class: 'muted' }, 'Only dashboard users can call numbers.'),
         h('div', { class: 'actions bingo-actions' },
-          h('a', { class: 'btn', href: '/bingo-screen/', target: '_blank', rel: 'noopener' }, 'Open screen board'),
           h('button', { class: 'btn primary', type: 'button', disabled: game.called.length === 90, onclick: () => {
             const remaining = Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !game.called.includes(n));
             if (remaining.length) act('call', remaining[Math.floor(Math.random() * remaining.length)]);

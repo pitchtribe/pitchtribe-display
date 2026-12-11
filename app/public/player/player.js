@@ -77,7 +77,8 @@
   let musicStopped = false;
   let musicFailed = false;
   const musicTracks = () => manifest?.music?.tracks || [];
-  const musicAllowed = () => manifest?.music?.enabled && musicTracks().length &&
+  let takeoverMode = null; // 'bingo' while a live mode has the screen; the playlist waits
+  const musicAllowed = () => !takeoverMode && manifest?.music?.enabled && musicTracks().length &&
     PTSchedule.isLive({ enabled: true, schedule: manifest.music.schedule });
   function playMusic(index = 0) {
     const tracks = musicTracks();
@@ -171,12 +172,14 @@
 
   function apply(m) {
     manifest = m;
-    syncMusic();
     if (t.lang !== (m.language || 'en')) {
       t = PTI18n.translator(m.language || 'en');
       document.documentElement.lang = t.lang;
     }
+    applyTakeover();
+    syncMusic();
     applyChrome();
+    if (takeoverMode) return;
     if (!current) return next();
     const still = playable().find((it) => it.id === current.item.id);
     if (!still || signature(still) !== current.sig) next();
@@ -198,6 +201,7 @@
 
   function next() {
     clearTimeout(advanceTimer);
+    if (takeoverMode) return; // the playlist picks up again when the takeover ends
     const item = pickNext();
     if (!item) {
       clearStage();
@@ -1268,12 +1272,91 @@
     identifyTimer = setTimeout(() => { box.hidden = true; }, 10000);
   }
 
+  // -------------------------------------------------------------- takeover
+  // A live mode (Bingo now, a quiz later) covers the playlist. The slide on
+  // screen stays where it is underneath, paused, and the playlist carries on
+  // from it when the admin sends the screen back.
+  let bingoView = null;
+  let bingoGame = null;
+  function applyTakeover() {
+    const tk = manifest.takeover || null;
+    const mode = tk && tk.mode === 'bingo' ? 'bingo' : null;
+    if (mode !== takeoverMode) {
+      takeoverMode = mode;
+      const layer = $('#takeover');
+      if (mode) {
+        clearTimeout(advanceTimer);
+        renderToken += 1; // drop a slide that is still loading
+        stage.querySelectorAll('video').forEach((video) => video.pause());
+        layer.replaceChildren((bingoView = bingoBoard()).el);
+        layer.hidden = false;
+        hideSplash();
+      } else {
+        layer.hidden = true;
+        layer.replaceChildren();
+        bingoView = null;
+        bingoGame = null;
+        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        stage.querySelectorAll('.slide.in video').forEach((video) => video.play().catch(() => {}));
+        // Give the paused slide a short moment back, then move on as usual.
+        advanceTimer = setTimeout(next, current ? 4000 : 0);
+      }
+    }
+    if (mode === 'bingo') showBingo(tk.bingo || {});
+  }
+
+  function bingoBoard() {
+    const cells = [];
+    const board = el('div', 'bingo-board');
+    for (let n = 1; n <= 90; n++) cells.push(board.appendChild(el('span', '', String(n))));
+    const number = el('strong', 'bingo-current', '–');
+    const count = el('p', 'bingo-count', '');
+    const last = el('div', 'bingo-last');
+    last.append(el('p', '', t('bingoLast')), number);
+    const view = el('div', 'bingo');
+    view.append(el('header', 'bingo-head', `${manifest.clubName || 'PitchTribe'} · Bingo`), last, board, count);
+    return { el: view, cells, number, count };
+  }
+
+  function showBingo({ game, voice }) {
+    if (!bingoView || !game || !Array.isArray(game.called)) return;
+    const called = new Set(game.called);
+    bingoView.cells.forEach((cell, i) => cell.classList.toggle('called', called.has(i + 1)));
+    bingoView.number.textContent = game.current || '–';
+    bingoView.count.textContent = t('bingoCount', { n: called.size });
+    // Only a number called since we last looked is read out: not the board a
+    // screen finds when it boots, and not an undo or a new game.
+    const fresh = bingoGame && game.current && game.called.length > bingoGame.called.length &&
+      !bingoGame.called.includes(game.current);
+    if (fresh) {
+      const cell = bingoView.cells[game.current - 1];
+      cell.classList.remove('fresh');
+      void cell.offsetWidth;
+      cell.classList.add('fresh');
+      if (voice !== false) callOut(game.current);
+    }
+    bingoGame = game;
+  }
+
+  function callOut(n) {
+    if (!('speechSynthesis' in window) || !window.PTBingoCalls) return;
+    const lang = t.locale;
+    const words = new SpeechSynthesisUtterance(PTBingoCalls.phrase(n, lang));
+    words.lang = lang;
+    words.rate = 0.85;
+    const voices = speechSynthesis.getVoices();
+    words.voice = voices.find((v) => v.lang.toLowerCase() === lang.toLowerCase()) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith(t.lang)) || null;
+    speechSynthesis.cancel(); // a quick caller should not queue up behind the last number
+    speechSynthesis.speak(words);
+  }
+
   // ------------------------------------------------------------------ boot
   setInterval(updateClock, 1000);
   // Re-check schedules: drop the current slide if its time window just ended.
   setInterval(() => {
     if (!manifest) return;
-    if (current && !PTSchedule.isLive(current.item)) next();
+    if (current && !takeoverMode && !PTSchedule.isLive(current.item)) next();
     syncMusic();
   }, 30_000);
 
@@ -1288,6 +1371,7 @@
       es.addEventListener('identify', (e) => identify(JSON.parse(e.data || '{}')));
       es.addEventListener('reload', () => location.reload());
       es.addEventListener('music', (e) => musicCommand(JSON.parse(e.data || '{}')));
+      es.addEventListener('bingo', (e) => { if (takeoverMode === 'bingo') showBingo(JSON.parse(e.data || '{}')); });
     }
   }
   load();
