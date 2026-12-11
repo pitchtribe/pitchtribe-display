@@ -20,6 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFile } = require('node:child_process');
 const express = require('express');
+const { playerProxy } = require('./portal-play-proxy');
 const { DEFAULT_PORTAL, renderSplash, renderConnected, renderMessage, themeCss } = require('./portal-page');
 
 const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
@@ -71,6 +72,7 @@ function createPortalApp({
   dataDir,
   portalHost = process.env.PORTAL_HOST || '10.42.0.1',
   subnet = process.env.PORTAL_SUBNET || '10.42.', // 10.42.0.0/22, see portal-apply.sh
+  playerPort = 8080,
   allow = nftAllow,
   mac = macFor,
   now = () => Date.now(),
@@ -167,6 +169,8 @@ function createPortalApp({
     }
     next();
   });
+
+  app.use(playerProxy({ port: playerPort, enabled: () => state().portal.enabled }));
 
   app.get('/portal.css', (req, res) => res.type('text/css').sendFile(path.join(publicDir, 'portal.css')));
   app.get('/theme.css', (req, res) => res.type('text/css').send(themeCss(state().portal.accent)));

@@ -1,0 +1,74 @@
+/* Bingo on a player's phone. Same palette as the club screens. */
+:root {
+  --bg: #060c16;
+  --surface: #0e1e30;
+  --surface-2: #162943;
+  --fg: #e4f0f8;
+  --muted: #8fb0c6;
+  --accent: #2ce6a8;
+  --accent-fg: #03140e;
+  --amber: #f7c94b;
+  --danger: #ff6b6b;
+  --line: rgb(100 160 200 / 0.2);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); }
+body {
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+}
+main { max-width: 34rem; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.top h1 { margin: 0 0 12px; font-size: 1.6rem; }
+.top p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 10px; }
+label { font-weight: 600; }
+input[type="text"], input:not([type]) {
+  font: inherit; font-size: 1.15rem; padding: 12px 14px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--fg); width: 100%;
+}
+input:focus-visible, .btn:focus-visible, .cell:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.note { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+.error { margin: 0; color: var(--danger); min-height: 1.2em; }
+
+.btn {
+  font: inherit; font-weight: 700; font-size: 1.1rem; padding: 14px 18px; min-height: 52px;
+  border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); cursor: pointer;
+}
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+.called { text-align: center; margin: 4px 0 14px; }
+.called p { margin: 0; }
+.called strong { display: block; font-size: 4.5rem; line-height: 1; font-weight: 900; color: var(--amber); font-variant-numeric: tabular-nums; }
+
+/* The ticket: 3 rows by 9 columns, sized to fit a narrow phone. */
+.card {
+  display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+}
+.cell {
+  aspect-ratio: 1 / 1.15; display: grid; place-items: center; border-radius: 6px; border: 0; padding: 0;
+  font: inherit; font-weight: 800; font-size: clamp(0.9rem, 4.6vw, 1.4rem); font-variant-numeric: tabular-nums;
+  background: var(--fg); color: var(--bg); cursor: pointer; touch-action: manipulation;
+}
+.cell.blank { background: transparent; cursor: default; }
+.cell.marked { background: var(--accent); color: var(--accent-fg); box-shadow: inset 0 0 0 3px rgb(0 0 0 / 0.25); }
+.cell.fresh { animation: pop 0.6s ease-out; }
+@keyframes pop { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .cell.fresh { animation: none; } }
+
+.toggle { display: flex; align-items: center; gap: 10px; margin: 14px 2px; font-weight: 500; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); }
+.claim { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.status { min-height: 1.4em; text-align: center; font-weight: 600; margin: 14px 0 6px; }
+.status.won { color: var(--accent); font-size: 1.3rem; }
+.status.no { color: var(--muted); }
+.offline { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }

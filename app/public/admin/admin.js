@@ -3221,7 +3221,7 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
       catch (err) { toast(err.message, 'error'); }
     };
     const act = async (action, number) => {
-      try { bingoData.game = await api('POST', '/bingo/game', { action, number }); render(); }
+      try { bingoData.game = await api('POST', '/bingo/game', { action, number }); if (action === 'reset') await loadBingo(); render(); }
       catch (err) { toast(err.message, 'error'); }
     };
     // Screens: put the live board on them, or send them back to their playlists.
@@ -3244,6 +3244,57 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
       try { bingoData.calls = (await api('PUT', '/bingo/calls', { calls })).calls; toast(calls === 'cheeky' ? 'Screens will use the cheeky calls' : 'Screens will use family-friendly calls'); }
       catch (err) { toast(err.message, 'error'); render(); }
     };
+    // Players on their own phones (lib/play.js): the join address, claims to
+    // check, and who has joined. The server checks each card against the
+    // numbers called; the caller has the final say.
+    const play = bingoData.play;
+    const KINDS = { line: 'Line', house: 'Full house' };
+    const decide = async (claim, decision) => {
+      try { await api('POST', `/bingo/claims/${encodeURIComponent(claim.id)}`, { decision }); await loadBingo(); toast(decision === 'accept' ? `${claim.name} wins: ${KINDS[claim.kind]}` : 'Claim rejected'); }
+      catch (err) { toast(err.message, 'error'); }
+    };
+    const setJoinUrl = async (url) => {
+      try { const result = await api('PUT', '/bingo/join-url', { url }); Object.assign(bingoData.play, result); toast('Join address saved'); render(); }
+      catch (err) { toast(err.message, 'error'); }
+    };
+    const removePlayer = async (player) => {
+      if (!await confirmDialog(`Remove ${player.name}?`, 'Their card is cancelled. They can join again with a new card.')) return;
+      try { await api('DELETE', `/bingo/players/${encodeURIComponent(player.id)}`); await loadBingo(); }
+      catch (err) { toast(err.message, 'error'); }
+    };
+    const miniCard = (rows, called) => h('div', { class: 'bingo-ticket', 'aria-label': 'Card' }, rows.flat().map((n) =>
+      h('span', { class: n === null ? 'blank' : called.includes(n) ? 'called' : '' }, n === null ? '' : n)));
+    const pending = play.claims.filter((claim) => claim.status === 'pending');
+    const decided = play.claims.filter((claim) => claim.status !== 'pending').slice(-5).reverse();
+    const playBox = h('section', { class: 'card panel-box' },
+      h('h2', {}, 'Players on phones'),
+      h('div', { class: 'bingo-join' },
+        h('img', { class: 'bingo-qr', src: `/api/play/qr.svg?u=${encodeURIComponent(play.url)}`, alt: `QR code for ${play.url}` }),
+        h('div', {},
+          h('p', {}, 'Players scan the code on the Bingo screen, or open ', h('strong', {}, play.url), ' on their phone, type a first name and get a card. Numbers are marked as you call them.'),
+          h('p', { class: 'small muted' }, 'New game drops every card: players join again for a new one.'))),
+      h('label', { class: 'field' }, 'Join address (optional)',
+        h('input', { type: 'url', value: play.customUrl, placeholder: play.url, maxlength: 200, onchange: (e) => setJoinUrl(e.target.value.trim()) })),
+      h('p', { class: 'small muted' }, 'Leave it empty to use the guest Wi-Fi address while the guest Wi-Fi is on, or this Pi\'s address otherwise. The code holds only this address, never a Wi-Fi password.'),
+      h('h3', {}, pending.length ? `Claims to check (${pending.length})` : 'Claims'),
+      pending.length ? pending.map((claim) => h('div', { class: 'card bingo-claim' },
+        h('p', {}, h('strong', {}, claim.name), ` claims ${KINDS[claim.kind]}`),
+        claim.check && h('p', { class: claim.check.ok ? 'ok' : 'warn' }, claim.check.ok
+          ? 'The claim checks out against the called numbers.'
+          : `Not yet: ${claim.check.missing.join(', ')} not called.`),
+        claim.card && miniCard(claim.card, game.called),
+        h('div', { class: 'actions' },
+          h('button', { class: 'btn primary', type: 'button', onclick: () => decide(claim, 'accept') }, 'Accept'),
+          h('button', { class: 'btn', type: 'button', onclick: () => decide(claim, 'reject') }, 'Reject'))))
+        : h('p', { class: 'muted' }, 'No claims waiting. They appear here when a player presses Line! or Bingo!'),
+      decided.length > 0 && h('ul', { class: 'small muted' }, decided.map((claim) =>
+        h('li', {}, `${claim.name}: ${KINDS[claim.kind]} — ${claim.status === 'accepted' ? 'accepted' : 'rejected'}`))),
+      h('h3', {}, `Players (${play.players.length})`),
+      play.players.length
+        ? h('div', { class: 'chips' }, play.players.map((player) => h('button', {
+          class: 'chip', type: 'button', title: 'Remove this player', onclick: () => removePlayer(player),
+        }, player.name, ' ×')))
+        : h('p', { class: 'muted' }, 'Nobody has joined yet.'));
     const screenBox = h('section', { class: 'card panel-box' },
       h('h2', {}, 'On the screens'),
       h('p', { class: 'muted' }, 'Show the live board on club screens instead of their playlists. Numbers appear at once and the playlist carries on when you switch back.'),
@@ -3294,12 +3345,13 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
             if (remaining.length) act('call', remaining[Math.floor(Math.random() * remaining.length)]);
           } }, 'Call random number'),
           h('button', { class: 'btn', type: 'button', disabled: !game.called.length, onclick: () => act('undo') }, 'Undo last call'),
-          h('button', { class: 'btn', type: 'button', disabled: !game.called.length, onclick: async () => {
-            if (await confirmDialog('Start a new Bingo game?', 'This clears every called number from the screen.')) act('reset');
+          h('button', { class: 'btn', type: 'button', disabled: !game.called.length && !play.players.length, onclick: async () => {
+            if (await confirmDialog('Start a new Bingo game?', 'This clears every called number from the screen, and every player\'s card: players on phones join again for a new one.')) act('reset');
           } }, 'New game')),
         h('p', { class: 'bingo-current', 'aria-live': 'polite' }, game.current ? `Last called: ${game.current}` : 'No numbers called yet'),
         h('div', { class: 'bingo-numbers' }, Array.from({ length: 90 }, (_, i) => i + 1).map((n) =>
           h('button', { type: 'button', class: game.called.includes(n) ? 'called' : '', disabled: game.called.includes(n), 'aria-label': `Call ${n}`, onclick: () => act('call', n) }, n)))),
+      playBox,
       h('section', { class: 'bingo-calendar' },
         h('div', { class: 'page-head' }, h('div', {}, h('h2', {}, 'Public calendar'), h('p', {}, 'Only confirmed events appear in the export. Save before downloading.'))),
         eventRows.length ? eventRows : h('p', { class: 'muted' }, 'No Bingo dates added yet.'),
@@ -3366,6 +3418,20 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
   window.addEventListener('beforeunload', (e) => {
     if (dirty) e.preventDefault();
   });
+
+  // Bingo page: claims and players arrive from phones, so look every few
+  // seconds — and redraw only when they changed, and not under someone typing.
+  setInterval(async () => {
+    if (currentView !== 'bingo' || !bingoData || document.hidden || bingoLoading) return;
+    if (document.querySelector('dialog[open]')) return;
+    const active = document.activeElement;
+    if (active && appEl.contains(active) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(active.tagName)) return;
+    const sign = (b) => JSON.stringify([b.game, b.play.players.map((p) => p.id), b.play.claims.map((c) => [c.id, c.status, c.check?.ok])]);
+    try {
+      const next = await api('GET', '/bingo');
+      if (currentView === 'bingo' && sign(next) !== sign(bingoData)) { bingoData = next; render(); }
+    } catch { /* the next tick tries again */ }
+  }, 3000);
 
   // Keep screen status fresh without disturbing someone mid-edit.
   setInterval(async () => {

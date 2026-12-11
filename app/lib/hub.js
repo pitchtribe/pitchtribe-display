@@ -33,8 +33,9 @@ class Hub {
     return perScreen >= this.limits.maxPerScreen || perIp >= this.limits.maxPerIp;
   }
 
-  add(req, res, screenId) {
-    if (this.full(screenId, req.ip)) {
+  /** `ip` is for a caller behind a proxy that knows the real address (play.js). */
+  add(req, res, screenId, ip = req.ip) {
+    if (this.full(screenId, ip)) {
       res.set('Retry-After', '30').status(503).json({ error: 'Too many open connections' });
       return null;
     }
@@ -45,7 +46,7 @@ class Hub {
       'X-Accel-Buffering': 'no',
     });
     res.write('retry: 3000\n\n');
-    const client = { res, screenId, ip: req.ip };
+    const client = { res, screenId, ip };
     this.clients.add(client);
     req.on('close', () => this.clients.delete(client));
     return client;

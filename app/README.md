@@ -14,6 +14,51 @@ One Node.js server runs on a Raspberry Pi. It has two parts:
 - **Player** (`/player/?screen=<id>`): the full-screen page each TV shows. On a Pi it runs in a
   Chromium kiosk that starts on boot.
 
+## Bingo on phones
+
+Put a screen into Bingo takeover from the dashboard. Players scan **Scan to play**
+or open the displayed address, enter a nickname, and receive a unique 90-ball
+3×9 ticket. No account or email is needed. Auto-mark is on by default; players
+can turn it off and tap numbers themselves. Refreshing keeps the same card.
+**Line!** and **Bingo!** send claims to the TV and dashboard. The server shows
+whether the claim matches the called numbers; the signed-in caller makes the
+final accept/reject decision, including the ability to override that check.
+
+**New game clears all cards, tokens and claims.** Phones offer to join again
+with their saved nickname. A normal app restart preserves cards in `play.json`;
+only token hashes are stored there. The reusable room in `lib/play.js` accepts
+a game's deal/check functions so a future quiz can share joining and claims.
+
+All phone assets are under `/play/` and phone APIs under `/api/play/`:
+
+| Route | Access |
+| --- | --- |
+| `POST /api/play/join` | Nickname → token and own card; 6 joins/address/10 minutes |
+| `GET /api/play/me` | Bearer token → own card and own claims |
+| `POST /api/play/claim` | Bearer token; 10 attempts/player and address/5 minutes |
+| `GET /api/play/state`, `GET /api/play/events` | Public game summary and Bingo SSE; no private cards |
+| `GET /api/play/qr.svg` | Locally generated QR containing only the join URL |
+
+The room allows 500 players and 200 claims per game. Phone SSE connections have
+a separate pool from TV screens. No CDN or internet connection is required.
+Admin controls remain authenticated; `/api/bingo/game` remains read-only.
+
+The dashboard's optional **Join address** overrides the derived URL. Otherwise,
+an installed and enabled guest portal uses `http://10.42.0.1/play/` (host override:
+`PORTAL_HOST`), and staff LAN phones use the Pi LAN app address. Guest Wi-Fi
+requires the Embedded Linux portal forwarding change before this works there:
+forward only `/play/` and `/api/play/`, stream SSE without buffering, preserve
+Authorization, and replace untrusted X-Forwarded-For with the actual client IP.
+Only a loopback proxy's forwarded address is trusted. Do not expose the main app
+port, dashboard, database, or Wi-Fi credentials to guests.
+
+Validation: from `app/`, run
+`node --test test/play.test.js test/bingo.test.js test/player-limits.test.js`.
+Before release, Security must review the public surface and proxy trust boundary;
+then bench-test two phones on guest Wi-Fi with WAN disconnected: scan, join,
+refresh, auto/manual marking, valid/invalid claims, caller decisions, reconnect,
+and new-game rejoin. Confirm admin paths remain inaccessible through the portal.
+
 ## Features
 
 | Area | What you get |

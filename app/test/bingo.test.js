@@ -6,6 +6,9 @@ const os = require('node:os');
 const path = require('node:path');
 const { createApp } = require('../lib/app');
 
+// The phone players' part of the payload (url, players, claims) is covered in play.test.js.
+const gameOnly = ({ play, ...rest }) => { assert.equal(typeof play.url, 'string'); return rest; };
+
 test('Bingo calendar export includes confirmed events and the screen follows game calls', async (t) => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pitchtribe-bingo-test-'));
   const context = createApp({ dataDir, sportsFetch: async () => ({ ok: false }), feedsFetch: async () => ({ ok: false }), log: () => {} });
@@ -75,7 +78,7 @@ test('Bingo takeover: set and clear per screen or for all, manifest field, push 
   assert.equal(r.body.takeover.mode, 'bingo');
   let manifest = (await call('GET', '/api/player/bar/manifest')).body;
   assert.equal(manifest.takeover.mode, 'bingo');
-  assert.deepEqual(manifest.takeover.bingo, { game: { called: [], current: null }, voice: true, calls: 'clean' });
+  assert.deepEqual(gameOnly(manifest.takeover.bingo), { game: { called: [], current: null }, voice: true, calls: 'clean' });
   assert.equal((await call('GET', '/api/player/lounge/manifest')).body.takeover, null, 'other screens keep their playlist');
 
   // A screen in Bingo mode is pushed each call, undo and reset.
@@ -93,14 +96,14 @@ test('Bingo takeover: set and clear per screen or for all, manifest field, push 
     }
   };
   await call('POST', '/api/bingo/game', { action: 'call', number: 7 });
-  assert.deepEqual(await nextBingo(), { game: { called: [7], current: 7 }, voice: true, calls: 'clean' });
+  assert.deepEqual(gameOnly(await nextBingo()), { game: { called: [7], current: 7 }, voice: true, calls: 'clean' });
   assert.deepEqual((await call('PUT', '/api/bingo/voice', { voice: false })).body, { voice: false });
   assert.equal((await call('PUT', '/api/bingo/voice', { voice: 'loud' })).status, 400);
   assert.deepEqual((await call('PUT', '/api/bingo/calls', { calls: 'cheeky' })).body, { calls: 'cheeky' });
   assert.equal((await call('PUT', '/api/bingo/calls', { calls: 'rude' })).status, 400);
   assert.equal((await call('GET', '/api/bingo')).body.calls, 'cheeky');
   await call('POST', '/api/bingo/game', { action: 'call', number: 76 });
-  assert.deepEqual(await nextBingo(), { game: { called: [7, 76], current: 76 }, voice: false, calls: 'cheeky' });
+  assert.deepEqual(gameOnly(await nextBingo()), { game: { called: [7, 76], current: 76 }, voice: false, calls: 'cheeky' });
   await call('POST', '/api/bingo/game', { action: 'undo' });
   assert.deepEqual((await nextBingo()).game, { called: [7], current: 7 });
   await call('POST', '/api/bingo/game', { action: 'reset' });
