@@ -60,14 +60,14 @@ function dealUnique(existing, random) {
   throw new Error('Could not deal a unique ticket');
 }
 
-const CLAIMS = ['line', 'house'];
+const CLAIMS = ['line', 'two-lines', 'house'];
 
 /** Does the ticket hold up against the numbers called so far? */
 function checkClaim(rows, kind, called) {
   const done = new Set(called);
   const missing = rows.map((row) => row.filter((n) => n !== null && !done.has(n)));
-  if (kind === 'line') {
-    const best = missing.reduce((a, b) => (b.length < a.length ? b : a));
+  if (kind === 'line' || kind === 'two-lines') {
+    const best = missing.sort((a, b) => a.length - b.length).slice(0, kind === 'line' ? 1 : 2).flat();
     return { ok: best.length === 0, missing: best };
   }
   const all = missing.flat().sort((a, b) => a - b);
@@ -90,6 +90,7 @@ function mountBingo({ app, api, store, hub, playHub, dataDir, joinUrl: defaultJo
   const room = createRoom({
     file: path.join(dataDir, 'play.json'),
     kinds: CLAIMS,
+    stages: CLAIMS,
     deal: (existing) => dealUnique(existing, dealRandom),
     check: (rows, kind) => checkClaim(rows, kind, publicGame(store).called),
   });
@@ -128,7 +129,7 @@ function mountBingo({ app, api, store, hub, playHub, dataDir, joinUrl: defaultJo
   api.post('/bingo/claims/:id', (req, res) => {
     const decision = { accept: 'accepted', reject: 'rejected' }[req.body?.decision];
     const claim = decision && room.decide(req.params.id, decision);
-    if (!claim) return res.status(400).json({ error: 'Accept or reject a claim from the list' });
+    if (!claim) return res.status(400).json({ error: 'Claim is stale, already decided, or does not match the called numbers and current prize' });
     res.json({ claim: { id: claim.id, status: claim.status } });
   });
   api.delete('/bingo/players/:id', (req, res) => {
@@ -175,6 +176,7 @@ function mountBingo({ app, api, store, hub, playHub, dataDir, joinUrl: defaultJo
     const action = req.body?.action;
     const old = publicGame(store);
     let game;
+    if (action !== 'reset' && room.stage === 'complete') return res.status(409).json({ error: 'Game finished — start a new game' });
     if (action === 'reset') {
       game = emptyGame();
       room.reset(); // new game, new cards: see lib/play.js

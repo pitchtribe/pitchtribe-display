@@ -8,7 +8,7 @@
    with the name already filled in. */
 (() => {
   const STORE = 'pt-play';
-  const KIND = { line: 'Line', house: 'Bingo' };
+  const KIND = { line: 'Line', 'two-lines': 'Two lines', house: 'Full house' };
   const $ = (id) => document.getElementById(id);
 
   let saved = read(STORE) || {};
@@ -16,6 +16,10 @@
   let round = null;
   let game = { called: [], current: null };
   let winners = [];
+  let stage = 'line';
+  function stageButtons() {
+    for (const button of document.querySelectorAll('.claim button')) button.disabled = button.dataset.kind !== stage;
+  }
   let cells = new Map(); // number -> button
   let shown = new Set(); // numbers marked last time we drew, to spot new ones
 
@@ -159,6 +163,9 @@
   }
 
   function update(data) {
+    if (data.stage) stage = data.stage;
+    $('stage').textContent = stage === 'complete' ? 'Game finished — full house won' : `Playing for: ${KIND[stage]}`;
+    stageButtons();
     if (data.game && Array.isArray(data.game.called)) game = data.game;
     if (Array.isArray(data.winners)) winners = data.winners;
     $('current').textContent = game.current || '–';
@@ -190,7 +197,7 @@
       } catch {
         $('status').textContent = 'No connection — try again';
       } finally {
-        setTimeout(() => { button.disabled = false; }, 3000);
+        setTimeout(stageButtons, 3000);
       }
     });
   }

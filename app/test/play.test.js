@@ -190,7 +190,7 @@ test('phones join, get their own card, follow the game live and claim', async (t
   assert.equal(line.body.claim.status, 'pending');
   const twice = await phone('POST', '/api/play/claim', { token: sam.body.token, body: { kind: 'line' } });
   assert.equal(twice.body.claim.id, line.body.claim.id, 'pressing twice is one claim');
-  const joHouse = await phone('POST', '/api/play/claim', { token: jo.body.token, body: { kind: 'house' }, ip: '10.42.0.21' });
+  const joHouse = await phone('POST', '/api/play/claim', { token: jo.body.token, body: { kind: 'line' }, ip: '10.42.0.21' });
 
   let bingo = (await admin('GET', '/api/bingo')).body;
   const samClaim = bingo.play.claims.find((c) => c.id === line.body.claim.id);
@@ -203,7 +203,7 @@ test('phones join, get their own card, follow the game live and claim', async (t
   let state = (await phone('GET', '/api/play/state')).body;
   assert.deepEqual(state.claims.map((c) => c.name).sort(), ['Jo', 'Sam']);
   assert.equal((await admin('POST', `/api/bingo/claims/${samClaim.id}`, { decision: 'accept' })).status, 200);
-  assert.equal((await admin('POST', `/api/bingo/claims/${joClaim.id}`, { decision: 'reject' })).status, 200);
+  assert.equal((await admin('POST', `/api/bingo/claims/${joClaim.id}`, { decision: 'reject' })).status, 400);
   assert.equal((await admin('POST', `/api/bingo/claims/${joClaim.id}`, { decision: 'maybe' })).status, 400);
   state = (await phone('GET', '/api/play/state')).body;
   assert.deepEqual(state.winners, [{ name: 'Sam', kind: 'line' }]);
@@ -274,9 +274,9 @@ test('/api/play/ shows nothing from the dashboard and no other player\'s card', 
     }
   }
   const me = seen[1];
-  assert.deepEqual(Object.keys(me).sort(), ['claims', 'game', 'me', 'players', 'round', 'winners']);
+  assert.deepEqual(Object.keys(me).sort(), ['claims', 'game', 'me', 'players', 'round', 'stage', 'winners']);
   assert.deepEqual(Object.keys(me.me).sort(), ['card', 'claims', 'name']);
-  assert.deepEqual(Object.keys(seen[2]).sort(), ['claims', 'game', 'players', 'round', 'winners']);
+  assert.deepEqual(Object.keys(seen[2]).sort(), ['claims', 'game', 'players', 'round', 'stage', 'winners']);
 
   // Only the phone routes are open; the admin side still needs a sign-in, and
   // a player's token is no sign-in.
@@ -301,7 +301,7 @@ test('join and claim are rate-limited per phone address', async (t) => {
 
   const { token } = (await phone('POST', '/api/play/join', { body: { name: 'Claimer' }, ip: '10.42.0.32' })).body;
   let statuses = [];
-  for (let i = 0; i < 11; i++) statuses.push((await phone('POST', '/api/play/claim', { token, body: { kind: i % 2 ? 'line' : 'house' }, ip: '10.42.0.32' })).status);
+  for (let i = 0; i < 11; i++) statuses.push((await phone('POST', '/api/play/claim', { token, body: { kind: 'line' }, ip: '10.42.0.32' })).status);
   assert.deepEqual(statuses.slice(0, 10), new Array(10).fill(201));
   assert.equal(statuses[10], 429);
 });
@@ -312,4 +312,88 @@ test('the address of a LAN phone cannot be faked with X-Forwarded-For', () => {
   assert.equal(clientIp(req('127.0.0.1', '10.42.0.9')), '10.42.0.9', 'the portal on this Pi says who it is');
   assert.equal(clientIp(req('192.168.1.40', '10.42.0.9')), '192.168.1.40', 'a phone on the LAN cannot pick its own');
   assert.equal(clientIp(req('127.0.0.1', '')), '127.0.0.1');
+});
+
+test('prizes advance atomically through competing claims, finish, persist and reset', async (t) => {
+  const { admin, phone, dataDir } = await startApp(t);
+  const a = (await phone('POST', '/api/play/join', { body: { name: 'A' } })).body;
+  const b = (await phone('POST', '/api/play/join', { body: { name: 'B' } })).body;
+  const claim = (p, kind) => phone('POST', '/api/play/claim', { token: p.token, ip: p.me.name === 'A' ? '10.42.0.40' : '10.42.0.41', body: { kind } });
+  assert.equal((await claim(a, 'house')).status, 400, 'future stage rejected');
+  const early = await claim(a, 'line');
+  assert.equal((await admin('POST', `/api/bingo/claims/${early.body.claim.id}`, { decision: 'accept' })).status, 400, 'uncalled numbers cannot win');
+  assert.equal((await phone('GET', '/api/play/state')).body.stage, 'line');
+  // Call both cards, so every competing claim is valid independently.
+  for (const number of new Set([...numbersOf(a.me.card), ...numbersOf(b.me.card)])) {
+    assert.equal((await admin('POST', '/api/bingo/game', { action: 'call', number })).status, 200);
+  }
+  for (const [kind, next] of [['line', 'two-lines'], ['two-lines', 'house'], ['house', 'complete']]) {
+    const claims = await Promise.all([claim(a, kind), claim(b, kind)]);
+    assert.deepEqual(claims.map((c) => c.status), [201, 201]);
+    const decisions = await Promise.all(claims.map((c) => admin('POST', `/api/bingo/claims/${c.body.claim.id}`, { decision: 'accept' })));
+    assert.deepEqual(decisions.map((d) => d.status).sort(), [200, 400], 'only one concurrent acceptance');
+    assert.equal((await claim(a, kind)).status, 400, 'stale stage rejected');
+    const state = (await phone('GET', '/api/play/state')).body;
+    assert.equal(state.stage, next);
+    assert.equal(state.winners.filter((w) => w.kind === kind).length, 1);
+    assert.deepEqual(state.claims, []);
+    assert.equal((await admin('GET', '/api/bingo')).body.play.stage, next);
+    await admin('GET', '/api/player/bar/manifest');
+    await admin('PATCH', '/api/screens/bar', { takeover: 'bingo' });
+    assert.equal((await admin('GET', '/api/player/bar/manifest')).body.takeover.bingo.play.stage, next);
+    for (const c of claims) assert.equal((await admin('POST', `/api/bingo/claims/${c.body.claim.id}`, { decision: 'reject' })).status, 400, 'decisions immutable');
+  }
+  assert.equal((await admin('POST', '/api/bingo/game', { action: 'call', number: 90 })).status, 409);
+  assert.equal((await admin('POST', '/api/bingo/game', { action: 'undo' })).status, 409);
+  const reloaded = createRoom({ file: path.join(dataDir, 'play.json'), kinds: ['line', 'two-lines', 'house'], stages: ['line', 'two-lines', 'house'], check: () => ({ ok: true }), deal: () => [] });
+  assert.equal(reloaded.stage, 'complete', 'accepted stages survive a restart immediately');
+  assert.equal((await admin('POST', '/api/bingo/game', { action: 'reset' })).status, 200);
+  assert.equal((await phone('GET', '/api/play/state')).body.stage, 'line');
+  assert.equal((await phone('GET', '/api/play/me', { token: a.token })).status, 401);
+});
+
+test('two lines require two complete rows, not any ten numbers', () => {
+  const rows = [[1,2,3,4,5], [11,12,13,14,15], [21,22,23,24,25]];
+  assert.equal(checkClaim(rows, 'two-lines', [1,2,3,4,5]).ok, false);
+  assert.equal(checkClaim(rows, 'two-lines', [1,2,3,4,11,12,13,21,22,23]).ok, false);
+  assert.equal(checkClaim(rows, 'two-lines', [...rows[0], ...rows[2]]).ok, true);
+});
+
+test('dashboard and health report the same installed package release', async (t) => {
+  const { admin, phone } = await startApp(t);
+  const expected = require('../package.json').version;
+  assert.equal((await admin('GET', '/api/state')).body.version, expected);
+  assert.equal((await phone('GET', '/healthz')).body.version, expected);
+});
+
+test('release workflow refuses stale package versions before changing tags', () => {
+  const { spawnSync } = require('node:child_process');
+  const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/release.yml'), 'utf8');
+  const script = workflow.split('- name: Check the version\n')[1].split('\n      - name:')[0]
+    .replace(/^        run: \|\n/, '').replace(/^          /gm, '');
+  const run = (version) => spawnSync('bash', ['-c', script], { cwd: path.join(__dirname, '../..'), env: { ...process.env, VERSION: version }, encoding: 'utf8' });
+  assert.equal(run(`v${require('../package.json').version}`).status, 0);
+  const mismatch = run('v99.0.0');
+  assert.equal(mismatch.status, 1);
+  assert.match(mismatch.stdout, /::error::app\/package.json/);
+  assert.equal(run('main').status, 1);
+});
+
+test('a failed durable acceptance leaves the stage and competing claims unchanged', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pitchtribe-prize-save-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'play.json');
+  const room = createRoom({ file, kinds: ['line', 'house'], stages: ['line', 'house'], check: () => ({ ok: true }), deal: () => [[1]], log: () => {} });
+  t.after(() => room.close());
+  const a = room.join('A'), b = room.join('B');
+  const first = room.claim(a.player, 'line');
+  room.claim(b.player, 'line');
+  fs.mkdirSync(`${file}.tmp`); // force the atomic writer to fail
+  assert.equal(room.decide(first.id, 'accepted'), null);
+  assert.equal(room.stage, 'line');
+  assert.equal(room.summary().claims.length, 2);
+  assert.deepEqual(room.summary().winners, []);
+  fs.rmdirSync(`${file}.tmp`);
+  assert.equal(room.decide(first.id, 'accepted').status, 'accepted');
+  assert.equal(room.stage, 'house');
 });

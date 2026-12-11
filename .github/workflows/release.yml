@@ -63,7 +63,8 @@ jobs:
           [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like v1.2.3, not “$VERSION”"; exit 1; }
           app_version="v$(node -p 'require("./app/package.json").version')"
           if [[ "$app_version" != "$VERSION" ]]; then
-            echo "::warning::app/package.json says $app_version, but this release is $VERSION"
+            echo "::error::app/package.json says $app_version, but this release is $VERSION"
+            exit 1
           fi
 
       - name: Remove the old release and tag
