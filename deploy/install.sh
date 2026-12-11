@@ -397,7 +397,12 @@ if [[ "${PITCHTRIBE_PORTAL:-0}" == 1 ]]; then
   # The default dnsmasq config must not grab every interface.
   grep -q '^conf-dir=/etc/dnsmasq.d' /etc/dnsmasq.conf 2>/dev/null || echo 'conf-dir=/etc/dnsmasq.d/,*.conf' >>/etc/dnsmasq.conf
   install -m 0755 "$SRC_DIR/deploy/portal/portal-apply.sh" /usr/local/bin/pitchtribe-portal-apply
-  install -m 0644 "$SRC_DIR/deploy/portal/pitchtribe-portal.service" /etc/systemd/system/
+  # @PORT@ is the dashboard's port, which is what the portal forwards a guest's
+  # /play/ request to on loopback. Substituted here for the same reason
+  # pitchtribe.service is: the club may not be on 80, and a hard-coded port is a
+  # 502 on every phone that scans the Bingo QR.
+  sed -e "s|@PORT@|$PORT|g" "$SRC_DIR/deploy/portal/pitchtribe-portal.service" >/etc/systemd/system/pitchtribe-portal.service
+  chmod 0644 /etc/systemd/system/pitchtribe-portal.service
   install -m 0644 "$SRC_DIR/deploy/portal/pitchtribe-portal-apply.service" /etc/systemd/system/
   install -m 0644 "$SRC_DIR/deploy/portal/pitchtribe-portal-apply.path" /etc/systemd/system/
   # Re-apply when a USB Wi-Fi adapter or USB network adapter is plugged in or out.
@@ -507,17 +512,41 @@ if [[ "${PITCHTRIBE_NO_KIOSK:-0}" != 1 ]]; then
   # ----------------------------------------------------------------- kiosk
   log "Installing the kiosk display (cage + Chromium)"
   # speech-dispatcher + espeak-ng give Chromium an offline voice, so a screen
-  # showing Bingo can read the numbers out (kiosk.sh turns it on).
-  apt-get install -y -q cage fonts-noto-color-emoji speech-dispatcher espeak-ng
+  # showing Bingo can read the numbers out (kiosk.sh turns it on). alsa-utils
+  # comes too: kiosk.sh unmutes the chosen output with it, and
+  # pitchtribe-audio-check needs aplay/spd-say to show an operator what the
+  # card can hear.
+  apt-get install -y -q cage fonts-noto-color-emoji speech-dispatcher espeak-ng alsa-utils
   if ! command -v chromium >/dev/null && ! command -v chromium-browser >/dev/null; then
     apt-get install -y -q chromium || apt-get install -y -q chromium-browser
   fi
   CHROMIUM="$(command -v chromium || command -v chromium-browser)"
 
+  # speech-dispatcher's own default is PulseAudio, and a Pi OS Lite card has no
+  # audio session for it to connect to — the voice then fails to open an output
+  # and the screen shows the number in silence, which is exactly what a club
+  # reported. ALSA is what this card actually has, so say so. The device is
+  # left as "default", which kiosk.sh points at the HDMI socket the TV is on.
+  speechd_conf=/etc/speech-dispatcher/speechd.conf
+  if [[ -f "$speechd_conf" ]]; then
+    for setting in 'AudioOutputMethod "alsa"' 'AudioALSADevice "default"'; do
+      key="${setting%% *}"
+      # Drop the shipped setting whether it is live or commented out, then add
+      # ours once. The pattern deliberately allows no space after the "#", so
+      # the file's "# AudioOutputMethod - ..." explanatory lines are left alone.
+      sed -i -E "/^#?${key}[[:space:]]/d" "$speechd_conf"
+      printf '%s\n' "$setting" >>"$speechd_conf"
+    done
+  fi
+
   id -u "$KIOSK_USER" >/dev/null 2>&1 || useradd --create-home --shell /usr/sbin/nologin "$KIOSK_USER"
   usermod -a -G video,render,input,audio,pitchtribe-wifi "$KIOSK_USER"
 
   install -m 0755 "$SRC_DIR/deploy/kiosk.sh" /usr/local/bin/pitchtribe-kiosk
+  # Which output the TV can hear, and one command for "the numbers show but
+  # nobody calls them".
+  install -m 0755 "$SRC_DIR/deploy/audio-sink.sh" /usr/local/bin/pitchtribe-audio-sink
+  install -m 0755 "$SRC_DIR/deploy/audio-check.sh" /usr/local/bin/pitchtribe-audio-check
   cat >/etc/default/pitchtribe-kiosk <<EOF
 # Read by pitchtribe-kiosk.service. @HOSTNAME@ becomes this Pi's hostname when the
 # kiosk starts, so each Pi shows its own screen (and an SD card image works on any Pi).

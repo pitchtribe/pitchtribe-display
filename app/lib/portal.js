@@ -72,7 +72,13 @@ function createPortalApp({
   dataDir,
   portalHost = process.env.PORTAL_HOST || '10.42.0.1',
   subnet = process.env.PORTAL_SUBNET || '10.42.', // 10.42.0.0/22, see portal-apply.sh
-  playerPort = 8080,
+  // The dashboard's own HTTP port on loopback, which is where a guest's
+  // /play/ request is forwarded. It is the dashboard's PORT, not a port of
+  // this portal's own: 80 on a stock card, and whatever PITCHTRIBE_PORT the
+  // club chose otherwise. install.sh writes it into the unit as PLAYER_PORT.
+  // A guess here is a 502 on every phone that scans the Bingo QR, so default
+  // to the installer's default rather than to a development port.
+  playerPort = Number(process.env.PLAYER_PORT || process.env.PORT || 80),
   allow = nftAllow,
   mac = macFor,
   now = () => Date.now(),
@@ -170,7 +176,15 @@ function createPortalApp({
     next();
   });
 
-  app.use(playerProxy({ port: playerPort, enabled: () => state().portal.enabled }));
+  // A club that serves HTTPS only (PITCHTRIBE_PORT=0) has no plain-HTTP port on
+  // loopback to forward to, so Bingo on a phone is simply not offered there,
+  // rather than offered and broken. The sign-in page itself is unaffected, so
+  // say so in the log instead of refusing to serve guest Wi-Fi at all.
+  if (Number.isInteger(playerPort) && playerPort > 0) {
+    app.use(playerProxy({ port: playerPort, enabled: () => state().portal.enabled }));
+  } else {
+    log(`portal: no dashboard port to forward /play/ to (PLAYER_PORT=${process.env.PLAYER_PORT ?? ''}); Bingo on a phone is off`);
+  }
 
   app.get('/portal.css', (req, res) => res.type('text/css').sendFile(path.join(publicDir, 'portal.css')));
   app.get('/theme.css', (req, res) => res.type('text/css').send(themeCss(state().portal.accent)));

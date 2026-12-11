@@ -100,6 +100,29 @@ test('a duplicated Environment= line resolves the way systemd reads it: last win
   assert.deepEqual(resolve(unit), { port: '8081', httpsPort: '8443' });
 });
 
+test('the guest portal is told the dashboard port, not left to guess it', () => {
+  /* The regression this guards (PIT-402): the portal forwards a guest phone's
+     /play/ request to the dashboard on loopback, and it was built with a
+     hard-coded 8080. The dashboard is on 80 on a stock card, so every phone
+     that scanned the Bingo QR on guest Wi-Fi got a 502 — reported from a club,
+     not found here. The port has to come from the same $PORT the dashboard's
+     own unit is rendered with. */
+  const unit = fs.readFileSync(path.join(ROOT, 'deploy', 'portal', 'pitchtribe-portal.service'), 'utf8');
+  assert.match(unit, /^Environment=PLAYER_PORT=@PORT@$/m);
+  const sh = fs.readFileSync(INSTALLER, 'utf8');
+  assert.match(sh, /sed -e "s\|@PORT@\|\$PORT\|g" "\$SRC_DIR\/deploy\/portal\/pitchtribe-portal\.service"/);
+  // A template copied into place would leave systemd a literal @PORT@.
+  assert.doesNotMatch(sh, /install -m 0644 "\$SRC_DIR\/deploy\/portal\/pitchtribe-portal\.service"/);
+
+  const server = fs.readFileSync(path.join(ROOT, 'app', 'portal-server.js'), 'utf8');
+  assert.match(server, /process\.env\.PLAYER_PORT \|\| 80/);
+  // Nothing in the forwarding path may fall back to a development port.
+  for (const file of ['app/lib/portal.js', 'app/lib/portal-play-proxy.js', 'app/portal-server.js']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, file), 'utf8'), /playerPort = 8080|port = 8080/,
+      `${file} still defaults the dashboard port to 8080`);
+  }
+});
+
 test('install.sh renders the template rather than editing it in place', () => {
   // The inheritance above is only sound while the rendered unit is the single
   // record of a club's ports; if a second copy appears, this test is the place

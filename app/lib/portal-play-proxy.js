@@ -2,7 +2,15 @@
 const http = require('node:http');
 
 // A fixed loopback destination, never a URL or host supplied by a guest.
-function playerProxy({ port = 8080, enabled = () => false } = {}) {
+// The port is required, and deliberately has no default: it is the dashboard's
+// own port, which install.sh knows and this file cannot. A plausible-looking
+// default here shipped a 502 to every phone that scanned the Bingo QR on guest
+// Wi-Fi (PIT-402). A portal that refuses to start gets noticed; a portal
+// quietly forwarding to the wrong port does not.
+function playerProxy({ port, enabled = () => false } = {}) {
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`playerProxy needs the dashboard's loopback port, got ${port}`);
+  }
   return (req, res, next) => {
     const rawPath = req.url.split('?')[0];
     if (!rawPath.startsWith('/play/') && !rawPath.startsWith('/api/play/')) return next();
