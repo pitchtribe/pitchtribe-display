@@ -26,6 +26,7 @@
   const S = {};
 
   S.en = {
+    bingoAudioError: 'Caller audio unavailable. Read the number on screen.',
     bingoLast: 'Last called', bingoCount: '{n} of 90 called',
     bingoScan: 'Scan to play', bingoPlayers: '{n} playing', bingoClaim: 'Claim from {name}', bingoWinners: 'Winners', bingoLine: 'Line', bingoHouse: 'Full house',
     loading: 'Loading…', connecting: 'Connecting…', waitingServer: 'Waiting for the server. This screen will start automatically.',

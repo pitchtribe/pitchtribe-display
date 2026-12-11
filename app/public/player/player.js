@@ -1278,6 +1278,15 @@
   // from it when the admin sends the screen back.
   let bingoView = null;
   let bingoGame = null;
+  const bingoCaller = PTBingoCaller.create({
+    synth: window.speechSynthesis, Utterance: window.SpeechSynthesisUtterance,
+    Audio: window.Audio, phrase: PTBingoCalls.phrase,
+    report: (status) => {
+      window.ptBingoAudioStatus = status;
+      console.info('[bingo-audio]', status);
+      if (bingoView) bingoView.audioStatus.textContent = status.state === 'error' ? t('bingoAudioError') : '';
+    },
+  });
   function applyTakeover() {
     const tk = manifest.takeover || null;
     const mode = tk && tk.mode === 'bingo' ? 'bingo' : null;
@@ -1296,7 +1305,7 @@
         layer.replaceChildren();
         bingoView = null;
         bingoGame = null;
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        bingoCaller.stop();
         stage.querySelectorAll('.slide.in video').forEach((video) => video.play().catch(() => {}));
         // Give the paused slide a short moment back, then move on as usual.
         advanceTimer = setTimeout(next, current ? 4000 : 0);
@@ -1311,6 +1320,8 @@
     for (let n = 1; n <= 90; n++) cells.push(board.appendChild(el('span', '', String(n))));
     const number = el('strong', 'bingo-current', '–');
     const count = el('p', 'bingo-count', '');
+    const audioStatus = el('p', 'bingo-audio-status', '');
+    audioStatus.setAttribute('role', 'status');
     const last = el('div', 'bingo-last');
     last.append(el('p', '', t('bingoLast')), number);
     // Phones join by scanning the code: it holds the join address and nothing
@@ -1325,8 +1336,8 @@
     const claims = el('aside', 'bingo-claims');
     const winners = el('p', 'bingo-winners', '');
     const view = el('div', 'bingo');
-    view.append(el('header', 'bingo-head', `${manifest.clubName || 'PitchTribe'} · Bingo`), last, board, count, winners, join, claims);
-    return { el: view, cells, number, count, join, qr, url, players, claims, winners };
+    view.append(el('header', 'bingo-head', `${manifest.clubName || 'PitchTribe'} · Bingo`), last, board, count, audioStatus, winners, join, claims);
+    return { el: view, cells, number, count, audioStatus, join, qr, url, players, claims, winners };
   }
 
   function showPlayers(play) {
@@ -1345,6 +1356,8 @@
 
   function showBingo({ game, voice, calls, play }) {
     if (!bingoView || !game || !Array.isArray(game.called)) return;
+    if (voice === false || (bingoGame && (game.called.length < bingoGame.called.length ||
+        (game.current !== bingoGame.current && game.called.length <= bingoGame.called.length)))) bingoCaller.stop();
     showPlayers(play);
     const called = new Set(game.called);
     bingoView.cells.forEach((cell, i) => cell.classList.toggle('called', called.has(i + 1)));
@@ -1365,16 +1378,7 @@
   }
 
   function callOut(n, calls) {
-    if (!('speechSynthesis' in window) || !window.PTBingoCalls) return;
-    const lang = t.locale;
-    const words = new SpeechSynthesisUtterance(PTBingoCalls.phrase(n, lang, calls));
-    words.lang = lang;
-    words.rate = 0.85;
-    const voices = speechSynthesis.getVoices();
-    words.voice = voices.find((v) => v.lang.toLowerCase() === lang.toLowerCase()) ||
-      voices.find((v) => v.lang.toLowerCase().startsWith(t.lang)) || null;
-    speechSynthesis.cancel(); // a quick caller should not queue up behind the last number
-    speechSynthesis.speak(words);
+    bingoCaller.call(n, t.locale, calls, new URLSearchParams(location.search).get('bingoAudio') === 'offline');
   }
 
   // ------------------------------------------------------------------ boot
