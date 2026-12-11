@@ -76,7 +76,7 @@ test('apply: built-in radio on 2.4 GHz, bridged, with the larger guest range', (
   assert.match(r.dnsmasq, /^interface=br-guest$/m);
   assert.match(r.dnsmasq, /^dhcp-range=10\.42\.0\.20,10\.42\.3\.250,255\.255\.252\.0,2h$/m);
   assert.match(r.nft, /iifname "br-guest" ip saddr != @allowed drop/);
-  assert.match(r.nft, /oifname "eth0" masquerade/);
+  assert.match(r.nft, /iifname "br-guest" oifname != "br-guest" masquerade/, 'NAT out of any uplink, cable or club Wi-Fi');
   assert.match(r.out, /\+ ip addr add 10\.42\.0\.1\/22 dev br-guest/);
   assert.match(r.out, /\+ systemctl restart hostapd\.service/);
   assert.match(r.out, /\+ bridge link set dev wlan0 isolated on/);

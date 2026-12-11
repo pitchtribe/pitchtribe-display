@@ -205,7 +205,12 @@ table inet pitchtribe_portal {
 
   chain postrouting {
     type nat hook postrouting priority srcnat; policy accept;
-    iifname "${BRIDGE}" oifname "${UPLINK_IF}" masquerade
+    # Whatever carries the internet: the cable (${UPLINK_IF}) or the club Wi-Fi
+    # the Pi joined in setup, with guests on a USB radio. Only matching
+    # ${UPLINK_IF} left Wi-Fi-uplinked Pis sending guests out un-NATed, so
+    # "You're online" showed but nothing loaded. The forward chain already
+    # keeps guests off private ranges, so this reaches no further.
+    iifname "${BRIDGE}" oifname != "${BRIDGE}" masquerade
   }
 
   chain input {

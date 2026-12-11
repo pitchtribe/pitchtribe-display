@@ -53,6 +53,7 @@ test('captive-portal probes for other hosts are redirected to the portal', async
   for (const [host, url] of [['captive.apple.com', '/hotspot-detect.html'], ['connectivitycheck.gstatic.com', '/generate_204'], ['www.msftconnecttest.com', '/connecttest.txt'], ['example.com', '/']]) {
     const r = await request(p.port, { host, path: url });
     assert.equal(r.status, 302, host);
+    assert.equal(r.headers.connection, 'close', `${host}: a NATed connection must not be reused once the guest is online`);
     assert.ok(r.headers.location.startsWith('http://10.42.0.1/'), `location for ${host}${url} should start with portal base`);
     const loc = new URL(r.headers.location);
     if (loc.search) assert.equal(decodeURIComponent(loc.searchParams.get('next')), `http://${host}${url}`, `next param for ${host}`);
