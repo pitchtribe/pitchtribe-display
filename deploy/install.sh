@@ -542,14 +542,6 @@ if [[ "${PITCHTRIBE_NO_KIOSK:-0}" != 1 ]]; then
 
   id -u "$KIOSK_USER" >/dev/null 2>&1 || useradd --create-home --shell /usr/sbin/nologin "$KIOSK_USER"
   usermod -a -G video,render,input,audio,pitchtribe-wifi "$KIOSK_USER"
-  if [[ "$IMAGE_BUILD" == 1 ]]; then
-    # loginctl cannot reach logind in the image chroot. logind reads this
-    # marker on first boot and starts the kiosk user's PipeWire manager.
-    install -d -m 0755 /var/lib/systemd/linger
-    install -m 0644 /dev/null "/var/lib/systemd/linger/$KIOSK_USER"
-  else
-    loginctl enable-linger "$KIOSK_USER"
-  fi
 
   install -m 0755 "$SRC_DIR/deploy/kiosk.sh" /usr/local/bin/pitchtribe-kiosk
   # Which output the TV can hear, and one command for "the numbers show but

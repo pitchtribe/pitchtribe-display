@@ -26,8 +26,8 @@ accepted by the `sysdefault` tone alone.
 ### PipeWire candidate acceptance (unreleased)
 
 The PR candidate installs Raspberry Pi's documented Pi OS Lite PipeWire
-packages, keeps the kiosk user's audio session running across screen restarts,
-and selects the PipeWire sink backed by the detected HDMI ALSA card. It has
+packages, uses the kiosk user's login session for audio, and selects the
+PipeWire sink backed by the detected HDMI ALSA card. It has
 only host script tests so far. On a **candidate image**, reboot with the TV on
 the Pi input, then record these checks:
 
