@@ -1,0 +1,110 @@
+/* Read from a chair, across a clubhouse, off a television — and also on the
+   phone of whoever is standing at the card. The player's palette, but scrolling
+   and with a visible cursor, because unlike the player this page is operated. */
+:root {
+  --bg: #060c16;
+  --surface: #0e1e30;
+  --surface-2: #162943;
+  --fg: #e4f0f8;
+  --muted: #8fb0c6;
+  --accent: #2ce6a8;
+  --amber: #f7c94b;
+  --alert: #ff5d5d;
+  --line: rgb(100 160 200 / 0.18);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: clamp(17px, 1.45vw, 24px);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding: clamp(1rem, 3vw, 3rem);
+}
+
+main { max-width: 60rem; margin: 0 auto; display: grid; gap: clamp(1.25rem, 2.5vw, 2rem); }
+
+h1 { font-size: clamp(1.9rem, 4vw, 3rem); letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.15rem, 1.9vw, 1.5rem); margin-bottom: 0.4rem; }
+.lead { color: var(--muted); margin-top: 0.5rem; max-width: 46rem; }
+p + p { margin-top: 0.6rem; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--amber); }
+
+/* ---- verdict ---- */
+.verdict {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-left-width: 0.6rem;
+  border-radius: 0.6rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+.verdict[data-owner="embedded"] { border-left-color: var(--alert); }
+.verdict[data-owner="frontend"] { border-left-color: var(--accent); }
+.verdict[data-owner="release"] { border-left-color: var(--amber); }
+.verdict[data-owner="none"] { border-left-color: var(--line); }
+.verdict-title { font-size: clamp(1.3rem, 2.4vw, 1.9rem); }
+.verdict-summary { margin-top: 0.5rem; }
+.verdict-actions { margin-top: 0.8rem; padding-left: 1.3rem; color: var(--muted); }
+.verdict-actions:empty { display: none; }
+.verdict-actions li + li { margin-top: 0.35rem; }
+
+/* ---- steps ---- */
+.steps { list-style: none; display: grid; gap: clamp(1rem, 2vw, 1.5rem); }
+.step {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+.step p { color: var(--muted); }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  color: #04121c;
+  background: var(--accent);
+  border: 0;
+  border-radius: 0.45rem;
+  padding: 0.7rem 1.4rem;
+  cursor: pointer;
+  min-width: 9rem;
+}
+button:hover { filter: brightness(1.1); }
+button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+button[disabled] { opacity: 0.45; cursor: default; filter: none; }
+button.yes, button.no { min-width: 5.5rem; margin-left: 0.5rem; }
+button.no { background: var(--amber); }
+
+.machine { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.92em; color: var(--fg); margin-top: 0.7rem; }
+.machine[data-state="ok"] { color: var(--accent); }
+.machine[data-state="bad"] { color: var(--alert); }
+.machine[data-state="busy"] { color: var(--amber); }
+
+.voices { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.92em; }
+.heard { margin-top: 0.8rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0; }
+/* An author `display` beats the user agent's [hidden] rule, so a step that has
+   not run yet would otherwise ask the room whether it heard something that was
+   never played. */
+.heard[hidden] { display: none; }
+.heard .ask { font-weight: 600; color: var(--fg); }
+.heard .answer { margin-left: 0.8rem; color: var(--accent); font-weight: 600; }
+
+/* ---- report ---- */
+.report pre {
+  margin-top: 0.8rem;
+  background: #04101b;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  color: var(--muted);
+  user-select: text;
+}
+footer { color: var(--muted); font-size: 0.9em; border-top: 1px solid var(--line); padding-top: 1rem; }

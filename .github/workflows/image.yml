@@ -23,6 +23,13 @@ on:
     # whenever a card is built for a building. There is no such directory on `main`
     # today — a club's screen is config in the data directory — so these match
     # nothing until somebody adds one.
+    #
+    # The Bingo caller's packaged audio is on this list for the same reason. It
+    # is the one part of the app the image build now checks in the installed
+    # root, and it is 990 asset files — a pull request that dropped a language,
+    # replaced a clip with silence or regenerated the bank from a different
+    # voice would touch only app/ and scripts/, so without these it would get
+    # the app checks and never build the card the clubhouse plays on.
     paths:
       - 'image/**'
       - 'deploy/**'
@@ -30,6 +37,10 @@ on:
       - '.pitchtribe-club'
       - '*/card/**'
       - '*/card.env'
+      - 'app/public/player/bingo-audio/**'
+      - 'app/public/shared/bingo-calls.js'
+      - 'scripts/build-bingo-audio.mjs'
+      - 'scripts/verify-bingo-audio.mjs'
   push:
     tags: ['v*']
   workflow_dispatch:
