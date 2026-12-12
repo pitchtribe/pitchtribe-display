@@ -112,7 +112,9 @@ printf '#!/bin/sh\nexit 101\n' >"$MNT/usr/sbin/policy-rc.d"
 chmod +x "$MNT/usr/sbin/policy-rc.d"
 
 mkdir -p "$MNT/tmp/pitchtribe"
-cp -a "$ROOT/app" "$ROOT/signage-server" "$ROOT/deploy" "$MNT/tmp/pitchtribe/"
+# scripts/ goes in for one reason: the packaged Bingo caller audio is checked
+# below, after install, by the image's own node against the installed copy.
+cp -a "$ROOT/app" "$ROOT/signage-server" "$ROOT/deploy" "$ROOT/scripts" "$MNT/tmp/pitchtribe/"
 rm -rf "$MNT/tmp/pitchtribe/app/node_modules" "$MNT/tmp/pitchtribe/signage-server/node_modules"
 
 # A club line — a build for one named building — carries that club's own card
@@ -135,6 +137,44 @@ chroot "$MNT" /usr/bin/env -i \
   PITCHTRIBE_NO_OS_UPGRADE="${PITCHTRIBE_NO_OS_UPGRADE:-0}" \
   PITCHTRIBE_SERVER="${PITCHTRIBE_SERVER:-}" \
   bash /tmp/pitchtribe/deploy/install.sh
+
+# ------------------------------------------------- packaged Bingo caller audio
+# The offline caller reads 990 WAV files out of the app. A clubhouse has no
+# internet to fetch them from and, on at least one TV, no browser voice either,
+# so a card that shipped without them is a card whose Bingo night is silent
+# (PIT-405/PIT-407).
+#
+# Only the standard image serves them. A player card is a kiosk pointed at
+# another PitchTribe — deploy/install.sh skips node and /opt/pitchtribe/app
+# entirely when PITCHTRIBE_SERVER is set — so it fetches the bank over the LAN
+# from the server card, and checking for a local copy would be checking for
+# something that is correctly absent.
+if [[ -z "${PITCHTRIBE_SERVER:-}" ]]; then
+  # In the installed root, by the image's own node: a check against the checkout
+  # would pass for an image that copied none of it. Names, hashes, WAV format,
+  # duration, non-silence and the words against the installed phrase table.
+  log "Checking the packaged Bingo caller audio in the image"
+  chroot "$MNT" /usr/bin/env -i \
+    PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LANG=C.UTF-8 \
+    node /tmp/pitchtribe/scripts/verify-bingo-audio.mjs \
+    /opt/pitchtribe/app/public/player/bingo-audio \
+    || die "the packaged Bingo caller audio is missing or damaged in the image — the offline caller would have nothing to play"
+  # The bank is the largest thing PitchTribe puts on a card after Chromium and
+  # node_modules, so say what it costs and what is left. A card that boots full
+  # is a card that cannot take an update.
+  BINGO_AUDIO_MB="$(du -sm "$MNT/opt/pitchtribe/app/public/player/bingo-audio" | cut -f1)"
+  ROOT_FREE_MB="$(df -m --output=avail "$MNT" | tail -1 | tr -d ' ')"
+  log "Bingo caller audio: 990 clips, ${BINGO_AUDIO_MB} MB installed — ${ROOT_FREE_MB} MB free on the root filesystem"
+  if [[ "$ROOT_FREE_MB" -lt 300 ]]; then
+    log "WARNING: only ${ROOT_FREE_MB} MB free on the root filesystem — raise EXTRA_MB before a card fills up in a clubhouse"
+  fi
+else
+  # Not a silent skip: say where this card's caller audio comes from, so a quiet
+  # player card sends somebody to the right machine.
+  [[ ! -e "$MNT/opt/pitchtribe/app/public/player/bingo-audio" ]] \
+    || die "a player card has a local Bingo audio bank in /opt/pitchtribe/app — it should be reading it from $PITCHTRIBE_SERVER"
+  log "Player image: Bingo caller audio comes from $PITCHTRIBE_SERVER over the LAN, not from this card"
+fi
 
 # ------------------------------------------------------------- image defaults
 log "Applying image defaults"

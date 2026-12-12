@@ -38,6 +38,7 @@
 <p>To hear what the Pi can send, turn the TV up and run this over SSH:</p>
 <pre><code>sudo pitchtribe-audio-check</code></pre>
 <p>It plays a test sound and a test call, and says which part is quiet. Most HDMI switches and some adaptors don’t pass sound through, so plug the Pi straight into the TV if you can.</p>
+<p>That covers the Pi. The other half is the browser on the screen, and you can see it without SSH: open <code>/player/sound-check.html</code> on the screen itself — on the same address you use for the player, so <code>http://your-screen/player/sound-check.html</code>. It plays a plain tone, then a real recorded call, and asks you after each one whether you heard it. From those answers it says whether the sound is failing to reach the TV, whether the recorded calls are missing from this card, or whether the browser simply has no voice of its own. Photograph the report at the bottom if you need to pass it on.</p>
 
 <h3 id="old-content">The TV isn’t showing my latest changes</h3>
 <p>Check the screen shows as <strong>Online</strong> under Screens and that it’s playing the playlist you changed. Check the item’s <strong>Timing</strong> allows it to show now — its badge should say <em>Live now</em>. Then use <strong>Reload</strong> on the Screens page. If the screen is offline, check the Pi’s network connection.</p>

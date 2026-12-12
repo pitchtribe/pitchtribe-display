@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>PitchTribe Sound Check</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="sound-check.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Sound check</h1>
+    <p class="lead">
+      For a screen that shows the Bingo numbers but calls none of them out.
+      Turn the television up first — a pass is something you hear, not something
+      this page claims.
+    </p>
+  </header>
+
+  <section id="verdict" class="verdict" aria-live="polite">
+    <h2 class="verdict-title">Not started</h2>
+    <p class="verdict-summary">Work down the three steps in order. Each one tells you what to do next.</p>
+    <ul class="verdict-actions"></ul>
+  </section>
+
+  <ol class="steps">
+    <li class="step" id="step-tone">
+      <h2>1. Can this browser make any sound?</h2>
+      <p>A plain 440&nbsp;Hz tone, generated in the page. It needs no installed
+        files, so it works on any version of this card.</p>
+      <p><button type="button" class="go" data-run="tone">Play tone</button></p>
+      <p class="machine" data-machine="tone">Not run.</p>
+      <div class="heard" data-heard="tone" hidden>
+        <span class="ask">Did you hear it?</span>
+        <button type="button" class="yes" data-answer="tone:yes">Yes</button>
+        <button type="button" class="no" data-answer="tone:no">No</button>
+        <span class="answer"></span>
+      </div>
+    </li>
+
+    <li class="step" id="step-clip">
+      <h2>2. Can it play the packaged caller audio?</h2>
+      <p>One real clip from the offline caller's own bank, decoded and played the
+        way the caller plays it.</p>
+      <p><button type="button" class="go" data-run="clip">Play clip</button></p>
+      <p class="machine" data-machine="clip">Not run.</p>
+      <div class="heard" data-heard="clip" hidden>
+        <span class="ask">Did you hear a voice say a number?</span>
+        <button type="button" class="yes" data-answer="clip:yes">Yes</button>
+        <button type="button" class="no" data-answer="clip:no">No</button>
+        <span class="answer"></span>
+      </div>
+    </li>
+
+    <li class="step" id="step-speech">
+      <h2>3. Has Chromium got a voice of its own?</h2>
+      <p>The voice list this page is offered, and what happens when it asks for
+        a phrase. An empty list here is the fault the offline caller exists for.</p>
+      <p class="voices" data-voices>Reading the voice list…</p>
+      <p><button type="button" class="go" data-run="speech">Speak a phrase</button></p>
+      <p class="machine" data-machine="speech">Not run.</p>
+      <div class="heard" data-heard="speech" hidden>
+        <span class="ask">Did you hear the phrase spoken?</span>
+        <button type="button" class="yes" data-answer="speech:yes">Yes</button>
+        <button type="button" class="no" data-answer="speech:no">No</button>
+        <span class="answer"></span>
+      </div>
+    </li>
+  </ol>
+
+  <section class="report">
+    <h2>Report</h2>
+    <p>Photograph this block, or copy it, onto the issue. It is the whole
+      browser-side result.</p>
+    <pre id="report" aria-label="Sound check report">Nothing run yet.</pre>
+  </section>
+
+  <footer>
+    <p>The operating system's half of this check is <code>pitchtribe-audio-check</code>,
+      run on the card itself. This page is the browser's half: the voice list and
+      the packaged bank can only be seen from in here.</p>
+  </footer>
+</main>
+<!-- The phrase table and the caller's own path builder, so the words this page
+     says you should hear and the file it fetches cannot drift from the ones the
+     caller uses. -->
+<script src="/shared/bingo-calls.js"></script>
+<script src="/shared/bingo-caller.js"></script>
+<script src="/shared/audio-diagnosis.js"></script>
+<script src="sound-check.js"></script>
+</body>
+</html>
