@@ -3248,7 +3248,7 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
     // check, and who has joined. The server checks each card against the
     // numbers called; the caller has the final say.
     const play = bingoData.play;
-    const KINDS = { line: 'Line', house: 'Full house' };
+    const KINDS = { line: 'Line', 'two-lines': 'Two lines', house: 'Full house' };
     const decide = async (claim, decision) => {
       try { await api('POST', `/bingo/claims/${encodeURIComponent(claim.id)}`, { decision }); await loadBingo(); toast(decision === 'accept' ? `${claim.name} wins: ${KINDS[claim.kind]}` : 'Claim rejected'); }
       catch (err) { toast(err.message, 'error'); }
@@ -3268,6 +3268,7 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
     const decided = play.claims.filter((claim) => claim.status !== 'pending').slice(-5).reverse();
     const playBox = h('section', { class: 'card panel-box' },
       h('h2', {}, 'Players on phones'),
+      h('p', { role: 'status' }, play.stage === 'complete' ? 'Game finished — full house won' : `Playing for: ${KINDS[play.stage] || 'Line'}`),
       h('div', { class: 'bingo-join' },
         h('img', { class: 'bingo-qr', src: `/api/play/qr.svg?u=${encodeURIComponent(play.url)}`, alt: `QR code for ${play.url}` }),
         h('div', {},
@@ -3284,7 +3285,7 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
           : `Not yet: ${claim.check.missing.join(', ')} not called.`),
         claim.card && miniCard(claim.card, game.called),
         h('div', { class: 'actions' },
-          h('button', { class: 'btn primary', type: 'button', onclick: () => decide(claim, 'accept') }, 'Accept'),
+          h('button', { class: 'btn primary', type: 'button', disabled: !claim.check?.ok || claim.kind !== play.stage, onclick: () => decide(claim, 'accept') }, 'Accept'),
           h('button', { class: 'btn', type: 'button', onclick: () => decide(claim, 'reject') }, 'Reject'))))
         : h('p', { class: 'muted' }, 'No claims waiting. They appear here when a player presses Line! or Bingo!'),
       decided.length > 0 && h('ul', { class: 'small muted' }, decided.map((claim) =>

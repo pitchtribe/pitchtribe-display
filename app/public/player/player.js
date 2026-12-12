@@ -1347,11 +1347,11 @@
     bingoView.url.textContent = play.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
     bingoView.players.textContent = play.players ? t('bingoPlayers', { n: play.players }) : '';
     bingoView.join.hidden = false;
-    const kind = (k) => t(k === 'house' ? 'bingoHouse' : 'bingoLine');
+    const kind = (k) => k === 'two-lines' ? 'Two lines' : t(k === 'house' ? 'bingoHouse' : 'bingoLine');
     bingoView.claims.replaceChildren(...(play.claims || []).slice(0, 4).map((c) =>
       el('p', 'bingo-claim', `${t('bingoClaim', { name: c.name })} · ${kind(c.kind)}`)));
     const won = play.winners || [];
-    bingoView.winners.textContent = won.length ? `${t('bingoWinners')}: ${won.map((w) => `${w.name} (${kind(w.kind)})`).join(', ')}` : '';
+    bingoView.winners.textContent = (play.stage === 'complete' ? 'Game finished — full house won. ' : `Playing for: ${kind(play.stage || 'line')}. `) + (won.length ? `${t('bingoWinners')}: ${won.map((w) => `${w.name} (${kind(w.kind)})`).join(', ')}` : '');
   }
 
   function showBingo({ game, voice, calls, play }) {

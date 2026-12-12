@@ -69,7 +69,7 @@ function cleanName(value) {
 const hashToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
 const newId = () => crypto.randomBytes(6).toString('base64url');
 
-function createRoom({ file, deal, check, kinds, maxPlayers = MAX_PLAYERS, now = () => Date.now(), log = console.error }) {
+function createRoom({ file, deal, check, kinds, stages = null, maxPlayers = MAX_PLAYERS, now = () => Date.now(), log = console.error }) {
   let state = { round: newId(), players: [], claims: [] };
   try {
     const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -84,7 +84,8 @@ function createRoom({ file, deal, check, kinds, maxPlayers = MAX_PLAYERS, now = 
     try {
       fs.writeFileSync(`${file}.tmp`, JSON.stringify(state), { mode: 0o600 });
       fs.renameSync(`${file}.tmp`, file);
-    } catch (err) { log('[play] could not save the players:', err.message); }
+      return true;
+    } catch (err) { log('[play] could not save the players:', err.message); return false; }
   }
   // Coalesced: forty phones joining in the same minute is one write a second,
   // not forty, and one push to the screens rather than forty.
@@ -97,7 +98,12 @@ function createRoom({ file, deal, check, kinds, maxPlayers = MAX_PLAYERS, now = 
   const winners = () => state.claims.filter((c) => c.status === 'accepted')
     .map((c) => ({ name: player(c.playerId)?.name || c.name, kind: c.kind }));
 
+  // Derived from the same durable claim records: accepting a winner and
+  // advancing the stage cannot diverge. Route handlers run synchronously.
+  const stage = () => stages ? (stages.find((kind) => !state.claims.some((c) => c.kind === kind && c.status === 'accepted')) || 'complete') : null;
+
   return {
+    get stage() { return stage(); },
     get round() { return state.round; },
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
@@ -119,7 +125,7 @@ function createRoom({ file, deal, check, kinds, maxPlayers = MAX_PLAYERS, now = 
 
     /** One open claim of each kind per player: pressing twice is not two claims. */
     claim(p, kind) {
-      if (!kinds.includes(kind)) return null;
+      if (!kinds.includes(kind) || (stages && kind !== stage())) return null;
       const open = state.claims.find((c) => c.playerId === p.id && c.kind === kind && c.status === 'pending');
       if (open) return open;
       if (state.claims.length >= MAX_CLAIMS) return null;
@@ -131,9 +137,22 @@ function createRoom({ file, deal, check, kinds, maxPlayers = MAX_PLAYERS, now = 
 
     decide(claimId, decision) {
       const c = state.claims.find((x) => x.id === claimId);
-      if (!c || !['accepted', 'rejected'].includes(decision)) return null;
+      if (!c || c.status !== 'pending' || !['accepted', 'rejected'].includes(decision)) return null;
+      if (stages && c.kind !== stage()) return null;
+      const p = player(c.playerId);
+      if (decision === 'accepted' && (!p || !check(p.card, c.kind).ok)) return null;
+      const before = structuredClone(state);
       c.status = decision;
       c.decidedAt = new Date(now()).toISOString();
+      if (stages && decision === 'accepted') {
+        for (const other of state.claims) {
+          if (other.status === 'pending' && other.kind === c.kind) {
+            other.status = 'rejected';
+            other.decidedAt = c.decidedAt;
+          }
+        }
+        if (!save()) { state = before; return null; }
+      }
       changed();
       return c;
     },
@@ -149,6 +168,7 @@ function createRoom({ file, deal, check, kinds, maxPlayers = MAX_PLAYERS, now = 
     /** A new game: every card and claim goes, and every phone has to join again. */
     reset() {
       state = { round: newId(), players: [], claims: [] };
+      save();
       changed();
     },
 
@@ -156,6 +176,7 @@ function createRoom({ file, deal, check, kinds, maxPlayers = MAX_PLAYERS, now = 
     summary() {
       return {
         round: state.round,
+        stage: stage(),
         players: state.players.length,
         claims: state.claims.filter((c) => c.status === 'pending').map((c) => ({ name: c.name, kind: c.kind })),
         winners: winners(),
@@ -175,6 +196,7 @@ function createRoom({ file, deal, check, kinds, maxPlayers = MAX_PLAYERS, now = 
     admin() {
       return {
         round: state.round,
+        stage: stage(),
         players: state.players.map(({ id, name, joinedAt }) => ({ id, name, joinedAt })),
         claims: state.claims.map((c) => {
           const p = player(c.playerId);
