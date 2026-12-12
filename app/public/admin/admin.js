@@ -3270,7 +3270,7 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
       h('h2', {}, 'Players on phones'),
       h('details', {}, h('summary', {}, 'Controller checklist'),
         h('ol', {},
-          h('li', {}, 'Before play, activate guest access with the physical button. Use this device’s unique Wi-Fi secret and share access privately. Never show credentials on the TV.'),
+          h('li', {}, 'Before play, switch on Guest Wi-Fi in the dashboard and check that it is broadcasting. Give players the guest network name privately. Never show access details on the TV.'),
           h('li', {}, 'Connect a phone to the guest Wi-Fi and test the TV’s Bingo QR. If the phone joined the wrong network, reconnect to the operator’s guest network and scan again. Stay connected if it says no internet.'),
           h('li', {}, 'Choose the Bingo screens, check the caller audio, and tell players which prize is in play.'),
           h('li', {}, 'Ask players to enter a nickname and tap Join. Call numbers, check each claim against the card, then accept or reject it.'),
