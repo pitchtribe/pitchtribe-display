@@ -20,7 +20,7 @@ and SHA-256 are in `manifest.json` beside it.
 - 1–90, `fr`, `es`, `de`, `it`, `pt`, `pl`, `ru`, `zh`, `ja`: `clean` directory, number spoken twice in that language by that language's own voice.
 - No network speech service at runtime, and no new route or permission: the files sit under the existing `/player` static mount, which the player CSP already allows as `media-src 'self'`.
 - Generation fails rather than substituting English — a missing voice, a voice that yields no phonemes for the words, or a silent clip stops the build. Japanese and Mandarin are read in-language (`90` → *kyuu-juu*, *jiǔ shí*).
-- In both packagings. `deploy/install.sh` copies the whole app; `image/build.sh` now also checks the bank in the installed image root, with the image's own node, and logs what it costs and what is left free.
+- In both packagings. `deploy/install.sh` copies the whole app; `image/build.sh` now also checks the bank in the installed image root, with the image's own node, and logs what it costs and what is left free. A **player** card is a kiosk pointed at another PitchTribe and installs no app at all, so it fetches the bank over the LAN from its server card — the image build asserts it has no local copy and says where its audio comes from. Acceptance step 4 on a player Pi is therefore testing that the *server* card serves the bank with the internet disconnected; losing the LAN server is a different failure from being offline.
 
 What is still not proven is audible output. The clips decode and play in a
 browser; nobody has heard one in a room.
