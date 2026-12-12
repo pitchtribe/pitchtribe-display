@@ -7,10 +7,10 @@ name: Signage app + server
 on:
   push:
     branches: [main]
-    paths: ['app/**', 'signage-server/**', 'deploy/**', '.github/workflows/app.yml']
+    paths: ['app/**', 'signage-server/**', 'deploy/**', 'scripts/**', '.github/workflows/app.yml']
   pull_request:
     branches: [main]
-    paths: ['app/**', 'signage-server/**', 'deploy/**', '.github/workflows/app.yml']
+    paths: ['app/**', 'signage-server/**', 'deploy/**', 'scripts/**', '.github/workflows/app.yml']
   workflow_dispatch:
 
 permissions:
@@ -65,6 +65,16 @@ jobs:
           node --check app/lib/portal-hw.js
           node --check app/bin/backup.js
           node --check app/bin/remote-access.js
+
+      - name: Verify the packaged Bingo caller audio bank
+        # The 990 WAV files the caller plays when the browser has no usable
+        # voice. The failure that matters here is not a corrupt file, it is a
+        # plausible one — English sitting in ja/, or 90 kB of silence — so this
+        # checks the whole matrix against the manifest: names, hashes, WAV
+        # format, duration, non-silence, and the words against the shared phrase
+        # table. No synthesiser needed, so it runs in about a second.
+        working-directory: .
+        run: node scripts/verify-bingo-audio.mjs
 
       - name: Test the audio output choice (deploy/audio-sink.sh)
         # Which output the Bingo caller comes out of, checked against faked
