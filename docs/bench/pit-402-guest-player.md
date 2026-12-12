@@ -109,14 +109,11 @@ redacted evidence for each step. Never put AP credentials in a photo or a log.
     with `requested or auto-format is not available` before any tone. The VC4
     HDMI hardware takes IEC958 subframes; ALSA's card-specific `sysdefault`
     device provides PCM conversion. To verify that route without changing the
-    installed configuration, stop the screen briefly, run the probe, and start
-    the screen again (include the last line):
+    installed configuration, run this one command with the TV on its Pi input.
+    It stops the screen briefly and restarts it when the probe exits:
 
     ```bash
-    sudo systemctl stop pitchtribe-kiosk
-    sudo pkill -u pitchtribe-kiosk -x sd_dummy || true
-    sudo -H -u pitchtribe-kiosk timeout 5s speaker-test -D sysdefault:CARD=vc4hdmi0 -c 2 -r 48000 -t sine -f 440
-    sudo systemctl start pitchtribe-kiosk
+    sudo bash -c 'trap "systemctl start pitchtribe-kiosk" EXIT; systemctl stop pitchtribe-kiosk; pkill -u pitchtribe-kiosk -x sd_dummy || true; runuser -u pitchtribe-kiosk -- timeout 5s speaker-test -D sysdefault:CARD=vc4hdmi0 -c 2 -r 48000 -t sine -f 440'
     ```
 
     Confirm the output says `Playback device is sysdefault:CARD=vc4hdmi0`.
@@ -124,8 +121,8 @@ redacted evidence for each step. Never put AP credentials in a photo or a log.
     does not test the conversion route. Report the complete probe output and
     whether the TV made a tone. Exit 124
     and an interrupted-system-call message after five audible seconds are from
-    `timeout`; an ALSA open error before a tone is a failure. Do not leave the
-    kiosk stopped. This test does not change the installed audio path. A tone
+    `timeout`; an ALSA open error before a tone is a failure. Confirm the screen
+    returned afterward. This test does not change the installed audio path. A tone
     here proves the ALSA HDMI conversion route, not concurrent playback from
     Chromium and speech-dispatcher. The image still needs a software mixer
     that can feed that route; do not treat this probe as caller acceptance.
