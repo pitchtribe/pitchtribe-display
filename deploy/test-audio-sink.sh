@@ -50,6 +50,26 @@ card pi5 0 vc4hdmi0 0 0
 card pi5 1 vc4hdmi1 1 1
 check "Pi 5 picks the socket with the TV on it" pi5 1
 
+# Pi 5 kernel 6.18 reports this newer ELD shape without monitor_present or
+# eld_valid. The first card is a Samsung TV with LPCM support; the second is
+# an unplugged connector whose ELD is still present.
+card pi5_eld 0 vc4hdmi0
+cat >"$TMP/pi5_eld/card0/eld#0" <<'ELD'
+monitor_name		SAMSUNG
+connection_type		HDMI
+eld_version		[0x2] CEA-861D or below
+sad_count		1
+sad0_coding_type	[0x1] LPCM
+ELD
+card pi5_eld 1 vc4hdmi1
+cat >"$TMP/pi5_eld/card1/eld#0" <<'ELD'
+monitor_name
+connection_type		HDMI
+eld_version		[0x0] reserved
+sad_count		0
+ELD
+check "Pi 5 kernel 6.18 ELD chooses the Samsung TV" pi5_eld 0
+
 # A monitor that reports no audio (DVI adapter, or an HDMI switch in the way):
 # the jack is worse than the TV but better than certain silence.
 card dvi 0 Headphones
@@ -88,6 +108,7 @@ card tv_off_only 0 Headphones
 card tv_off_only 1 vc4hdmi0 0 0
 
 hdmi_only "HDMI_ONLY names the socket the TV is on" pi4 1
+hdmi_only "HDMI_ONLY accepts the Pi 5 kernel 6.18 ELD" pi5_eld 0
 hdmi_only "HDMI_ONLY never answers with the headphone jack" dvi ""
 hdmi_only "HDMI_ONLY with the TV off reports nothing at all" tv_off_only ""
 

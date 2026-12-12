@@ -36,20 +36,23 @@ for dir in /proc/asound/card[0-9]*; do
     present="$(sed -n 's/^monitor_present[[:space:]]*//p' "$eld" | head -n 1)"
     valid="$(sed -n 's/^eld_valid[[:space:]]*//p' "$eld" | head -n 1)"
     name="$(sed -n 's/^monitor_name[[:space:]]*//p' "$eld" | head -n 1)"
-    echo "card $n ($id): monitor_present=${present:-?} eld_valid=${valid:-?} ${name:+name=$name}"
-    [[ "$present" == 1 && "$valid" == 1 ]] && found_hdmi=1
+  version="$(sed -n 's/^eld_version[[:space:]]*//p' "$eld" | head -n 1)"
+  count="$(sed -n 's/^sad_count[[:space:]]*//p' "$eld" | head -n 1)"
+  echo "card $n ($id): monitor_present=${present:-not reported} eld_valid=${valid:-not reported} eld_version=${version:-?} sad_count=${count:-?} ${name:+name=$name}"
   done
 done
-[[ "$found_hdmi" == 1 ]] || echo "none — a DVI adapter, an HDMI switch, or a TV that reports no audio"
+if have pitchtribe-audio-sink && [[ -n "$(HDMI_ONLY=1 WAIT=0 pitchtribe-audio-sink 2>/dev/null || true)" ]]; then
+  found_hdmi=1
+fi
+[[ "$found_hdmi" == 1 ]] || echo "no HDMI audio sink selected — check the ELD fields above"
 
 say "Where the kiosk user is sending sound"
 asoundrc="$(getent passwd "$KIOSK_USER" | cut -d: -f6)/.asoundrc"
 if [[ -f "$asoundrc" ]]; then
   grep -E 'card|device' "$asoundrc"
 else
-  echo "$asoundrc missing — the kiosk has not started since this card was"
-  echo "updated, so ALSA's own default (card 0) applies. On a Pi 4 that is the"
-  echo "headphone jack. Restart it: systemctl restart pitchtribe-kiosk"
+  echo "$asoundrc missing — the kiosk has no selected ALSA default. The HDMI"
+  echo "selector may have found no sink; a kiosk restart alone may not fix it."
 fi
 
 say "Is the kiosk still on the output the TV is on"
@@ -90,8 +93,16 @@ if have aplay && [[ -f /usr/share/sounds/alsa/Front_Center.wav ]]; then
     && echo "played a test sound — you should have heard 'front centre'" \
     || echo "aplay failed: the chosen output cannot be opened"
 elif have speaker-test; then
-  sudo -u "$KIOSK_USER" timeout 3 speaker-test -t sine -f 440 >/dev/null 2>&1
-  echo "played a 440 Hz tone for 3 seconds"
+  if sudo -u "$KIOSK_USER" timeout 3 speaker-test -t sine -f 440; then
+    echo "speaker-test finished; report whether the tone was audible"
+  else
+    result=$?
+    if [[ "$result" == 124 ]]; then
+      echo "speaker-test reached its 3-second limit; report whether the tone was audible"
+    else
+      echo "speaker-test failed (exit $result)"
+    fi
+  fi
 else
   echo "alsa-utils is not installed, so there is nothing to test with"
 fi
@@ -99,11 +110,10 @@ fi
 say "Does the voice work outside the browser"
 if have spd-say; then
   uid="$(id -u "$KIOSK_USER" 2>/dev/null || true)"
-  if sudo -u "$KIOSK_USER" env XDG_RUNTIME_DIR="/run/user/$uid" spd-say -w "Eleven. Legs. Eleven." 2>&1; then
-    echo "spd-say returned cleanly — if you heard it, the card can speak and"
-    echo "anything still silent is Chromium's end (case 3 above)"
+  if sudo -u "$KIOSK_USER" env XDG_RUNTIME_DIR="/run/user/$uid" timeout 10 spd-say -w "Eleven. Legs. Eleven." 2>&1; then
+    echo "spd-say returned cleanly; report whether the voice was audible"
   else
-    echo "spd-say failed — speech-dispatcher or espeak-ng is the problem (case 2)"
+    echo "spd-say failed or timed out; inspect speech-dispatcher and the audio device"
   fi
 else
   echo "speech-dispatcher is not installed"

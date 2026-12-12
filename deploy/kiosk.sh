@@ -52,16 +52,23 @@ STATE_DIR="${RUNTIME_DIRECTORY:-/run/pitchtribe-kiosk}"
 [[ -d "$STATE_DIR" ]] && printf '%s\n' "${SINK:-none}" >"$STATE_DIR/audio-sink" 2>/dev/null || true
 if [[ -n "$SINK" ]]; then
   echo "pitchtribe-kiosk: audio out on card $SINK ($(cat "/proc/asound/card$SINK/id" 2>/dev/null))"
-  # "plug" first: espeak-ng speaks 22 kHz mono and HDMI takes neither, so
-  # without it the voice is a failed open rather than a quiet one.
+  # "plug" converts espeak-ng's 22 kHz mono voice to HDMI's stereo rate.
+  # "dmix" lets Chromium and speech-dispatcher play at the same time; a
+  # direct plug -> hw path leaves the second client with EBUSY.
   cat >"$HOME/.asoundrc" <<EOF
 # Written by pitchtribe-kiosk on every start - edit deploy/kiosk.sh, not this.
 pcm.!default {
     type plug
     slave.pcm {
-        type hw
-        card $SINK
-        device 0
+        type dmix
+        ipc_key $((140200 + SINK))
+        ipc_key_add_uid true
+        slave {
+            pcm "hw:$SINK,0"
+            format S16_LE
+            rate 48000
+            channels 2
+        }
     }
 }
 ctl.!default {

@@ -24,6 +24,22 @@ ASOUND="${PITCHTRIBE_ASOUND:-/proc/asound}"
 
 card_id() { cat "$ASOUND/card$1/id" 2>/dev/null || true; }
 
+# Newer vc4 ELD files can omit monitor_present and eld_valid. In that format,
+# a nonzero ELD version, a monitor name, and at least one audio descriptor are
+# the evidence that the connected screen accepts sound. Never override an
+# explicit "not present" or "invalid" value from the older format.
+eld_has_audio() {
+  local eld="$1"
+  if grep -q '^monitor_present[[:space:]]' "$eld" || grep -q '^eld_valid[[:space:]]' "$eld"; then
+    grep -q '^monitor_present[[:space:]]*1[[:space:]]*$' "$eld" \
+      && grep -q '^eld_valid[[:space:]]*1[[:space:]]*$' "$eld"
+    return
+  fi
+  grep -Eq '^eld_version[[:space:]]+\[0x[1-9a-fA-F][0-9a-fA-F]*\]' "$eld" \
+    && grep -Eq '^monitor_name[[:space:]]+[^[:space:]]' "$eld" \
+    && grep -Eq '^sad_count[[:space:]]+[1-9][0-9]*[[:space:]]*$' "$eld"
+}
+
 # An HDMI output whose connector reports a monitor that accepts audio.
 hdmi_sink() {
   local dir eld n
@@ -33,8 +49,7 @@ hdmi_sink() {
     [[ "$(card_id "$n")" == vc4hdmi* ]] || continue
     for eld in "$dir"/eld#*; do
       [[ -f "$eld" ]] || continue
-      grep -q '^monitor_present[[:space:]]*1' "$eld" || continue
-      grep -q '^eld_valid[[:space:]]*1' "$eld" || continue
+      eld_has_audio "$eld" || continue
       printf '%s' "$n"
       return 0
     done
