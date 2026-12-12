@@ -23,6 +23,28 @@ the installed revision, commands, exit status, service logs, and audible
 results. Keep the current image available for rollback. No shared route is
 accepted by the `sysdefault` tone alone.
 
+### PipeWire candidate acceptance (unreleased)
+
+The PR candidate installs Raspberry Pi's documented Pi OS Lite PipeWire
+packages, keeps the kiosk user's audio session running across screen restarts,
+and selects the PipeWire sink backed by the detected HDMI ALSA card. It has
+only host script tests so far. On a **candidate image**, reboot with the TV on
+the Pi input, then record these checks:
+
+```bash
+sudo -u pitchtribe-kiosk env XDG_RUNTIME_DIR=/run/user/$(id -u pitchtribe-kiosk) pactl info
+sudo -u pitchtribe-kiosk env XDG_RUNTIME_DIR=/run/user/$(id -u pitchtribe-kiosk) pactl get-default-sink
+sudo pitchtribe-audio-check
+sudo journalctl -b -u pitchtribe-kiosk -n 60 --no-pager
+```
+
+Report which diagnostic sounds were **heard**, not only command exit status.
+Then play a playlist MP4 and call a Bingo number while the playlist is active;
+both must be audible from the TV. Repeat after a kiosk restart and after the
+TV is switched off and back on. On Pi 4, also confirm the default is HDMI
+rather than the headphone jack. If the shared server or selected sink is
+missing, preserve the logs and do not release the candidate.
+
 Two faults were reported from a club running v1.1.0, and both are fixed on this
 branch:
 

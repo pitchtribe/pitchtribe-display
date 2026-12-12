@@ -15,8 +15,10 @@
 set -uo pipefail
 
 KIOSK_USER="${KIOSK_USER:-pitchtribe-kiosk}"
+KIOSK_UID="$(id -u "$KIOSK_USER" 2>/dev/null || true)"
 say() { printf '\n== %s\n' "$1"; }
 have() { command -v "$1" >/dev/null 2>&1; }
+as_kiosk() { sudo -u "$KIOSK_USER" env XDG_RUNTIME_DIR="/run/user/$KIOSK_UID" PULSE_SERVER="unix:/run/user/$KIOSK_UID/pulse/native" "$@"; }
 
 say "Sound cards the kernel found"
 if [[ -r /proc/asound/cards ]]; then
@@ -85,19 +87,27 @@ fi
 
 say "speech-dispatcher's output method"
 grep -E '^(AudioOutputMethod|AudioALSADevice|DefaultModule)' /etc/speech-dispatcher/speechd.conf 2>/dev/null \
-  || echo "not set in /etc/speech-dispatcher/speechd.conf — it will try PulseAudio, which this card has not got"
+  || echo "not set in /etc/speech-dispatcher/speechd.conf"
+
+say "Shared audio server and selected sink"
+if have pactl && as_kiosk pactl info >/dev/null 2>&1; then
+  as_kiosk pactl get-default-sink
+  as_kiosk pactl list short sinks
+else
+  echo "PipeWire PulseAudio socket is unavailable to $KIOSK_USER"
+fi
 
 say "Does the card make a sound at all (turn the TV up)"
 sound_opened=0
 if have aplay && [[ -f /usr/share/sounds/alsa/Front_Center.wav ]]; then
-  if sudo -u "$KIOSK_USER" aplay -q /usr/share/sounds/alsa/Front_Center.wav; then
+  if as_kiosk aplay -q /usr/share/sounds/alsa/Front_Center.wav; then
     sound_opened=1
     echo "aplay opened the output; report whether 'front centre' was audible"
   else
     echo "aplay failed: the chosen output cannot be opened"
   fi
 elif have speaker-test; then
-  if sudo -u "$KIOSK_USER" timeout 3 speaker-test -t sine -f 440; then
+  if as_kiosk timeout 3 speaker-test -t sine -f 440; then
     echo "speaker-test finished; report whether the tone was audible"
   else
     result=$?
@@ -114,8 +124,7 @@ fi
 say "Does the voice work outside the browser"
 voice_returned=0
 if have spd-say; then
-  uid="$(id -u "$KIOSK_USER" 2>/dev/null || true)"
-  if sudo -u "$KIOSK_USER" env XDG_RUNTIME_DIR="/run/user/$uid" timeout 10 spd-say -w "Eleven. Legs. Eleven." 2>&1; then
+  if as_kiosk timeout 10 spd-say -w "Eleven. Legs. Eleven." 2>&1; then
     voice_returned=1
     echo "spd-say returned cleanly; report whether the voice was audible"
   else

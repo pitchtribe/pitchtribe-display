@@ -90,3 +90,7 @@ jobs:
         # the output chosen at boot is the output for a TV that was not there.
         working-directory: .
         run: bash deploy/test-audio-watch.sh
+
+      - name: Test PipeWire sink selection (deploy/audio-route.sh)
+        working-directory: .
+        run: bash deploy/test-audio-route.sh
