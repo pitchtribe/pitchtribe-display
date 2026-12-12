@@ -97,10 +97,28 @@ redacted evidence for each step. Never put AP credentials in a photo or a log.
 11. Switch the TV off and leave it off for a few minutes: nothing should
     restart. Switch it back on and confirm the calls are still audible without
     a restart, because the socket it left is the one still configured.
-12. If every step in 6 passes and the page is still silent, Chromium itself has
-    no voice to offer. Record that on PIT-402: the page then needs a fallback
-    that does not depend on the browser's speech support, which is a change to
-    the player page rather than to the image.
+12. Record whether a playlist MP4 has audio on the same TV. If `aplay` cannot
+    open `default`, fix the kiosk audio output before drawing conclusions about
+    the caller or Chromium voices. A clean `spd-say` exit is not proof that the
+    browser spoke. If the MP4 and diagnostic sound work but Bingo remains
+    silent, record the caller status and kiosk journal with the board open.
+
+    On the Pi 5 kernel 6.18, `plughw:0,0` can play a tone while the v1.1.4
+    `default` mixer fails with `requested or auto-format is not available`.
+    To test ALSA's own mixer without changing configuration, stop the screen
+    briefly, run the probe, and start the screen again (include the last line):
+
+    ```bash
+    sudo systemctl stop pitchtribe-kiosk
+    sudo pkill -u pitchtribe-kiosk -x sd_dummy || true
+    sudo -H -u pitchtribe-kiosk timeout 5s speaker-test -D dmix:CARD=vc4hdmi0,DEV=0 -c 2 -r 48000 -t sine -f 440
+    sudo systemctl start pitchtribe-kiosk
+    ```
+
+    Report the complete probe output and whether the TV made a tone. Exit 124
+    and an interrupted-system-call message after five audible seconds are from
+    `timeout`; an ALSA open error before a tone is a failure. Do not leave the
+    kiosk stopped. This test does not change the installed audio path.
 
 ### The rest of the feature
 

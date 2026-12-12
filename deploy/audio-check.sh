@@ -88,10 +88,14 @@ grep -E '^(AudioOutputMethod|AudioALSADevice|DefaultModule)' /etc/speech-dispatc
   || echo "not set in /etc/speech-dispatcher/speechd.conf — it will try PulseAudio, which this card has not got"
 
 say "Does the card make a sound at all (turn the TV up)"
+sound_opened=0
 if have aplay && [[ -f /usr/share/sounds/alsa/Front_Center.wav ]]; then
-  sudo -u "$KIOSK_USER" aplay -q /usr/share/sounds/alsa/Front_Center.wav \
-    && echo "played a test sound — you should have heard 'front centre'" \
-    || echo "aplay failed: the chosen output cannot be opened"
+  if sudo -u "$KIOSK_USER" aplay -q /usr/share/sounds/alsa/Front_Center.wav; then
+    sound_opened=1
+    echo "aplay opened the output; report whether 'front centre' was audible"
+  else
+    echo "aplay failed: the chosen output cannot be opened"
+  fi
 elif have speaker-test; then
   if sudo -u "$KIOSK_USER" timeout 3 speaker-test -t sine -f 440; then
     echo "speaker-test finished; report whether the tone was audible"
@@ -108,9 +112,11 @@ else
 fi
 
 say "Does the voice work outside the browser"
+voice_returned=0
 if have spd-say; then
   uid="$(id -u "$KIOSK_USER" 2>/dev/null || true)"
   if sudo -u "$KIOSK_USER" env XDG_RUNTIME_DIR="/run/user/$uid" timeout 10 spd-say -w "Eleven. Legs. Eleven." 2>&1; then
+    voice_returned=1
     echo "spd-say returned cleanly; report whether the voice was audible"
   else
     echo "spd-say failed or timed out; inspect speech-dispatcher and the audio device"
@@ -123,8 +129,14 @@ say "What Chromium is being asked to do"
 grep -E 'enable-speech-dispatcher|CHROMIUM=' /etc/default/pitchtribe-kiosk /usr/local/bin/pitchtribe-kiosk 2>/dev/null \
   | sed 's/^/  /'
 echo
-echo "If every step above passed and the screen is still silent, the voice list"
-echo "Chromium offers the page is empty. Collect it with the Bingo board open:"
-echo "  journalctl -u pitchtribe-kiosk -b --no-pager | tail -40"
-echo "and report that on PIT-402 — the page then needs a fallback that does not"
-echo "depend on the browser's own speech support."
+if [[ "$sound_opened" != 1 ]]; then
+  echo "The ALSA output could not be opened. Fix that before diagnosing the caller"
+  echo "or Chromium: both playlist video and the caller can be silent for this reason."
+elif [[ "$voice_returned" != 1 ]]; then
+  echo "ALSA opened, but the spoken test failed. Inspect speech-dispatcher errors."
+else
+  echo "If both tests were audible but Bingo is silent, collect kiosk logs with"
+  echo "the Bingo board open:"
+  echo "  journalctl -u pitchtribe-kiosk -b --no-pager | tail -40"
+  echo "A clean spd-say exit alone does not prove Chromium has a usable voice."
+fi
