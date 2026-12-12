@@ -1,5 +1,28 @@
 # Guest player commissioning
 
+## Pi 5 HDMI audio evidence (12 December 2026)
+
+On the operator's Pi 5 (kernel `6.18.65+rpt-rpi-2712`, Samsung TV on
+`vc4hdmi0`), the five-second `sysdefault:CARD=vc4hdmi0` tone was **audible**.
+The `Interrupted system call` at the end is `timeout` ending the test. The
+same operator heard a direct `plughw:0,0` tone, but the v1.1.4 kiosk's
+`dmix` default and the native `dmix:CARD=vc4hdmi0,DEV=0` probe both failed
+before playback with `requested or auto-format is not available`. Playlist
+MP4 and Bingo calls remained silent on v1.1.4. The working `sysdefault`
+probe was run with the kiosk stopped, so it does **not** establish that two
+clients can play concurrently or that the caller works.
+
+The VC4 HDMI device needs IEC958 framing; Raspberry Pi's card-specific
+`sysdefault` performs that conversion. A shared route must preserve the
+conversion and be checked with simultaneous Chromium and speech playback.
+Raspberry Pi documents PipeWire as a software audio mixer for Pi OS Lite.
+Before changing the image, bench that route as the kiosk user on Pi 5 and
+Pi 4: confirm the selected TV sink, an audible diagnostic tone, an audible
+playlist MP4, and an audible Bingo call while the playlist is active. Record
+the installed revision, commands, exit status, service logs, and audible
+results. Keep the current image available for rollback. No shared route is
+accepted by the `sysdefault` tone alone.
+
 Two faults were reported from a club running v1.1.0, and both are fixed on this
 branch:
 
