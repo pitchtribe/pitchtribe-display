@@ -19,6 +19,13 @@
 
     <form id="join" class="panel" hidden>
       <p id="join-note" class="note" hidden></p>
+      <h2 class="welcome-title">Welcome to Bingo</h2>
+      <ol class="welcome-steps">
+        <li>Ask the operator privately for guest Wi-Fi access.</li>
+        <li>Connect to that Wi-Fi, then scan the Bingo QR on the TV.</li>
+        <li>Enter your nickname below and tap Join.</li>
+        <li>Follow the calls. Claim the current prize when your card is ready, then wait for the caller to confirm.</li>
+      </ol>
       <label for="name">Your first name or nickname</label>
       <input id="name" name="name" autocomplete="nickname" maxlength="20" required enterkeyhint="go">
       <p class="muted small">Shown on the club screen if you win. No account and no email.</p>
@@ -41,6 +48,12 @@
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <p id="winners" class="muted small"></p>
     </section>
+
+    <details class="help panel">
+      <summary>Wrong Wi-Fi or cannot connect?</summary>
+      <p>Ask the operator which guest network to use. Open your phone’s Wi-Fi settings and connect to it. If your phone says “no internet”, stay connected: Bingo works locally.</p>
+      <p>Scan the TV’s Bingo QR again, or open the address shown beside it. Keep the same browser to keep your card. If it still fails, ask the operator for help.</p>
+    </details>
 
     <p id="offline" class="offline" hidden>Reconnecting…</p>
   </main>

@@ -641,3 +641,5 @@ html, body {
 @keyframes bingo-claim { 50% { transform: scale(1.06); } }
 .bingo-winners { text-align: center; font-size: 2.6vmin; font-weight: 700; color: var(--accent); }
 .bingo-winners:empty { display: none; }
+
+.bingo-welcome { flex-shrink: 0; text-align: center; font-size: 2vmin; color: var(--fg); }

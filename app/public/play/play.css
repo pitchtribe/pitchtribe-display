@@ -72,3 +72,10 @@ input:focus-visible, .btn:focus-visible, .cell:focus-visible { outline: 3px soli
 .status.won { color: var(--accent); font-size: 1.3rem; }
 .status.no { color: var(--muted); }
 .offline { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+
+.welcome-title { font-size: 1.2rem; margin: 0; }
+.welcome-steps { padding-left: 1.3rem; margin: 0 0 8px; }
+.welcome-steps li + li { margin-top: 8px; }
+.help { margin-top: 16px; font-size: .95rem; display: block; }
+.help summary { cursor: pointer; font-weight: 600; }
+.help summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }

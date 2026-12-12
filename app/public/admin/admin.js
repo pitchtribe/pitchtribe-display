@@ -3268,6 +3268,13 @@ ${d(18, '14:00')} | Riverside FC v Northdale Athletic | County Cup | Home`;
     const decided = play.claims.filter((claim) => claim.status !== 'pending').slice(-5).reverse();
     const playBox = h('section', { class: 'card panel-box' },
       h('h2', {}, 'Players on phones'),
+      h('details', {}, h('summary', {}, 'Controller checklist'),
+        h('ol', {},
+          h('li', {}, 'Before play, activate guest access with the physical button. Use this device’s unique Wi-Fi secret and share access privately. Never show credentials on the TV.'),
+          h('li', {}, 'Connect a phone to the guest Wi-Fi and test the TV’s Bingo QR. If the phone joined the wrong network, reconnect to the operator’s guest network and scan again. Stay connected if it says no internet.'),
+          h('li', {}, 'Choose the Bingo screens, check the caller audio, and tell players which prize is in play.'),
+          h('li', {}, 'Ask players to enter a nickname and tap Join. Call numbers, check each claim against the card, then accept or reject it.'),
+          h('li', {}, 'Announce the next prize after a winner is confirmed. New game clears all cards; ask everyone to join again.'))),
       h('div', { class: 'bingo-join' },
         h('img', { class: 'bingo-qr', src: `/api/play/qr.svg?u=${encodeURIComponent(play.url)}`, alt: `QR code for ${play.url}` }),
         h('div', {},

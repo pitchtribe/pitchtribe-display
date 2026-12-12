@@ -1322,10 +1322,11 @@
     const join = el('aside', 'bingo-join');
     join.hidden = true;
     join.append(qr, el('p', 'bingo-scan', t('bingoScan')), url, players);
+    const welcome = el('p', 'bingo-welcome', '1. Ask the operator privately for guest Wi-Fi access and connect.  2. Scan this QR.  3. Enter a nickname and join.  4. Play and claim the current prize.');
     const claims = el('aside', 'bingo-claims');
     const winners = el('p', 'bingo-winners', '');
     const view = el('div', 'bingo');
-    view.append(el('header', 'bingo-head', `${manifest.clubName || 'PitchTribe'} · Bingo`), last, board, count, winners, join, claims);
+    view.append(el('header', 'bingo-head', `${manifest.clubName || 'PitchTribe'} · Bingo`), last, board, count, winners, join, claims, welcome);
     return { el: view, cells, number, count, join, qr, url, players, claims, winners };
   }
 
