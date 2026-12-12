@@ -68,6 +68,7 @@
   };
 
   S.fr = {
+    bingoAudioError: 'Son de l’annonceur indisponible. Lisez le numéro à l’écran.',
     bingoLast: 'Dernier numéro', bingoCount: '{n} sur 90 tirés',
     bingoScan: 'Scannez pour jouer', bingoPlayers: '{n} joueurs', bingoClaim: 'Réclamation de {name}', bingoWinners: 'Gagnants', bingoLine: 'Ligne', bingoHouse: 'Carton plein',
     loading: 'Chargement…', connecting: 'Connexion…', waitingServer: 'En attente du serveur. Cet écran démarrera automatiquement.',
@@ -109,6 +110,7 @@
   };
 
   S.es = {
+    bingoAudioError: 'Audio del cantador no disponible. Lea el número en pantalla.',
     bingoLast: 'Último número', bingoCount: '{n} de 90 cantados',
     bingoScan: 'Escanea para jugar', bingoPlayers: '{n} jugando', bingoClaim: 'Reclamación de {name}', bingoWinners: 'Ganadores', bingoLine: 'Línea', bingoHouse: 'Cartón lleno',
     loading: 'Cargando…', connecting: 'Conectando…', waitingServer: 'Esperando al servidor. Esta pantalla se iniciará automáticamente.',
@@ -150,6 +152,7 @@
   };
 
   S.de = {
+    bingoAudioError: 'Ansage nicht verfügbar. Nummer am Bildschirm ablesen.',
     bingoLast: 'Zuletzt gezogen', bingoCount: '{n} von 90 gezogen',
     bingoScan: 'Scannen und mitspielen', bingoPlayers: '{n} spielen mit', bingoClaim: 'Meldung von {name}', bingoWinners: 'Gewinner', bingoLine: 'Reihe', bingoHouse: 'Volle Karte',
     loading: 'Wird geladen…', connecting: 'Verbinden…', waitingServer: 'Warte auf den Server. Dieser Bildschirm startet automatisch.',
@@ -191,6 +194,7 @@
   };
 
   S.it = {
+    bingoAudioError: 'Audio del cantatore non disponibile. Leggi il numero sullo schermo.',
     bingoLast: 'Ultimo estratto', bingoCount: '{n} su 90 estratti',
     bingoScan: 'Inquadra per giocare', bingoPlayers: '{n} in gioco', bingoClaim: 'Richiesta da {name}', bingoWinners: 'Vincitori', bingoLine: 'Cinquina', bingoHouse: 'Tombola',
     loading: 'Caricamento…', connecting: 'Connessione…', waitingServer: 'In attesa del server. Questo schermo si avvierà automaticamente.',
@@ -232,6 +236,7 @@
   };
 
   S.pt = {
+    bingoAudioError: 'Áudio do apresentador indisponível. Leia o número no ecrã.',
     bingoLast: 'Último número', bingoCount: '{n} de 90 chamados',
     bingoScan: 'Leia para jogar', bingoPlayers: '{n} a jogar', bingoClaim: 'Pedido de {name}', bingoWinners: 'Vencedores', bingoLine: 'Linha', bingoHouse: 'Cartão cheio',
     loading: 'A carregar…', connecting: 'A ligar…', waitingServer: 'À espera do servidor. Este ecrã vai iniciar automaticamente.',
@@ -273,6 +278,7 @@
   };
 
   S.pl = {
+    bingoAudioError: 'Dźwięk prowadzącego jest niedostępny. Odczytaj liczbę z ekranu.',
     bingoLast: 'Ostatnia liczba', bingoCount: '{n} z 90 wylosowanych',
     bingoScan: 'Zeskanuj, aby grać', bingoPlayers: 'Graczy: {n}', bingoClaim: 'Zgłoszenie: {name}', bingoWinners: 'Zwycięzcy', bingoLine: 'Linia', bingoHouse: 'Pełna karta',
     loading: 'Ładowanie…', connecting: 'Łączenie…', waitingServer: 'Czekam na serwer. Ten ekran uruchomi się automatycznie.',
@@ -314,6 +320,7 @@
   };
 
   S.ru = {
+    bingoAudioError: 'Звук ведущего недоступен. Смотрите номер на экране.',
     bingoLast: 'Последний номер', bingoCount: '{n} из 90 выпало',
     bingoScan: 'Сканируйте, чтобы играть', bingoPlayers: 'Играют: {n}', bingoClaim: 'Заявка от {name}', bingoWinners: 'Победители', bingoLine: 'Линия', bingoHouse: 'Полная карта',
     loading: 'Загрузка…', connecting: 'Подключение…', waitingServer: 'Ожидание сервера. Экран запустится автоматически.',
@@ -355,6 +362,7 @@
   };
 
   S.zh = {
+    bingoAudioError: '报号语音不可用，请看屏幕上的号码。',
     bingoLast: '最新号码', bingoCount: '已叫 {n} / 90',
     bingoScan: '扫码参与', bingoPlayers: '{n} 人参与', bingoClaim: '{name} 申报中奖', bingoWinners: '获胜者', bingoLine: '一行', bingoHouse: '全满',
     loading: '加载中…', connecting: '正在连接…', waitingServer: '正在等待服务器，此屏幕将自动启动。',
@@ -396,6 +404,7 @@
   };
 
   S.ja = {
+    bingoAudioError: '音声が使えません。画面の番号をご確認ください。',
     bingoLast: '最新の番号', bingoCount: '{n} / 90 コール済み',
     bingoScan: 'スキャンして参加', bingoPlayers: '{n} 人参加中', bingoClaim: '{name} さんが申告', bingoWinners: '勝者', bingoLine: 'ライン', bingoHouse: 'フルハウス',
     loading: '読み込み中…', connecting: '接続中…', waitingServer: 'サーバーを待っています。この画面は自動的に開始します。',
