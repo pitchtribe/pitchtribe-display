@@ -119,7 +119,10 @@ redacted evidence for each step. Never put AP credentials in a photo or a log.
     sudo systemctl start pitchtribe-kiosk
     ```
 
-    Report the complete probe output and whether the TV made a tone. Exit 124
+    Confirm the output says `Playback device is sysdefault:CARD=vc4hdmi0`.
+    Output that says `dmix:CARD=vc4hdmi0,DEV=0` is the earlier failed probe and
+    does not test the conversion route. Report the complete probe output and
+    whether the TV made a tone. Exit 124
     and an interrupted-system-call message after five audible seconds are from
     `timeout`; an ALSA open error before a tone is a failure. Do not leave the
     kiosk stopped. This test does not change the installed audio path. A tone
