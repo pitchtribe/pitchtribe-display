@@ -51,9 +51,60 @@ This says the files are real audio that this browser can decode and play from
 this origin under this CSP. It says nothing about a sound card, an HDMI cable or
 a TV — headless Chromium has no audio device.
 
+## The sound check page (PIT-407)
+
+`/player/sound-check.html` is the browser's half of `pitchtribe-audio-check`.
+That script runs on the card and ends by telling you to collect the voice list
+from the browser with the Bingo board open; this is where that is collected, on
+the television, without SSH.
+
+Three steps, each asking the room afterwards whether it heard anything, because
+a resolved `play()` promise is not a sound:
+
+1. A 440 Hz tone generated in the page. Needs no installed files, so it runs on
+   a card of any version — including one with no bank.
+2. One real clip from the bank (`en/clean/11`), reported with the format read
+   from the **WAV header** rather than the decoded buffer: the decoder resamples
+   to the card's own rate, so a decoded buffer reports 44100 Hz for a 22050 Hz
+   file and would hide a wrongly packaged bank.
+3. The voice list Chromium offers the page, and what happens when it is asked to
+   speak — which events fire, and within what time.
+
+From those it names one fault and one owner, and the owners are deliberately
+different people:
+
+| What happened | Verdict | Owner |
+| --- | --- | --- |
+| Tone played, room heard nothing | sound is not reaching the television | Embedded (PIT-402), run `pitchtribe-audio-check` |
+| Tone heard, clip 404 | this card has no caller audio installed | release — the bank is in no release yet |
+| Tone heard, clip rejected or silent | the packaged audio will not play here | Frontend (PIT-407) |
+| Clip heard, voice list empty | Chromium has no voice; the packaged caller is the fix, and the audio it needs works | Frontend (PIT-405) |
+| Clip heard, speech fires no events | Chromium speech does nothing here | Frontend (PIT-405) |
+| Clip heard, speech claims success but silent | speech cannot be trusted; force `bingoAudio=offline` | Frontend (PIT-405) |
+| All three heard | sound is not the problem | nobody — look at when the caller is asked |
+
+The point of the table is that a silent television and an empty voice list are
+different faults, and neither team should be sent the other's. The verdict logic
+is `app/public/shared/audio-diagnosis.js`, covered by
+`app/test/audio-diagnosis.test.js` — 16 tests, one per route, including the ones
+that must refuse to conclude anything until the room has answered.
+
+`node app/test/sound-check-browser.cjs` drives the page in a real Chromium
+against the real app server (Playwright on `NODE_PATH`, as `admin-browser.cjs`;
+not in CI, which has no browser). It covers a card with the bank, a card whose
+bank 404s, and a tone the room did not hear. Headless Chromium's own voice list
+is empty — the condition the clubhouse card is suspected of — so the "Chromium
+has no voice" verdict is reached on the real path rather than a simulated one.
+It still proves nothing audible: that browser has no sound card, and the "did
+you hear it?" answers are clicked by the script.
+
 ## Reproducible browser and Pi acceptance
 
 1. Record app revision, image version, Chromium version, TV model/input and whether TV was powered on before or after Pi boot. Record output from the existing OS audio check separately. Do not infer successful HDMI playback from a resolved browser promise.
+   Run `/player/sound-check.html` on the screen first and attach its report: it
+   separates a television that cannot be heard from a browser that has no voice
+   before anyone spends time on the caller, and steps 2 and 3 below are the same
+   evidence collected by hand.
 2. Inspect `speechSynthesis.getVoices().map(v => ({lang:v.lang, local:v.localService}))` initially and after `voiceschanged`. Record the lists; do not infer missing voices solely from silence.
 3. Open `/player/?screen=SCREEN`, enable Bingo and voice from the authenticated dashboard. On an existing game, reload and confirm zero speech. Call 11 and 69 in clean and cheeky style. Listen to exact phrases once. Check console `[bingo-audio]` and `window.ptBingoAudioStatus` for selected path and reason.
 4. Disconnect internet while retaining local Pi access. Open `/player/?screen=SCREEN&bingoAudio=offline`. Call 1, 11, 69 and 90; hear each once. Repeat with every screen language. Confirm all WAV requests go only to the Pi and return decodable audio. The asset matrix on the card itself is checked by the image build, and can be re-checked on a running Pi from a checkout with `node scripts/verify-bingo-audio.mjs /opt/pitchtribe/app/public/player/bingo-audio`.
