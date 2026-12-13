@@ -30,15 +30,14 @@ Samsung TV on `vc4hdmi0` (13 December 2026). `dpkg-query` found
 `libasound2-plugins:arm64` version `1.2.12-2+b1`. `pitchtribe-audio-check`
 reported the Samsung PipeWire HDMI sink and opened the ALSA default. Daniel
 heard both diagnostic phrases ("front centre" and "Eleven"), a Bingo call,
-and the playlist MP4. The MP4 had been muted in the application settings
-during the earlier trial; it played after that setting was corrected. The
-report does not explicitly confirm the transition from an unmuted MP4 to Bingo
-and back. Daniel subsequently reported that a call did not play over an MP4,
-but that audio still worked after a reboot and a TV off/on cycle. The player
-pauses the playlist video and music during Bingo takeover; it does not call
-numbers while the MP4 is on screen. This observation does not by itself show
-a mixer failure. A takeover transition, Pi 4, and phone/TV QA remain acceptance
-checks. This is candidate hardware evidence, not a released image result.
+and the playlist MP4. Daniel and Sam subsequently reported that the intended
+transition worked on the Pi 5 candidate: an unmuted MP4 stopped when the Bingo board took over, a new
+number was spoken while the board was visible, and MP4 audio returned on leaving
+Bingo. They also reported successful guest play checks on one Android and one
+iPhone. Audio had already worked after reboot and TV off/on. This is operator
+reported Pi 5 candidate evidence; the response did not provide fresh service
+logs, screenshots, or individual claim and isolation results. Pi 4 commissioning
+and verification on a released image remain open.
 
 The PR candidate installs Raspberry Pi's documented Pi OS Lite PipeWire
 packages, uses the kiosk user's login session for audio, and selects the
