@@ -14,11 +14,11 @@ clients can play concurrently or that the caller works.
 
 The VC4 HDMI device needs IEC958 framing; Raspberry Pi's card-specific
 `sysdefault` performs that conversion. A shared route must preserve the
-conversion and be checked with simultaneous Chromium and speech playback.
+conversion and allow Chromium media and speech playback in the kiosk session.
 Raspberry Pi documents PipeWire as a software audio mixer for Pi OS Lite.
 Before changing the image, bench that route as the kiosk user on Pi 5 and
 Pi 4: confirm the selected TV sink, an audible diagnostic tone, an audible
-playlist MP4, and an audible Bingo call while the playlist is active. Record
+playlist MP4, and an audible Bingo call during Bingo takeover. Record
 the installed revision, commands, exit status, service logs, and audible
 results. Keep the current image available for rollback. No shared route is
 accepted by the `sysdefault` tone alone.
@@ -32,10 +32,13 @@ reported the Samsung PipeWire HDMI sink and opened the ALSA default. Daniel
 heard both diagnostic phrases ("front centre" and "Eleven"), a Bingo call,
 and the playlist MP4. The MP4 had been muted in the application settings
 during the earlier trial; it played after that setting was corrected. The
-report does not explicitly confirm that a call and MP4 were audible at the
-same time. Concurrent playback, kiosk restart, TV power cycling, and Pi 4
-remain acceptance checks. This is candidate hardware evidence, not a released
-image result.
+report does not explicitly confirm the transition from an unmuted MP4 to Bingo
+and back. Daniel subsequently reported that a call did not play over an MP4,
+but that audio still worked after a reboot and a TV off/on cycle. The player
+pauses the playlist video and music during Bingo takeover; it does not call
+numbers while the MP4 is on screen. This observation does not by itself show
+a mixer failure. A takeover transition, Pi 4, and phone/TV QA remain acceptance
+checks. This is candidate hardware evidence, not a released image result.
 
 The PR candidate installs Raspberry Pi's documented Pi OS Lite PipeWire
 packages, uses the kiosk user's login session for audio, and selects the
@@ -50,9 +53,13 @@ sudo journalctl -b -u pitchtribe-kiosk -n 60 --no-pager
 ```
 
 Report which diagnostic sounds were **heard**, not only command exit status.
-Then play a playlist MP4 and call a Bingo number while the playlist is active;
-both must be audible from the TV. Repeat after a kiosk restart and after the
-TV is switched off and back on. On Pi 4, also confirm the default is HDMI
+Then play an unmuted playlist MP4 and confirm its soundtrack is audible. Start
+Bingo takeover while the MP4 is playing: the board must replace the video and
+the MP4 audio must stop. Call a **new** number after the board appears and
+confirm the call is audible. Return to the playlist and confirm MP4 audio
+resumes. Record whether the board was visible for each call. Repeat this
+sequence after a kiosk restart and after the TV is switched off and back on.
+On Pi 4, also confirm the default is HDMI
 rather than the headphone jack. If the shared server or selected sink is
 missing, preserve the logs and do not release the candidate.
 
@@ -192,9 +199,10 @@ redacted evidence for each step. Never put AP credentials in a photo or a log.
     the updated candidate, record `cat /etc/pitchtribe-release`,
     `dpkg-query -W libasound2-plugins`, and `sudo pitchtribe-audio-check`.
     Confirm the diagnostic "front centre", spoken "Eleven", and that same
-    playlist MP4 are all audible on the TV. Call a Bingo number while the MP4
-    plays and record whether both can be heard. A clean process exit alone is
-    not an audible pass. Keep the prior SD card as the rollback image.
+    playlist MP4 are all audible on the TV. Start Bingo takeover from the
+    playing MP4, call a new number with the board visible, then return to the
+    playlist. Record audible results for each transition. A clean process exit
+    alone is not an audible pass. Keep the prior SD card as the rollback image.
 
 ### The rest of the feature
 
