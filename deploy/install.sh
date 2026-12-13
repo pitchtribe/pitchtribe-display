@@ -520,7 +520,7 @@ if [[ "${PITCHTRIBE_NO_KIOSK:-0}" != 1 ]]; then
   # device on Pi 5; PipeWire mixes applications before the HDMI conversion.
   # Raspberry Pi documents these packages for Raspberry Pi OS Lite.
   apt-get install -y -q cage fonts-noto-color-emoji speech-dispatcher espeak-ng alsa-utils \
-    pipewire pipewire-pulse pipewire-audio pipewire-alsa pulseaudio-utils
+    pipewire pipewire-pulse pipewire-audio pipewire-alsa pulseaudio-utils libasound2-plugins
   if ! command -v chromium >/dev/null && ! command -v chromium-browser >/dev/null; then
     apt-get install -y -q chromium || apt-get install -y -q chromium-browser
   fi

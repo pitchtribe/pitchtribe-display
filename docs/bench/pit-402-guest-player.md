@@ -172,6 +172,19 @@ redacted evidence for each step. Never put AP credentials in a photo or a log.
     Chromium and speech-dispatcher. The image still needs a software mixer
     that can feed that route; do not treat this probe as caller acceptance.
 
+    On Daniel's Pi 5 candidate image `v1.1.4-8-gb210cbe`, the Bingo call
+    "Eleven" was audible and PipeWire selected the Samsung HDMI sink. The
+    diagnostic `aplay` failed because the image lacked
+    `libasound_module_pcm_pulse.so`; the same MP4 has sound on a phone but was
+    silent in the kiosk. The updated image must contain Debian's
+    `libasound2-plugins` package, which supplies that module. After flashing
+    the updated candidate, record `cat /etc/pitchtribe-release`,
+    `dpkg-query -W libasound2-plugins`, and `sudo pitchtribe-audio-check`.
+    Confirm the diagnostic "front centre", spoken "Eleven", and that same
+    playlist MP4 are all audible on the TV. Call a Bingo number while the MP4
+    plays and record whether both can be heard. A clean process exit alone is
+    not an audible pass. Keep the prior SD card as the rollback image.
+
 ### The rest of the feature
 
 13. Two guest phones: independent cards, live calls, auto and manual marking,

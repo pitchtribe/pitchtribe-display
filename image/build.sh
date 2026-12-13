@@ -138,6 +138,12 @@ chroot "$MNT" /usr/bin/env -i \
   PITCHTRIBE_SERVER="${PITCHTRIBE_SERVER:-}" \
   bash /tmp/pitchtribe/deploy/install.sh
 
+# Chromium uses the kiosk user's ALSA "pulse" default to reach PipeWire.
+# A successful package install is insufficient if that ALSA module is absent:
+# the caller can speak through Pulse while every playlist video stays silent.
+[[ -f "$MNT/usr/lib/aarch64-linux-gnu/alsa-lib/libasound_module_pcm_pulse.so" ]] \
+  || die "ALSA PulseAudio plugin is missing from the image; Chromium media would be silent"
+
 # ------------------------------------------------- packaged Bingo caller audio
 # The offline caller reads 990 WAV files out of the app. A clubhouse has no
 # internet to fetch them from and, on at least one TV, no browser voice either,
