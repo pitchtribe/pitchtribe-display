@@ -25,11 +25,22 @@ accepted by the `sysdefault` tone alone.
 
 ### PipeWire candidate acceptance (unreleased)
 
+Daniel tested standard candidate `v1.1.4-9-g0f2e7af` on a Pi 5 with the
+Samsung TV on `vc4hdmi0` (13 December 2026). `dpkg-query` found
+`libasound2-plugins:arm64` version `1.2.12-2+b1`. `pitchtribe-audio-check`
+reported the Samsung PipeWire HDMI sink and opened the ALSA default. Daniel
+heard both diagnostic phrases ("front centre" and "Eleven"), a Bingo call,
+and the playlist MP4. The MP4 had been muted in the application settings
+during the earlier trial; it played after that setting was corrected. The
+report does not explicitly confirm that a call and MP4 were audible at the
+same time. Concurrent playback, kiosk restart, TV power cycling, and Pi 4
+remain acceptance checks. This is candidate hardware evidence, not a released
+image result.
+
 The PR candidate installs Raspberry Pi's documented Pi OS Lite PipeWire
 packages, uses the kiosk user's login session for audio, and selects the
-PipeWire sink backed by the detected HDMI ALSA card. It has
-only host script tests so far. On a **candidate image**, reboot with the TV on
-the Pi input, then record these checks:
+PipeWire sink backed by the detected HDMI ALSA card. On a **candidate image**,
+reboot with the TV on the Pi input, then record these checks:
 
 ```bash
 sudo -u pitchtribe-kiosk env XDG_RUNTIME_DIR=/run/user/$(id -u pitchtribe-kiosk) pactl info
