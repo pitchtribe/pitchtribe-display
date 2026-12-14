@@ -1,6 +1,6 @@
 # Plex Movie night feasibility bench
 
-Status: **gate blocked; no club-user Plex or target Pi results yet** (2026-12-14 UTC). This is a reproducible bench procedure and a record of what the current workspace can prove. It is not a playback pass. The club is a user of a remote, shared Plex server; it does not administer that server. A disposable server can supplement these tests but cannot pass the gate. The requester identified an RPi5 in the lab and Daniel as its owner; a supervised session and access method are still needed. Pi 4 coverage remains unverified. Security's remote-topology review in [PIT-419](/PIT/issues/PIT-419) requires the connection controls below before implementation.
+Status: **gate blocked; no club-user Plex or target Pi results yet** (2026-12-14 UTC). This is a reproducible bench procedure and a record of what the current workspace can prove. It is not a playback pass. The club is a user of a remote, shared Plex server; it does not administer that server. A disposable server can supplement these tests but cannot pass the gate. The requester identified an RPi5 in the lab and Daniel as its owner; the immediate bench target is RPi5. A supervised session is still needed. Pi 4 coverage remains unverified and must be recorded separately if later required. Security's remote-topology review in [PIT-419](/PIT/issues/PIT-419) requires the connection controls below before implementation.
 
 ## Access observed in this heartbeat
 
@@ -37,7 +37,9 @@ Use the installed PitchTribe image on Daniel's lab RPi5, with its actual kiosk C
 
 ### Daniel's lab handoff and evidence sheet
 
-Daniel supplies a private console or approved remote-control session for the lab RPi5, confirms that the PitchTribe image and normal client network are present, and arranges the requester-assisted sign-in. The engineer records these non-secret checks on the Pi before sign-in:
+For the first RPi5 session, Daniel can either arrange an **in-person visit at the lab Pi** (the requester signs in at its keyboard and monitor) or provide a **private, Daniel-approved screen-and-control session** for that same Pi (the requester signs in while controlling the Pi). The session needs a time when Daniel, the requester, and the engineer can attend together. “Private” means the sign-in screen and browser profile are not mirrored to the public kiosk display, streamed publicly, or captured in shared logs or screenshots. Daniel confirms that the PitchTribe image and normal client network are present and tells the engineer how to reach the Pi for commands and observations. No password, token, server address, or remote-control key belongs in the issue thread. If only an in-person session is available, Daniel can run the commands below with the engineer supervising and return redacted results.
+
+The engineer records these non-secret checks on the Pi before sign-in:
 
 ```sh
 date -u +%FT%TZ
@@ -64,4 +66,4 @@ Pass requires **both** movie and episode playback and seek on the target Pi brow
 
 ## Next action and gate verdict
 
-**Blocked.** Daniel owns the lab RPi5, but this runner has no console or approved remote-control session for it. Daniel must provide the session method and confirm the PitchTribe image, client network, and private requester sign-in window. The Pi 4 bench owner and access method are still unknown. The server owner must identify who can curate or grant visibility for Greatest and Xmas if those sources are missing. Security's [PIT-419 decision](/PIT/issues/PIT-419) supplies required controls for a later credential handoff; it does not grant token access or pass feasibility. The Embedded Linux Engineer then performs the probes and records exact successful fields and failures. Until real-user source and target-Pi playback evidence passes Chief of Staff review, dependent server and frontend work stays gated.
+**Blocked.** Daniel owns the lab RPi5, but this runner has no supervised session or access path to it. Daniel must choose an in-person lab visit or an approved private screen-and-control method, confirm the PitchTribe image and client network, and agree on a time when the requester can sign in. The immediate test target is RPi5; Pi 4 coverage remains unverified. The server owner must identify who can curate or grant visibility for Greatest and Xmas if those sources are missing. Security's [PIT-419 decision](/PIT/issues/PIT-419) supplies required controls for a later credential handoff; it does not grant token access or pass feasibility. The Embedded Linux Engineer then performs the probes and records exact successful fields and failures. Until real-user source and target-Pi playback evidence passes Chief of Staff review, dependent server and frontend work stays gated.
