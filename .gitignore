@@ -34,3 +34,7 @@ signage-server/config.json
 
 # Agent tooling, local to whoever is working on the repo
 .claude/
+
+# Python bytecode caches
+__pycache__/
+*.pyc
