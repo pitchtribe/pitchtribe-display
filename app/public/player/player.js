@@ -1333,26 +1333,28 @@
     const join = el('aside', 'bingo-join');
     join.hidden = true;
     join.append(qr, el('p', 'bingo-scan', t('bingoScan')), url, players);
-    const welcome = el('p', 'bingo-welcome', '1. Ask the operator privately for guest Wi-Fi access and connect.  2. Scan this QR.  3. Enter a nickname and join.  4. Play and claim the current prize.');
+    const welcome = el('p', 'bingo-welcome', t('bingoWelcome'));
+    welcome.hidden = true;
     const claims = el('aside', 'bingo-claims');
     const winners = el('p', 'bingo-winners', '');
     const view = el('div', 'bingo');
     view.append(el('header', 'bingo-head', `${manifest.clubName || 'PitchTribe'} · Bingo`), last, board, count, audioStatus, winners, join, claims, welcome);
-    return { el: view, cells, number, count, audioStatus, join, qr, url, players, claims, winners };
+    return { el: view, cells, number, count, audioStatus, join, welcome, qr, url, players, claims, winners };
   }
 
   function showPlayers(play) {
-    if (!play || typeof play.url !== 'string') { bingoView.join.hidden = true; return; }
+    const canJoin = play && typeof play.url === 'string';
+    bingoView.join.hidden = bingoView.welcome.hidden = !canJoin;
+    if (!canJoin) return;
     const src = `/api/play/qr.svg?u=${encodeURIComponent(play.url)}`;
     if (bingoView.qr.getAttribute('src') !== src) bingoView.qr.src = src;
     bingoView.url.textContent = play.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
     bingoView.players.textContent = play.players ? t('bingoPlayers', { n: play.players }) : '';
-    bingoView.join.hidden = false;
-    const kind = (k) => k === 'two-lines' ? 'Two lines' : t(k === 'house' ? 'bingoHouse' : 'bingoLine');
+    const kind = (k) => t(k === 'two-lines' ? 'bingoTwoLines' : k === 'house' ? 'bingoHouse' : 'bingoLine');
     bingoView.claims.replaceChildren(...(play.claims || []).slice(0, 4).map((c) =>
       el('p', 'bingo-claim', `${t('bingoClaim', { name: c.name })} · ${kind(c.kind)}`)));
     const won = play.winners || [];
-    bingoView.winners.textContent = (play.stage === 'complete' ? 'Game finished — full house won. ' : `Playing for: ${kind(play.stage || 'line')}. `) + (won.length ? `${t('bingoWinners')}: ${won.map((w) => `${w.name} (${kind(w.kind)})`).join(', ')}` : '');
+    bingoView.winners.textContent = (play.stage === 'complete' ? t('bingoFinished') : t('bingoPlayingFor', { kind: kind(play.stage || 'line') })) + (won.length ? ` ${t('bingoWinners')}: ${won.map((w) => `${w.name} (${kind(w.kind)})`).join(', ')}` : '');
   }
 
   function showBingo({ game, voice, calls, play }) {
