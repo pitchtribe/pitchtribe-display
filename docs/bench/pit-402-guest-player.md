@@ -1,5 +1,67 @@
 # Guest player commissioning
 
+## Pi 5 HDMI audio evidence (12 December 2026)
+
+On the operator's Pi 5 (kernel `6.18.65+rpt-rpi-2712`, Samsung TV on
+`vc4hdmi0`), the five-second `sysdefault:CARD=vc4hdmi0` tone was **audible**.
+The `Interrupted system call` at the end is `timeout` ending the test. The
+same operator heard a direct `plughw:0,0` tone, but the v1.1.4 kiosk's
+`dmix` default and the native `dmix:CARD=vc4hdmi0,DEV=0` probe both failed
+before playback with `requested or auto-format is not available`. Playlist
+MP4 and Bingo calls remained silent on v1.1.4. The working `sysdefault`
+probe was run with the kiosk stopped, so it does **not** establish that two
+clients can play concurrently or that the caller works.
+
+The VC4 HDMI device needs IEC958 framing; Raspberry Pi's card-specific
+`sysdefault` performs that conversion. A shared route must preserve the
+conversion and allow Chromium media and speech playback in the kiosk session.
+Raspberry Pi documents PipeWire as a software audio mixer for Pi OS Lite.
+Before changing the image, bench that route as the kiosk user on Pi 5 and
+Pi 4: confirm the selected TV sink, an audible diagnostic tone, an audible
+playlist MP4, and an audible Bingo call during Bingo takeover. Record
+the installed revision, commands, exit status, service logs, and audible
+results. Keep the current image available for rollback. No shared route is
+accepted by the `sysdefault` tone alone.
+
+### PipeWire candidate acceptance (unreleased)
+
+Daniel tested standard candidate `v1.1.4-9-g0f2e7af` on a Pi 5 with the
+Samsung TV on `vc4hdmi0` (13 December 2026). `dpkg-query` found
+`libasound2-plugins:arm64` version `1.2.12-2+b1`. `pitchtribe-audio-check`
+reported the Samsung PipeWire HDMI sink and opened the ALSA default. Daniel
+heard both diagnostic phrases ("front centre" and "Eleven"), a Bingo call,
+and the playlist MP4. Daniel and Sam subsequently reported that the intended
+transition worked on the Pi 5 candidate: an unmuted MP4 stopped when the Bingo board took over, a new
+number was spoken while the board was visible, and MP4 audio returned on leaving
+Bingo. They also reported successful guest play checks on one Android and one
+iPhone. Audio had already worked after reboot and TV off/on. This is operator
+reported Pi 5 candidate evidence; the response did not provide fresh service
+logs, screenshots, or individual claim and isolation results. Pi 4 commissioning
+and verification on a released image remain open.
+
+The PR candidate installs Raspberry Pi's documented Pi OS Lite PipeWire
+packages, uses the kiosk user's login session for audio, and selects the
+PipeWire sink backed by the detected HDMI ALSA card. On a **candidate image**,
+reboot with the TV on the Pi input, then record these checks:
+
+```bash
+sudo -u pitchtribe-kiosk env XDG_RUNTIME_DIR=/run/user/$(id -u pitchtribe-kiosk) pactl info
+sudo -u pitchtribe-kiosk env XDG_RUNTIME_DIR=/run/user/$(id -u pitchtribe-kiosk) pactl get-default-sink
+sudo pitchtribe-audio-check
+sudo journalctl -b -u pitchtribe-kiosk -n 60 --no-pager
+```
+
+Report which diagnostic sounds were **heard**, not only command exit status.
+Then play an unmuted playlist MP4 and confirm its soundtrack is audible. Start
+Bingo takeover while the MP4 is playing: the board must replace the video and
+the MP4 audio must stop. Call a **new** number after the board appears and
+confirm the call is audible. Return to the playlist and confirm MP4 audio
+resumes. Record whether the board was visible for each call. Repeat this
+sequence after a kiosk restart and after the TV is switched off and back on.
+On Pi 4, also confirm the default is HDMI
+rather than the headphone jack. If the shared server or selected sink is
+missing, preserve the logs and do not release the candidate.
+
 Two faults were reported from a club running v1.1.0, and both are fixed on this
 branch:
 
@@ -97,10 +159,49 @@ redacted evidence for each step. Never put AP credentials in a photo or a log.
 11. Switch the TV off and leave it off for a few minutes: nothing should
     restart. Switch it back on and confirm the calls are still audible without
     a restart, because the socket it left is the one still configured.
-12. If every step in 6 passes and the page is still silent, Chromium itself has
-    no voice to offer. Record that on PIT-402: the page then needs a fallback
-    that does not depend on the browser's speech support, which is a change to
-    the player page rather than to the image.
+12. Record whether a playlist MP4 has audio on the same TV. If `aplay` cannot
+    open `default`, fix the kiosk audio output before drawing conclusions about
+    the caller or Chromium voices. A clean `spd-say` exit is not proof that the
+    browser spoke. If the MP4 and diagnostic sound work but Bingo remains
+    silent, record the caller status and kiosk journal with the board open.
+
+    On the Pi 5 kernel 6.18, `plughw:0,0` can play a tone while the v1.1.4
+    `default` mixer fails with `requested or auto-format is not available`.
+    The native `dmix:CARD=vc4hdmi0,DEV=0` probe on the Samsung Pi 5 also failed
+    with `requested or auto-format is not available` before any tone. The VC4
+    HDMI hardware takes IEC958 subframes; ALSA's card-specific `sysdefault`
+    device provides PCM conversion. To verify that route without changing the
+    installed configuration, run this one command with the TV on its Pi input.
+    It stops the screen briefly and restarts it when the probe exits:
+
+    ```bash
+    sudo bash -c 'trap "systemctl start pitchtribe-kiosk" EXIT; systemctl stop pitchtribe-kiosk; pkill -u pitchtribe-kiosk -x sd_dummy || true; runuser -u pitchtribe-kiosk -- timeout 5s speaker-test -D sysdefault:CARD=vc4hdmi0 -c 2 -r 48000 -t sine -f 440'
+    ```
+
+    Confirm the output says `Playback device is sysdefault:CARD=vc4hdmi0`.
+    Output that says `dmix:CARD=vc4hdmi0,DEV=0` is the earlier failed probe and
+    does not test the conversion route. Report the complete probe output and
+    whether the TV made a tone. Exit 124
+    and an interrupted-system-call message after five audible seconds are from
+    `timeout`; an ALSA open error before a tone is a failure. Confirm the screen
+    returned afterward. This test does not change the installed audio path. A tone
+    here proves the ALSA HDMI conversion route, not concurrent playback from
+    Chromium and speech-dispatcher. The image still needs a software mixer
+    that can feed that route; do not treat this probe as caller acceptance.
+
+    On Daniel's Pi 5 candidate image `v1.1.4-8-gb210cbe`, the Bingo call
+    "Eleven" was audible and PipeWire selected the Samsung HDMI sink. The
+    diagnostic `aplay` failed because the image lacked
+    `libasound_module_pcm_pulse.so`; the same MP4 has sound on a phone but was
+    silent in the kiosk. The updated image must contain Debian's
+    `libasound2-plugins` package, which supplies that module. After flashing
+    the updated candidate, record `cat /etc/pitchtribe-release`,
+    `dpkg-query -W libasound2-plugins`, and `sudo pitchtribe-audio-check`.
+    Confirm the diagnostic "front centre", spoken "Eleven", and that same
+    playlist MP4 are all audible on the TV. Start Bingo takeover from the
+    playing MP4, call a new number with the board visible, then return to the
+    playlist. Record audible results for each transition. A clean process exit
+    alone is not an audible pass. Keep the prior SD card as the rollback image.
 
 ### The rest of the feature
 

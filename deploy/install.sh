@@ -516,20 +516,21 @@ if [[ "${PITCHTRIBE_NO_KIOSK:-0}" != 1 ]]; then
   # comes too: kiosk.sh unmutes the chosen output with it, and
   # pitchtribe-audio-check needs aplay/spd-say to show an operator what the
   # card can hear.
-  apt-get install -y -q cage fonts-noto-color-emoji speech-dispatcher espeak-ng alsa-utils
+  # VC4 HDMI requires IEC958 conversion. Native ALSA dmix cannot open that
+  # device on Pi 5; PipeWire mixes applications before the HDMI conversion.
+  # Raspberry Pi documents these packages for Raspberry Pi OS Lite.
+  apt-get install -y -q cage fonts-noto-color-emoji speech-dispatcher espeak-ng alsa-utils \
+    pipewire pipewire-pulse pipewire-audio pipewire-alsa pulseaudio-utils libasound2-plugins
   if ! command -v chromium >/dev/null && ! command -v chromium-browser >/dev/null; then
     apt-get install -y -q chromium || apt-get install -y -q chromium-browser
   fi
   CHROMIUM="$(command -v chromium || command -v chromium-browser)"
 
-  # speech-dispatcher's own default is PulseAudio, and a Pi OS Lite card has no
-  # audio session for it to connect to — the voice then fails to open an output
-  # and the screen shows the number in silence, which is exactly what a club
-  # reported. ALSA is what this card actually has, so say so. The device is
-  # left as "default", which kiosk.sh points at the HDMI socket the TV is on.
+  # Keep the audio session alive before and between kiosk restarts. PipeWire's
+  # PulseAudio API serves both Chromium and speech-dispatcher as one user.
   speechd_conf=/etc/speech-dispatcher/speechd.conf
   if [[ -f "$speechd_conf" ]]; then
-    for setting in 'AudioOutputMethod "alsa"' 'AudioALSADevice "default"'; do
+    for setting in 'AudioOutputMethod "pulse"'; do
       key="${setting%% *}"
       # Drop the shipped setting whether it is live or commented out, then add
       # ours once. The pattern deliberately allows no space after the "#", so
@@ -546,6 +547,7 @@ if [[ "${PITCHTRIBE_NO_KIOSK:-0}" != 1 ]]; then
   # Which output the TV can hear, and one command for "the numbers show but
   # nobody calls them".
   install -m 0755 "$SRC_DIR/deploy/audio-sink.sh" /usr/local/bin/pitchtribe-audio-sink
+  install -m 0755 "$SRC_DIR/deploy/audio-route.sh" /usr/local/bin/pitchtribe-audio-route
   install -m 0755 "$SRC_DIR/deploy/audio-check.sh" /usr/local/bin/pitchtribe-audio-check
   # The kiosk picks its output when it starts; a clubhouse switches the TV on
   # hours later. This watches for that and restarts the kiosk so the caller

@@ -11,6 +11,8 @@ if [[ "${PITCHTRIBE_WIFI_SETUP:-0}" == 1 ]]; then
   URL="http://127.0.0.1:8090/"
 fi
 CHROMIUM="${CHROMIUM:-$(command -v chromium || command -v chromium-browser)}"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export PULSE_SERVER="unix:$XDG_RUNTIME_DIR/pulse/native"
 PROFILE="${HOME}/.config/pitchtribe-chromium"
 mkdir -p "$PROFILE"
 
@@ -52,30 +54,23 @@ STATE_DIR="${RUNTIME_DIRECTORY:-/run/pitchtribe-kiosk}"
 [[ -d "$STATE_DIR" ]] && printf '%s\n' "${SINK:-none}" >"$STATE_DIR/audio-sink" 2>/dev/null || true
 if [[ -n "$SINK" ]]; then
   echo "pitchtribe-kiosk: audio out on card $SINK ($(cat "/proc/asound/card$SINK/id" 2>/dev/null))"
-  # "plug" converts espeak-ng's 22 kHz mono voice to HDMI's stereo rate.
-  # "dmix" lets Chromium and speech-dispatcher play at the same time; a
-  # direct plug -> hw path leaves the second client with EBUSY.
+  # PipeWire mixes Chromium and speech-dispatcher before ALSA's card-specific
+  # VC4 HDMI conversion. Native dmix cannot open the Pi 5 HDMI PCM as S16_LE.
   cat >"$HOME/.asoundrc" <<EOF
 # Written by pitchtribe-kiosk on every start - edit deploy/kiosk.sh, not this.
 pcm.!default {
-    type plug
-    slave.pcm {
-        type dmix
-        ipc_key $((140200 + SINK))
-        ipc_key_add_uid true
-        slave {
-            pcm "hw:$SINK,0"
-            format S16_LE
-            rate 48000
-            channels 2
-        }
-    }
+    type pulse
 }
 ctl.!default {
-    type hw
-    card $SINK
+    type pulse
 }
 EOF
+  # The session manager may start after the kiosk's login session. Wait for
+  # its socket, then choose the sink whose ALSA card matches the TV selector.
+  AUDIO_ROUTE="$(command -v pitchtribe-audio-route || echo "$(dirname "$0")/audio-route.sh")"
+  if ! bash "$AUDIO_ROUTE" "$SINK"; then
+    echo "pitchtribe-kiosk: shared audio route unavailable for card $SINK" >&2
+  fi
   # HDMI has no mixer; the headphone jack can come up muted. Best effort.
   for control in Master PCM Headphone; do
     amixer -c "$SINK" sset "$control" 100% unmute >/dev/null 2>&1 || true
